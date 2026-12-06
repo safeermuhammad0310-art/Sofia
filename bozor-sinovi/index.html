@@ -7,7 +7,7 @@
 <meta name="description" content="Marketing o‘yini: biznes tanlang va 10 ta vaziyatda qaror qabul qiling. Muallif: Safeer Muhammad">
 <meta property="og:type" content="website">
 <meta property="og:title" content="Bozor sinovi — marketing o‘yini">
-<meta property="og:description" content="10 soha, 101 biznes. Biznesingizni 10 ta vaziyatdan olib o‘ting va marketing instrumentlarini sinang.">
+<meta property="og:description" content="10 soha, 101 biznes. Har qaror keyingi vaziyatni o‘zgartiradi. To‘g‘ri javob faqat oxirida ochiladi.">
 <meta property="og:image" content="https://safeermuhammad0310-art.github.io/Sofia/bozor-sinovi/og.png">
 <meta property="og:image:width" content="640"><meta property="og:image:height" content="360">
 <meta property="og:url" content="https://safeermuhammad0310-art.github.io/Sofia/bozor-sinovi/">
@@ -93,6 +93,7 @@ h2{font-weight:900;font-size:clamp(24px,5.5vw,32px);line-height:1.1;margin:0 0 1
 a.ig{display:block;margin-top:14px;font-weight:700;color:var(--ink)}
 .card.warn{border-color:var(--bad)}.alert{display:inline-block;background:var(--bad);color:#fff;font-weight:900;font-size:14px;padding:5px 12px;border-radius:999px;margin-bottom:10px}.conseq{margin:12px 0 0;padding:10px 12px;border-radius:10px;background:light-dark(#fde8e5,#3a1d19);font-weight:700;font-size:15px}
 .mode{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:18px}.mode button{background:var(--card);border:3px solid var(--ink);border-radius:14px;padding:10px 12px;font-weight:900;font-size:16px;min-height:48px;text-align:left}.mode button small{display:block;font-weight:400;font-size:13px;color:var(--mut)}.mode button.on{background:var(--y);color:#111;box-shadow:4px 4px 0 var(--sh)}.mode button.on small{color:#333}
+.fxrow{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}.fxi{border:2px solid var(--ink);border-radius:10px;padding:4px 8px;font-size:14px;background:var(--card)}.fxi.p b{color:var(--good)}.fxi.n b{color:var(--bad)}.fxi.z b{color:var(--mut);font-weight:600}
 .author{max-width:640px;margin:0 auto;padding:8px 16px 40px;text-align:center}.author span{display:block;font-size:13px;color:var(--mut)}.author b{display:inline-block;margin-top:6px;font-weight:900;font-size:22px;background:#111;color:var(--y);padding:6px 16px;border-radius:8px}
 @media(max-width:420px){.rules{grid-template-columns:1fr}.row{grid-template-columns:1fr}}
 .soon{display:flex;flex-wrap:wrap;gap:8px}.soon span{border:2px dashed var(--mut);color:var(--mut);border-radius:999px;padding:5px 12px;font-size:14px}
@@ -2159,13 +2160,185 @@ const CRISIS={
 
 for(const c of CATS){for(const s of POOL[c.k])dress(s);for(const b of c.biz){dress(b.u);for(const s of (EXTRA[b.name]||[]))dress(s)}}
 for(const k in CONSEQ)CONSEQ[k].forEach(dress);dress(CRISIS.pul);dress(CRISIS.ishonch);
+const REAL=[
+sit("Dollar kursi bir haftada 8% oshdi. Yetkazib beruvchi ertadan narxni ko‘tarishini aytdi. Mijozlaringizning yarmi doimiy, ular narx o‘zgarishiga sezgir.",
+ g("Narxni ikki bosqichda, har birida qisman oshiraman va doimiy mijozlarga eski narxda 2 haftalik oldindan xarid qilish imkonini beraman","Narx idroki + oldindan to‘lov","Doimiy mijozlar “oldindan ogohlantirildim” deb minnatdor bo‘ldi, oldindan xarid kassaga tez pul olib keldi. Ikkinchi bosqichdagi oshish deyarli sezilmadi.",[7,5,10]),
+ md("Narxni o‘zgartirmayman, farqni o‘z foydamdan qoplab, kurs barqarorlashishini kutaman","Narx siyosati","Mijozlar hech narsani sezmadi, lekin uch hafta ichida foydangiz deyarli yo‘qoldi. Kurs esa qaytmadi, endi baribir narxni oshirish kerak.",[-6,5,5]),
+ bd("Ertadan narxni kurs bilan bir xil 8% oshiraman, kassa yoniga “dollar oshdi” deb e'lon ilaman","Narx idroki","Narx keskin oshgani hamma ko‘zi oldida bo‘ldi. Doimiy mijozlarning bir qismi raqibga o‘tdi va u yerda qolib ketdi.",[3,-20,-10])),
+sit("Qishda kunora 3–4 soatdan elektr o‘chyapti. Aynan shu soatlarda buyurtmalar kechikib, mijozlar shikoyat qila boshladi.",
+ g("Generator olaman va mijozlarga “bizda chiroq o‘chmaydi” deb ochiq aytaman, kechikkan buyurtmalarga kichik kompensatsiya beraman","Ishonchlilikni ko‘rsatish","Generator qimmatga tushdi, lekin raqiblar to‘xtab qolgan soatlarda mijozlar sizga keldi. Kompensatsiya shikoyatlarni to‘xtatdi.",[-5,30,15]),
+ md("Elektr o‘chadigan soatlarda ishlashni to‘xtatib, ish vaqtini o‘zgartiraman","Sig‘im","Xarajat yo‘q, lekin mijozlar yangi jadvalni bilmay kelib, yopiq eshikka duch keldi. Bir qismi qaytib kelmadi.",[0,-10,-5]),
+ bd("Elektr ta'minotchisini aybdor deb ijtimoiy tarmoqda ochiq post yozaman, mijozlar meni tushunadi","Ishonch","Post tarqaldi, lekin odamlar muammo emas, bahona ko‘rdi. Kechikishlar davom etdi va noroziliklar ko‘paydi.",[0,-10,-15])),
+sit("Ramazon oyi boshlandi. Kunduzgi savdo 40% tushdi, iftordan keyin esa hamma bir vaqtda keladi va navbat paydo bo‘ladi.",
+ g("Ish vaqtini kechga suraman, iftorga oldindan buyurtma qabul qilib, iftordan keyingi 2 soatga qo‘shimcha xodim qo‘yaman","Talab vaqtini boshqarish","Kunduzgi bo‘sh soatlarda xarajat kamaydi, kechki cho‘qqida esa hech kim navbatda kutib qolmadi. Oy oxirida savdo hatto oshdi.",[8,25,10]),
+ md("Kunduzi chegirma e'lon qilib, savdoni tenglashtirishga harakat qilaman","Chegirma tuzog‘i","Chegirma kunduzgi savdoni biroz oshirdi, lekin asosiy muammo, ya'ni kechki navbat yechilmadi.",[-2,10,0]),
+ bd("Hech narsani o‘zgartirmayman, bir oydan keyin baribir hammasi joyiga tushadi","Mavsumiylik","Kechki navbatlar sababli mijozlar raqiblarga ketdi. Bir oylik eng serdaromad payt boy berildi.",[-3,-15,-5])),
+sit("Soliq inspektori tekshiruvga keldi va onlayn kassadan o‘tmagan bir nechta savdoni topdi. Mahalliy Telegram kanalda bu haqda xabar chiqdi.",
+ g("Jarimani to‘layman, hamma savdoni kassadan o‘tkazaman va mijozlarga chek bilan birga keshbek beraman","Shaffoflik + xizmatni tiklash","Jarima og‘ir bo‘ldi, lekin chek bilan keshbek mijozlarga “bu yer endi qonuniy” degan signal berdi. Xabar tez unutildi.",[-6,10,15]),
+ md("Jarimani to‘layman va hech narsa demayman, xabar o‘z-o‘zidan unutiladi","Ishonch","Muammo yopildi, lekin kanal o‘quvchilari sizni “chek bermaydigan joy” deb eslab qoldi.",[-5,-5,-5]),
+ bd("Kanalga yozib, xabarni o‘chirishni so‘rayman, kerak bo‘lsa pul taklif qilaman","Ishonch","Kanal yozishmani skrinshot qilib chiqardi. Endi bu ikkinchi va undan kattaroq janjalga aylandi.",[-3,-15,-25])),
+sit("Instagram sekinlashdi, auditoriyangizning yarmi VPN bilan kiradi. Reklamaga to‘lagan pulingiz natija bermayapti, Telegram kanalingizda esa atigi 300 obunachi bor.",
+ g("Reklama pulining yarmini Telegram'dagi mahalliy kanallarga o‘tkazaman va Instagram'dagi obunachilarni kanalga sovg‘a evaziga taklif qilaman","Kanallarni diversifikatsiya qilish","Bir platformaga bog‘liqlik kamaydi. Kanal 2 oyda 4 barobar o‘sdi va Instagram sekinlashganda ham buyurtmalar to‘xtamadi.",[3,30,10]),
+ md("Instagram reklamasini to‘xtatib, vaziyat yaxshilanishini kutaman","Passiv kutish","Pul tejaldi, lekin yangi mijozlar oqimi ham to‘xtadi. Raqiblar shu paytda Telegram'ni egallab oldi.",[2,-10,0]),
+ bd("Instagram byudjetini ikki barobar oshiraman, ko‘proq pul qamrovni tiklaydi","Byudjet taqsimoti","Sekin platformaga ko‘proq pul tikildi. Qamrov deyarli oshmadi, byudjet esa ikki barobar tez tugadi.",[-8,5,0])),
+sit("Uzum Market komissiyani oshirdi. Onlayn savdo daromadingizning 35% ini beradi, lekin endi u yerda foyda deyarli qolmayapti.",
+ g("Uzum'da faqat eng ko‘p sotiladigan 5 ta mahsulotni qoldiraman, har buyurtmaga “keyingi xaridni to‘g‘ridan-to‘g‘ri qiling” degan chegirma kartasini solaman","Kanalni o‘tkazish + ko‘rinish","Platformadagi ko‘rinish saqlandi, mijozlarning bir qismi esa komissiyasiz to‘g‘ridan-to‘g‘ri kanalingizga o‘tdi.",[6,15,5]),
+ md("Uzum'dagi narxlarni komissiya miqdoriga oshiraman","Narx siyosati","Foyda saqlandi, lekin reytingdagi o‘rningiz tushdi, chunki xaridor arzonroq sotuvchini tanladi.",[2,-10,0]),
+ bd("Uzum'dan butunlay chiqib, faqat o‘z sahifamda sotaman","Ko‘rinish","Komissiya yo‘qoldi, lekin daromadning 35% i ham yo‘qoldi. O‘z sahifangiz bu oqimni almashtira olmadi.",[-7,-20,0])),
+sit("Mashhur blogerga reklama uchun 15 mln so‘m to‘ladingiz. Reklama chiqqan kuni u boshqa sabab bilan janjalga aralashdi va izohlarda sizning brendingiz ham tilga olinmoqda.",
+ g("Hamkorlikni jimgina to‘xtataman, izohlarda qisqa va xolis javob beraman: “Reklama janjaldan oldin kelishilgan edi”","Inqiroz kommunikatsiyasi","Brend janjaldan uzoqlashdi, xolis javob esa odamlarga yoqdi. Pul qaytmadi, lekin obro‘ saqlandi.",[0,5,5]),
+ md("Hech narsa demayman, reklamani ham o‘chirmayman, odamlar tez unutadi","Passiv kutish","Ikki hafta davomida izohlarda brendingiz janjal bilan bog‘lanib turdi. Ba'zi mijozlar “ular ham shu tarafda” deb o‘yladi.",[0,-5,-10]),
+ bd("Blogerni ochiq tanqid qilib, pulni qaytarishni talab qilaman","Ishonch","Blogerning muxlislari sahifangizga hujum qildi. Janjal endi siz haqida bo‘lib qoldi.",[2,-15,-15])),
+sit("Eng tajribali xodimingiz ketdi va raqib yonida xuddi shunday biznes ochdi. Doimiy mijozlarning bir qismi u bilan ketishi mumkin.",
+ g("Qolgan jamoaga ulush yoki bonus tizimini taklif qilaman, doimiy mijozlarga shaxsan qo‘ng‘iroq qilib, ular uchun yangi imtiyoz e'lon qilaman","Mijozni ushlab qolish","Jamoa qoldi, doimiy mijozlarning ko‘pi ham. Raqib faqat o‘z yaqin tanishlarini olib ketdi.",[-3,10,15]),
+ md("Narxlarni tushirib, mijozlarni raqibga ketishdan saqlab qolaman","Narx urushi","Mijozlar qoldi, lekin narx urushi boshlandi va ikkingizning ham foydangiz tushdi.",[-5,5,0]),
+ bd("Mijozlarga sobiq xodim haqida salbiy gap tarqataman","Ishonch","Gap aylanib unga yetdi va mijozlar ichida sizga nisbatan noxush taassurot qoldi.",[0,-15,-20])),
+sit("Ijara egasi keyingi oydan ijarani 30% oshirishini aytdi. Joyingiz qulay, lekin yaqin ko‘chada arzonroq bino bor, faqat u yerda odam oqimi kamroq.",
+ g("Ijara egasi bilan 2 yillik shartnoma taklif qilib, oshishni 12% ga tushiraman va binoga uning brendini reklama sifatida qo‘yaman","Muzokara","Uzoq muddatli kafolat ijara egasi uchun ham qimmat edi. Oshish kichik bo‘ldi, siz esa joyni saqlab qoldingiz.",[2,0,5]),
+ md("Arzonroq binoga ko‘chaman, mijozlar meni topib keladi deb hisoblayman","Joylashuv","Ijara kamaydi, lekin tasodifiy o‘tib ketuvchi mijozlar yo‘qoldi. Sotuvning bir qismi qaytmadi.",[3,-15,0]),
+ bd("Ijarani to‘layman va farqni qoplash uchun hamma narxni 15% ga oshiraman","Narx idroki","Mijozlar sababini bilmay, faqat qimmatlaganini ko‘rdi. Savdo hajmi tushdi.",[1,-15,-5])),
+sit("Raqib sizning eng mashhur mahsulotingizni nusxa qilib, 20% arzonga sota boshladi va reklamasida sizning suratlaringizdan foydalanyapti.",
+ g("Ommaviy janjal qilmay, nusxa qilinmaydigan narsani ko‘rsataman: ishlab chiqarish jarayoni videosi, usta va kafolat. Suratlar uchun rasmiy ogohlantirish yuboraman","Farqlash + huquqni himoya qilish","Mijozlar asl va nusxani farqlay boshladi. Rasmiy ogohlantirishdan keyin raqib suratlarni olib tashladi.",[2,20,15]),
+ md("Narxni raqib narxiga tushiraman","Narx urushi","Savdo saqlandi, lekin foyda tushdi va raqib yana narx tushirishga tayyor.",[-5,5,0]),
+ bd("Sahifamda raqibni nomi bilan fosh qiluvchi post joylayman","Ishonch","Post raqibga bepul reklama bo‘ldi. Ko‘pchilik “demak u ham shunday, faqat arzon” deb o‘yladi.",[0,-5,-10])),
+sit("Mahalliy Telegram kanalda “bu yerda xizmat yomon” degan anonim post chiqdi va 200 dan ortiq izoh to‘pladi. Ba'zi izohlar to‘g‘ri, ba'zilari esa yolg‘on.",
+ g("Izohlarga o‘z nomim bilan kiraman, to‘g‘ri tanqidni tan olaman, nima o‘zgartirganimni yozaman va shikoyatchilarni bepul qayta kelishga taklif qilaman","Xizmatni tiklash + ochiqlik","Ochiq javob odamlarga ta'sir qildi, izohlar ohangi o‘zgardi. Bir nechta norozi mijoz qaytib kelib, ijobiy fikr yozdi.",[-1,15,20]),
+ md("Kanal admini bilan gaplashib, javob postini pullik chiqaraman","Reklama","Javob chiqdi, lekin “pullik post” ekani sezildi va odamlar unga ishonmadi.",[-3,0,-5]),
+ bd("Yolg‘on izohlarni ko‘rsatib, hammasi raqiblarning ishi deb javob beraman","Ishonch","To‘g‘ri tanqidni ham rad etganingiz ko‘rindi. Izohlar yanada qizidi.",[0,-15,-20])),
+sit("Kimdir Instagram'da sizning nomingizga o‘xshash soxta sahifa ochib, oldindan to‘lov olib, mahsulot yubormayapti. Aldangan odamlar sizga yozyapti.",
+ g("Asosiy sahifamda ogohlantirish post qilaman, rasmiy hisob raqamlarni e'lon qilaman va aldanganlarga birinchi xaridga chegirma beraman","Inqiroz kommunikatsiyasi + g‘amxo‘rlik","Ogohlantirish tarqaldi, soxta sahifa tez yopildi. Aldanganlarning bir qismi haqiqiy mijozga aylandi.",[-2,15,15]),
+ md("Soxta sahifaga shikoyat yuboraman va kutaman","Passiv kutish","Sahifa bir haftadan keyin yopildi, lekin shu vaqtda yana o‘nlab odam aldandi va sizni aybladi.",[0,-5,-10]),
+ bd("Aldanganlarga “bu bizning muammomiz emas” deb javob beraman","Ishonch","Javoblar skrinshot bo‘lib tarqaldi. Odamlar soxta sahifa bilan sizni bir deb bildi.",[0,-15,-20])),
+sit("1-sentabrga 2 hafta qoldi. Ota-onalar xarajatlari oshgan, lekin aynan hozir xarid qilishga majbur. Sizning sohangizda bu mavsum odatda o‘lik davr.",
+ g("Maktabga tayyorgarlik bilan bog‘liq kichik taklif qilaman: “maktabga qaytish” to‘plami yoki ota-onalar uchun vaqt tejaydigan xizmat","Mavsumiy bog‘lanish","O‘lik davrda ham yangi ehtiyojga moslashdingiz. Kichik, lekin barqaror savdo keldi va yangi mijozlar tanishdi.",[4,20,5]),
+ md("Bu ikki haftani ta'mir va rejalashtirishga ajrataman","Rejalashtirish","Ichki ishlar tartibga tushdi, lekin daromad yo‘q edi.",[-2,0,5]),
+ bd("Katta chegirma e'lon qilib, odamlarni majburan jalb qilaman","Chegirma tuzog‘i","Odamlarning puli maktabga ketgan edi. Chegirma deyarli ishlamadi, faqat foyda kamaydi.",[-4,5,0])),
+sit("To‘y mavsumi boshlandi. Buyurtma sig‘imingizdan 2 barobar ko‘p. Rad etsangiz mijoz yo‘qoladi, qabul qilsangiz sifat tushishi mumkin.",
+ g("Narxni cho‘qqi kunlarga oshiraman, bo‘sh kunlarga chegirma beraman va oldindan zakalat bilan joy band qilish tizimini kiritaman","Narxni vaqtga qarab boshqarish","Talab yoyildi, cho‘qqida esa foyda oshdi. Zakalat bekor qilishlarni deyarli yo‘q qildi.",[9,15,10]),
+ md("Hammasini qabul qilib, vaqtincha qo‘shimcha odam yollayman","Sig‘im","Daromad oshdi, lekin tajribasiz yordamchilar sababli bir nechta shikoyat keldi.",[5,10,-5]),
+ bd("Hammasini qabul qilaman, jamoa qo‘shimcha soat ishlaydi","Sig‘im","Jamoa charchadi, xatolar ko‘paydi. Mavsum oxirida ikki xodim ketdi.",[6,-5,-15])),
+sit("Click va Payme o‘z ilovasida keshbek aksiyasini boshladi. Raqiblar unga qo‘shildi, sizdan esa ilovada to‘lash imkoniyati yo‘q.",
+ g("Darhol ulanaman va birinchi hafta aksiya haqida kassa yonida va sahifamda ko‘rinarli e'lon qilaman","Ijtimoiy isbot + osonlik","Keshbek izlab yurgan yangi mijozlar keldi va ularning bir qismi doimiyga aylandi.",[3,25,5]),
+ md("Faqat naqd va karta bilan ishlashda davom etaman, keshbek kichik narsa","Osonlik","Hech narsa o‘zgarmadi, lekin yosh mijozlar asta-sekin raqiblarga o‘tdi.",[0,-10,0]),
+ bd("O‘zimning 10% chegirmamni e'lon qilib, keshbekka raqobat qilaman","Chegirma tuzog‘i","Ilova keshbeki tekin edi, sizniki esa o‘z foydangizdan. Pul yo‘qotildi, effekt kichik bo‘ldi.",[-5,10,0])),
+sit("Navro‘z oldidan barcha raqiblar bir xil “bayram chegirmasi” e'lon qildi. Siz ham shunday qilmasangiz, ortda qolib ketishdan qo‘rqasiz.",
+ g("Chegirma o‘rniga Navro‘z ma'nosiga bog‘langan tajriba qilaman: sumalak kuni, mijozlar bilan bayram surati yoki an'anaviy sovg‘a","Ajralib turish","Hamma chegirma qilganda siz esda qoldingiz. Bayram suratlari ulashilib, bepul reklamaga aylandi.",[3,25,15]),
+ md("Raqiblar kabi 15% chegirma e'lon qilaman","Chegirma tuzog‘i","Siz ham hamma qatori bo‘ldingiz. Savdo biroz oshdi, foyda kamaydi.",[-1,10,0]),
+ bd("Bayramda hech narsa qilmayman, bu mening sohamga taalluqli emas","Mavsumiylik","Bayram kunlari odamlar bayram ruhidagi joylarga ketdi.",[0,-5,0])),
+sit("Sahifangizdagi bir video kutilmaganda 1 mln ko‘rildi. Bir kunda 500 ta xabar keldi, lekin siz hammasiga javob berib ulgurmayapsiz.",
+ g("Ko‘p beriladigan savollarga avtojavob va narxlar posti, buyurtmalar uchun bitta Telegram bot yoki forma qilaman","Sig‘im + osonlik","Xabarlar tartibga tushdi. Virusli oqim buyurtmaga aylandi, kech javob berish yo‘qotishi kichik bo‘ldi.",[8,35,5]),
+ md("Hammasiga o‘zim javob berishga harakat qilaman, kim avval yozsa o‘sha birinchi","Sig‘im","Ba'zilarga javob berdingiz, lekin yuzlab odam javobsiz qoldi va qiziqish so‘ndi.",[3,10,-5]),
+ bd("Videoni o‘chiraman, xabarlarni boshqarolmayman","Ko‘rinish","Eng katta imkoniyat bir kunda yo‘qoldi.",[0,-5,-5])),
+sit("Yetkazib berish kuryerlari ish tashlashni boshladi. Buyurtmalar 2 kun kechikadi, mijozlar esa bekor qilyapti.",
+ g("Mijozlarga oldindan aniq muddat aytaman, olib ketish nuqtasida chegirma beraman va 2 ta taksi xizmati bilan vaqtinchalik shartnoma qilaman","Kutilmalarni boshqarish","Aniq muddat bekor qilishlarni kamaytirdi, olib ketish nuqtasi esa yangi qulaylik bo‘lib qoldi.",[1,15,15]),
+ md("Mijozlarga hech narsa demayman, buyurtma baribir yetib boradi","Ishonch","Buyurtmalar yetdi, lekin kutilmagan kechikish norozilik keltirdi.",[0,-10,-10]),
+ bd("Barcha buyurtmalarni vaqtincha to‘xtataman","Sig‘im","Mijozlar boshqa joydan buyurtma qildi va qaytmadi.",[-3,-15,-5])),
+sit("Bank sizga 6 oyga 50 mln so‘m kredit taklif qildi. Kengayish uchun yangi filial ochishingiz mumkin, lekin hozirgi joyingiz ham hali to‘liq foyda bermayapti.",
+ g("Kredit olmayman, avval hozirgi joyning foydasini oshiraman va keyingi 3 oyda filial uchun talab bor-yo‘qligini oldindan buyurtma bilan sinayman","Talabni sinash (MVP)","Xavf kamaydi. 3 oyda hozirgi joy foyda bera boshladi, oldindan buyurtmalar esa filial qayerda kerakligini ko‘rsatdi.",[4,10,10]),
+ md("Kreditning yarmini olib, kichik filial ochaman","Xavfni boshqarish","Filial ochildi, lekin u ham asosiy joy kabi sekin o‘sdi. Kredit to‘lovi bosim bo‘ldi.",[-3,10,0]),
+ bd("To‘liq kredit olib, katta filial ochaman, kengayish o‘sish demak","Doimiy xarajatlar","Ikki joy ham to‘liq foyda bermadi. Kredit to‘lovi oyma-oy kassani bo‘shatdi.",[-10,15,-5])),
+sit("Yozgi issiqda (+42°C) kunduzi ko‘chada odam yo‘q. Savdo kechqurungacha deyarli to‘xtaydi.",
+ g("Ish vaqtini kechqurun 23:00 gacha uzaytiraman, kunduzi esa yetkazib berishga bepul yetkazish beraman","Talab vaqtini boshqarish","Kechki salqin soatlarda odam ko‘paydi, kunduzi esa buyurtma uydan keldi.",[6,20,5]),
+ md("Kunduzi yopiq turaman, kechqurun ochaman","Sig‘im","Xarajat kamaydi, lekin kunduzgi kichik daromad ham yo‘qoldi.",[1,0,0]),
+ bd("Ichkarini sovutish uchun qimmat konditsioner olib, odamlar kelishini kutaman","Doimiy xarajatlar","Konditsioner bor, lekin odam ko‘chaga chiqmagani uchun baribir kelmadi.",[-6,5,0])),
+sit("Siz bilan bir xil sohadagi yirik tarmoq aynan qo‘shni binoga ochilmoqda. Ularning reklama byudjeti sizdan 50 barobar katta.",
+ g("Ular qila olmaydigan narsaga tayanaman: mijozlarni ismi bilan tanish, shaxsiy xizmat va mahalla bilan bog‘liq tadbirlar","Tor toifada pozitsiyalash","Tarmoq arzon va tez, siz esa “o‘zimizniki” bo‘lib qoldingiz. Doimiy mijozlar qoldi va ular sizni boshqalarga tavsiya qildi.",[3,15,20]),
+ md("Ularning ochilish kunida o‘zim ham katta aksiya o‘tkazaman","Narx urushi","Bir kun odam keldi, lekin tarmoq uzoq muddatli aksiyani davom ettirdi va siz chiday olmadingiz.",[-5,5,0]),
+ bd("Narxlarni ularnikidan pastga tushiraman","Narx urushi","Katta tarmoq narx urushida doim yutadi. Foydangiz tez yo‘qoldi.",[-8,10,-5])),
+sit("Yangi qonun bilan endi mahsulotingiz uchun sertifikat talab qilinadi. Uni olish 2 oy va katta xarajat talab qiladi, raqiblarning yarmi esa hali sertifikatsiz sotyapti.",
+ g("Sertifikatni darhol olaman va uni marketingda ishlataman: “Sertifikatlangan, xavfsiz” belgisini qadoqqa va reklamaga qo‘yaman","Ishonch signali","Xarajat bo‘ldi, lekin raqiblar to‘xtatilganda siz bozorda qoldingiz va ishonch belgisi sotuvni oshirdi.",[-2,20,20]),
+ md("Raqiblar qanday qilishini kuzatib, keyin qaror qilaman","Passiv kutish","Tekshiruv kelganda siz ham to‘xtatildingiz va 2 oy savdo qilolmadingiz.",[-6,-10,-5]),
+ bd("Sertifikatsiz sotishda davom etaman, tekshiruv kelmasligi mumkin","Xavf","Jarima va savdoni to‘xtatish bir vaqtda keldi.",[-8,-10,-15])),
+sit("Mijoz sotib olgan mahsulotdan allergiya bo‘lganini aytib, sudga berishini aytdi. U bu haqda Instagram'da yozmoqchi.",
+ g("U bilan darhol shaxsan uchrashaman, davolanish xarajatini qoplab, tarkib ma'lumotini qadoqqa aniqroq yozishni boshlayman","Xizmatni tiklash + shaffoflik","Mijoz tinchlandi va post yozmadi. Yangi tarkib yozuvi boshqa mijozlarga ham ishonch berdi.",[-3,5,15]),
+ md("Advokat orqali rasmiy xat yuboraman","Huquqiy himoya","Huquqiy jihatdan himoyalandingiz, lekin mijoz post yozdi va odamlar sizni sovuq deb bildi.",[-2,-5,-10]),
+ bd("Uning gapiga ishonmayman va javob bermayman","Ishonch","Post katta tarqaldi. Javob bermaganingiz aybni tan olish deb qabul qilindi.",[0,-20,-20])),
+sit("Telegram'dagi yirik shahar kanali reklamani 3 mln so‘mga taklif qilyapti, bir oy oldin esa xuddi shunday reklama sizga 1 ta ham buyurtma olib kelmagan edi.",
+ g("Reklamani olaman, lekin avval sababini o‘zgartiraman: aniq taklif, chegirma kodi va hisoblash uchun alohida havola","Natijani o‘lchash","Endi qaysi reklama ishlashini aniq bilasiz. Kod orqali buyurtmalar keldi va keyingi qarorlar uchun ma'lumot yig‘ildi.",[2,20,5]),
+ md("Reklamani olmayman, Telegram men uchun ishlamaydi","Xulosa xatosi","Pul tejaldi, lekin muammo kanal emas, taklif edi. Shu kanal raqibga yaxshi natija berdi.",[0,0,0]),
+ bd("Xuddi o‘sha reklamani yana chiqaraman, bu safar omadim keladi","Natijani o‘lchash","Natija yana nol. 3 mln so‘m yana sarf bo‘ldi.",[-4,0,0])),
+sit("Yangi yil oldidan korporativ mijoz 300 ta sovg‘a buyurtmasi bermoqchi, lekin to‘lovni ish bitganidan 60 kun keyin qilishini aytdi.",
+ g("50% oldindan to‘lov va qolganiga shartnoma bilan kelishaman, sovg‘aga ularning logotipini qo‘yish xizmatini qo‘shimcha narxda taklif qilaman","Muzokara + qo‘shimcha savdo","Kassa bo‘shab qolmadi, qo‘shimcha xizmat esa chekni oshirdi. Korporativ mijoz keyingi yilga ham qaytdi.",[10,15,10]),
+ md("Shartlarni qabul qilaman, katta mijozni yo‘qotib qo‘ymaslik kerak","Pul oqimi","Buyurtma bajarildi, lekin 2 oy davomida materiallar uchun puldan qiynaldingiz.",[-4,10,5]),
+ bd("To‘liq oldindan to‘lov talab qilaman, aks holda ishlamayman","Muzokara","Mijoz boshqa yetkazib beruvchiga ketdi.",[0,-5,0])),
+sit("Siz yangi mahsulot chiqardingiz. Bir hafta ichida 40 ta sotildi, lekin 12 tasi qaytarib berildi. Sababini hech kim aniq aytmayapti.",
+ g("Qaytarganlarning har biriga qo‘ng‘iroq qilib 3 ta savol beraman, muammoni topib, mahsulotni sotuvga qaytarishdan oldin tuzataman","Mijoz bilan intervyu","Muammo kichik detal ekan. Tuzatilgandan keyin qaytarishlar deyarli to‘xtadi.",[2,10,15]),
+ md("Mahsulotni sotuvdan olib tashlayman","Xarajat","Yo‘qotish to‘xtadi, lekin sababni bilmay qoldingiz va ishlab chiqarishga sarflagan pul qaytmadi.",[-3,0,0]),
+ bd("Narxini tushirib sotishda davom etaman","Sifat","Arzon bo‘lsa ham, mijozlar baribir qaytarishdi va salbiy sharhlar ko‘paydi.",[-2,-10,-15])),
+sit("Xodimlaringizdan biri mijozga qo‘pollik qilgan videoni kimdir TikTok'ga joyladi. Video tarqalmoqda.",
+ g("Darhol ochiq kechirim so‘rayman, mijozga shaxsan uzr aytaman va jamoa uchun xizmat standarti o‘rnatganimni ko‘rsataman","Inqiroz kommunikatsiyasi","Tez va samimiy javob tarqalishni to‘xtatdi. Ko‘pchilik izohlarda munosabatingizni maqtadi.",[-1,5,15]),
+ md("Xodimni ishdan bo‘shatib, buni e'lon qilaman","Inqiroz kommunikatsiyasi","Ba'zilarga yoqdi, lekin ko‘pchilik bu muammoni bitta odamga yuklash deb bildi.",[0,0,0]),
+ bd("Video kontekstdan uzib olinganini aytib, mijozni ayblayman","Ishonch","Javobingiz videodan ham ko‘p tarqaldi.",[0,-20,-25])),
+sit("Sizga yangi hamkor bir oyda 3 barobar o‘sish va'da qilib, katta pul evaziga “marketing paketini” taklif qilyapti. Uning keyslari chiroyli, lekin tekshirib bo‘lmaydi.",
+ g("Kichik sinov loyihasini 1 oyga, aniq o‘lchanadigan maqsad bilan taklif qilaman, natija bo‘lsa davom ettiraman","Xavfni boshqarish","Sinovda natija o‘rtacha chiqdi, lekin siz katta pulni xavfga qo‘ymadingiz va nima ishlashini bildingiz.",[-1,10,5]),
+ md("Avval sobiq mijozlaridan fikr so‘rayman, keyin to‘liq paketni olaman","Tekshirish","Fikrlar aralash chiqdi. Paketni oldingiz, natija va'da qilinganidan ancha past bo‘ldi.",[-5,10,0]),
+ bd("Darhol to‘liq paketni olaman, bunday o‘sish imkoniyatini boy bermayman","Oshirib va'da qilish","Pul to‘landi, o‘sish bo‘lmadi. Hamkor bilan aloqa ham uzildi.",[-10,0,0])),
+sit("Mijozlarning 70% i faqat bir marta keladi. Siz har oy yangi mijoz jalb qilish uchun katta pul sarflayapsiz.",
+ g("Reklama byudjetining bir qismini birinchi xariddan keyingi tajribaga o‘tkazaman: 3 kundan keyin xabar, ikkinchi xarid uchun sabab va shaxsiy murojaat","Mijozni ushlab qolish","Ikkinchi xaridga qaytganlar ko‘paydi. Bir mijozning keltiradigan daromadi oshdi, reklama kamroq kerak bo‘ldi.",[6,15,10]),
+ md("Har bir mijozga sodiqlik kartasi beraman","Sodiqlik","Karta berildi, lekin ko‘pi uni yo‘qotdi yoki unutdi.",[0,5,5]),
+ bd("Reklama byudjetini yana oshirib, yangi mijozlarni ko‘paytiraman","Byudjet taqsimoti","Mijozlar keldi va yana ketdi. Teshik chelakka ko‘proq suv quydingiz.",[-7,15,0])),
+sit("Sizning mahsulotingizni sotadigan ikkita do‘kon bor. Biri narxni sizning tavsiya narxingizdan ancha past qilib sotyapti, ikkinchisi esa norozi.",
+ g("Barcha hamkorlar uchun minimal narx qoidasini yozma kiritaman va uni buzganlarga ulgurji imtiyozni to‘xtataman","Kanal siyosati","Narx barqarorlashdi va norozi hamkor qoldi. Arzonga sotgan do‘kon qoidaga bo‘ysundi.",[3,5,10]),
+ md("Arzonga sotgan do‘kon bilan shaxsan gaplashaman, yozma qoida qilmayman","Muzokara","Bir oy tinch bo‘ldi, keyin hammasi qaytadan boshlandi.",[0,0,0]),
+ bd("Hech narsa qilmayman, sotuv bo‘layotgan bo‘lsa yaxshi","Kanal siyosati","Norozi do‘kon mahsulotingizni sotishni to‘xtatdi.",[-3,-10,-5])),
+sit("Sizning sahifangizda ko‘p izoh va like bor, lekin sotuvlar oshmayapti. Izoh yozganlarning aksariyati boshqa shaharlardan.",
+ g("Kontentni mahalliy auditoriyaga moslayman: shahar nomi, mahalliy joylar va aniq taklif, reklamani faqat shahar bo‘yicha yo‘naltiraman","Maqsadli auditoriya","Like kamaydi, lekin buyurtmalar oshdi. Endi sahifani sizning haqiqiy mijozingiz ko‘ryapti.",[4,15,5]),
+ md("Boshqa shaharlarga yetkazib berishni boshlayman","Kengayish","Ba'zi buyurtmalar keldi, lekin yetkazish xarajati foydani yeb qo‘ydi.",[0,10,0]),
+ bd("Ko‘proq like uchun trendlarga ko‘proq video qilaman","Natijani o‘lchash","Like oshdi, sotuv esa yana o‘sha joyda qoldi.",[-1,5,0])),
+sit("Yetkazib beruvchingiz to‘satdan ishni to‘xtatdi. Yangi yetkazib beruvchi 25% qimmat, lekin sifatli. Arzonrog‘i bor, lekin uning mahsuloti haqida yaxshi gap yo‘q.",
+ g("Qimmatroq yetkazib beruvchini olaman va mijozlarga sifat yaxshilanganini ko‘rsataman, narxni qisman oshiraman","Qiymatni ko‘rsatish","Mijozlar farqni sezdi va oshgan narxni qabul qildi. Sifat raqobatda ustunlik bo‘ldi.",[2,10,10]),
+ md("Ikkalasidan ham olib, aralashtirib ishlataman","Sifat","Xarajat o‘rtacha bo‘ldi, lekin sifat har xil chiqa boshladi.",[1,0,-5]),
+ bd("Arzonini olaman, mijoz farqni sezmaydi","Sifat va ishonch","Mijozlar farqni sezdi va doimiylarning bir qismi ketdi.",[3,-15,-15])),
+sit("Oylik hisobot: daromad o‘sdi, lekin kassada pul yo‘q. Ombor mahsulotga to‘la, qarzdor mijozlar ham ko‘paygan.",
+ g("Sekin sotilayotgan mahsulotni to‘plam qilib sotaman, qarzdorlarga erta to‘lash chegirmasi beraman va yangi xaridni sotuvga qarab rejalayman","Pul oqimini boshqarish","Omborda yotgan pul kassaga qaytdi. Qarzlar yig‘ildi va keyingi oyda pul yetishmovchiligi bo‘lmadi.",[8,5,5]),
+ md("Bankdan qisqa kredit olib, vaqtincha yopaman","Pul oqimi","Muammo kechiktirildi, sabab esa qoldi.",[3,0,0]),
+ bd("Ko‘proq mahsulot olib, savdoni yanada oshiraman","Tovar boshqaruvi","Ombor yanada to‘ldi va kassadagi pul butunlay tugadi.",[-8,5,-5]))
+];
+
+const GROW=[
+sit("Oqibat: oldingi qaroringiz ishladi va mijozlar 2 barobar ko‘paydi. Endi navbat uzayib, ba'zi mijozlar kutmasdan ketib qolyapti.",
+ g("Oldindan buyurtma va vaqt band qilish tizimini kiritaman, cho‘qqi soatlarga bitta qo‘shimcha odam qo‘yaman","Sig‘imni boshqarish","Navbat qisqardi, o‘sish yo‘qolmadi. Mijozlar endi kutmasdan xizmat oldi.",[4,15,10]),
+ md("Narxni oshirib, mijoz oqimini kamaytiraman","Narx siyosati","Navbat qisqardi, lekin yangi kelgan mijozlarning bir qismi qimmat deb qaytmadi.",[4,-10,0]),
+ bd("Hech narsa qilmayman, navbat mashhurlik belgisi","Mijoz tajribasi","Navbatdan charchagan mijozlar salbiy sharh yoza boshladi.",[1,-15,-10])),
+sit("Oqibat: oldingi qadamingizdan keyin savdo oshdi, raqib esa sizning usulingizni nusxa qila boshladi.",
+ g("Nusxa qilib bo‘lmaydigan qismni kuchaytiraman: doimiy mijozlar bilan munosabat va xizmat sifati","Farqlash","Raqib shaklni nusxa qildi, lekin mijozlar sizdagi munosabatni qidirdi.",[3,10,15]),
+ md("Yangi usul topish uchun yana katta pul sarflayman","Byudjet","Yangi narsa topildi, lekin u ham tez nusxa qilindi.",[-5,10,0]),
+ bd("Raqibni ommaviy tanqid qilaman","Ishonch","Tanqid raqibga reklama bo‘ldi.",[0,-5,-10])),
+sit("Oqibat: oldingi qarordan keyin buyurtmalar oshdi, lekin yetkazib beruvchi endi kerakli hajmni bera olmayapti.",
+ g("Ikkinchi yetkazib beruvchi bilan kichik hajmda shartnoma qilaman va asosiysi bilan uzoq muddatli kelishuv tuzaman","Ta'minot zanjiri","Bitta manbaga bog‘liqlik kamaydi va o‘sish to‘xtamadi.",[2,10,10]),
+ md("Buyurtmalarni kunlik limit bilan cheklayman","Sig‘im","Tartib saqlandi, lekin qo‘shimcha talab boy berildi.",[0,-5,5]),
+ bd("Hamma buyurtmani qabul qilib, mahsulot kelishini kutaman","Kutilmalarni boshqarish","Kechikishlar ko‘paydi va mijozlar bekor qila boshladi.",[0,-15,-15])),
+sit("Oqibat: oldingi qadamingiz ishonchni oshirdi va katta korporativ mijoz hamkorlik taklif qildi, lekin u eksklyuziv shart qo‘ymoqda: raqiblarga sotmaslik.",
+ g("Eksklyuzivlikni faqat bitta mahsulot va 6 oyga beraman, buning evaziga hajm kafolatini so‘rayman","Muzokara","Katta mijoz olindi, boshqa bozor esa yopilib qolmadi.",[8,10,5]),
+ md("To‘liq eksklyuziv shartga roziman","Bog‘liqlik xavfi","Daromad oshdi, lekin endi bitta mijozga qaram bo‘lib qoldingiz.",[6,0,0]),
+ bd("Rad etaman, hech kimga bog‘lanishni istamayman","Muzokara","Katta imkoniyat raqibga o‘tdi.",[0,-5,0])),
+sit("Oqibat: oldingi qadamingiz sababli sahifangizga yangi obunachilar ko‘p keldi, lekin ular asosan sovg‘a va chegirma kutyapti.",
+ g("Ularga birinchi xarid uchun kichik kirish taklifini beraman, keyin esa qiymatni ko‘rsatuvchi kontent bilan ushlab qolaman","Qiymat narvoni","Chegirma kutganlarning bir qismi haqiqiy mijozga aylandi.",[3,15,5]),
+ md("Har hafta yangi konkurs o‘tkazaman","Konkurs","Obunachilar qoldi, lekin ular faqat konkurs uchun qoldi.",[-3,10,0]),
+ bd("Chegirmalarni to‘xtatib, qimmat narxlarga o‘taman","Narx idroki","Yangi kelganlar keskin o‘zgarishni ko‘rib, obunani bekor qildi.",[1,-10,-5])),
+sit("Oqibat: oldingi qadamingiz natija berdi va jamoa ish hajmidan charchay boshladi. Bir xodim ketish haqida gapirmoqda.",
+ g("Jamoaga o‘sish natijasidan ulush yoki bonus beraman va eng og‘ir vazifalarni avtomatlashtiraman","Jamoani ushlab qolish","Jamoa qoldi va o‘sish ichki inqirozga aylanmadi.",[-3,5,10]),
+ md("Yangi odam yollab, yukni taqsimlayman","Doimiy xarajatlar","Yuk kamaydi, xarajat oshdi.",[-4,5,5]),
+ bd("Hozir bonus bera olmasligimni aytib, ishlashni davom ettirishni so‘rayman","Jamoa","Xodim ketdi va xizmat sifati tushdi.",[0,-10,-10])),
+sit("Oqibat: oldingi qadamingizdan keyin narxingizni qimmat deb hisoblovchi yangi segment keldi. Ular sizdan arzonroq versiya so‘ramoqda.",
+ g("Asosiy mahsulotni o‘zgartirmasdan, qisqartirilgan arzon versiya chiqaraman va uni yangi segment uchun alohida taklif qilaman","Narx narvoni","Yangi segment olindi, asosiy mijozlar esa narxlar tushganini his qilmadi.",[5,15,5]),
+ md("Hammaga narxni biroz tushiraman","Narx siyosati","Yangi segment keldi, lekin eski mijozlardan olinadigan foyda kamaydi.",[-3,10,0]),
+ bd("Ularni e'tiborsiz qoldiraman","Segmentlash","Bu segment raqibga ketdi va u yerda o‘sdi.",[0,-5,0])),
+sit("Oqibat: oldingi qadamingiz natijasida mahalliy televideniye siz haqingizda reportaj olmoqchi. Lekin efirdan keyin kutilmagan oqimga tayyor emassiz.",
+ g("Rozilik beraman va efirdan oldin buyurtma tizimi, zaxira va qo‘shimcha odamni tayyorlab qo‘yaman","Tayyorgarlik","Efirdan keyingi oqim to‘liq xizmat oldi va bir qismi doimiy mijozga aylandi.",[6,25,10]),
+ md("Rozilik beraman, keyin vaziyatga qarab ish ko‘raman","Sig‘im","Oqim keldi, lekin uning yarmiga xizmat qila olmadingiz.",[3,10,-5]),
+ bd("Rad etaman, hozircha bunga vaqtim yo‘q","Ko‘rinish","Reportaj raqib haqida chiqdi.",[0,-5,0]))
+];
+
+REAL.forEach(dress);GROW.forEach(dress);for(const k in POOL)POOL[k]=POOL[k].concat(REAL);
+
 const SOON=[]||["Chakana savdo","Go‘zallik va salomatlik","Ta'lim","Tibbiyot","Avto","Qurilish va ta'mir","Xizmatlar","Turizm va dam olish"];
 
 const N=10;
 const strip=t=>{t=t.replace(/^(Oqibat|Ogohlantirish):\s*/,'');return t.charAt(0).toUpperCase()+t.slice(1)};
 const VERD={good:["To‘g‘ri qaror","✓"],mid:["O‘rtacha","~"],bad:["Xato qaror","✕"]};
 const app=document.getElementById('app');
-let S=null;let HARD=false;try{HARD=localStorage.getItem('bs_hard')==='1'}catch(e){}
+let S=null;
 const fmt=v=>Math.round(v).toLocaleString('ru-RU').replace(/[\s,]/g,' ');
 const r1k=v=>Math.round(v/1000)*1000;
 const shuffle=a=>a.map(x=>[Math.random(),x]).sort((p,q)=>p[0]-q[0]).map(x=>x[1]);
@@ -2177,13 +2350,12 @@ const top=(l,r)=>`<div class="top"><span class="brand">${l}</span>${r}</div>`;
 function home(){
  S=null;
  app.innerHTML=top('@safeeruz','<span class="small">Marketing o‘yini</span>')+`<h1>Bozor <span>sinovi</span></h1>
- <p class="lead">Soha va biznes tanlang, keyin uni 10 ta vaziyatdan olib o‘ting. Har bir qaroringiz pulga, mijozlarga va ishonchga ta'sir qiladi. Har o‘yinda vaziyatlar boshqacha tushadi.</p>
- <div class="mode"><button class="${HARD?'':'on'}" data-m="0">Oddiy rejim<small>har javobdan keyin izoh</small></button><button class="${HARD?'on':''}" data-m="1">Qiyin rejim<small>izohlar faqat oxirida</small></button></div><p class="small" style="margin:18px 0 0">${CATS.length} ta soha · ${CATS.reduce((a,c)=>a+c.biz.length,0)} ta biznes</p><div class="biz">${CATS.map((c,i)=>`<button class="bizbtn" data-c="${i}"><span class="ico">${ICONS[c.k]}</span><span><b>${c.name}</b><span class="small">${c.biz.length} ta biznes · ${c.sub}</span></span></button>`).join('')}</div>
+ <p class="lead">Soha va biznes tanlang, keyin uni 10 ta vaziyatdan olib o‘ting. Har bir qaroringiz pulga, mijozlarga va ishonchga ta'sir qiladi va keyingi vaziyatni o‘zgartiradi. Javoblardan qaysi biri to‘g‘ri ekanini faqat o‘yin oxirida bilasiz.</p>
+ <p class="small" style="margin:18px 0 0">${CATS.length} ta soha · ${CATS.reduce((a,c)=>a+c.biz.length,0)} ta biznes</p><div class="biz">${CATS.map((c,i)=>`<button class="bizbtn" data-c="${i}"><span class="ico">${ICONS[c.k]}</span><span><b>${c.name}</b><span class="small">${c.biz.length} ta biznes · ${c.sub}</span></span></button>`).join('')}</div>
 
  <div class="rules"><div><b>30 mln so‘m</b>boshlang‘ich pul</div><div><b>10 vaziyat</b>har birida 3 ta yo‘l</div><div><b>Ball</b>pul, mijoz va ishonchdan</div></div>
  <p class="small" style="margin-top:18px">Barcha vaziyatlar va raqamlar o‘ylab topilgan, ular o‘quv maqsadida.</p>`;
  app.querySelectorAll('[data-c]').forEach(b=>b.onclick=()=>pickBiz(+b.dataset.c));
- app.querySelectorAll('[data-m]').forEach(b=>b.onclick=()=>{HARD=b.dataset.m==='1';try{localStorage.setItem('bs_hard',HARD?'1':'0')}catch(e){};home()});
  window.scrollTo({top:0});
 }
 
@@ -2205,13 +2377,13 @@ function start(ci,bi){
  const rest=pref(POOL[c.k]).slice(0,N-own.length);
  const seq=shuffle(own.concat(rest));
  try{for(const x of seq)seen[x.s]=1;localStorage.setItem('bs_seen',JSON.stringify(seen))}catch(e){}
- S={ci,bi,c,b,seq,step:0,st:[30,0,50],d:[0,0,0],log:[],usedC:new Set(),cr:{},hard:HARD};
+ S={ci,bi,c,b,seq,step:0,st:[30,0,50],d:[0,0,0],log:[],usedC:new Set(),cr:{},usedG:new Set()};
  play();
 }
 
 function statsHTML(){
  const [p,m,o]=S.st,[dp,dm,dq]=S.d;
- const ch=v=>v&&!(S&&S.hard)?`<i class="${v>0?'p':'n'}">${v>0?'+':''}${fmt(v)}</i>`:'';
+ const ch=v=>v?`<i class="${v>0?'p':'n'}">${v>0?'+':''}${fmt(v)}</i>`:'';
  return `<div class="stats"><div class="st"><small>Pul, mln so‘m</small><b>${fmt(p)}</b>${ch(dp)}</div>
  <div class="st"><small>Mijozlar</small><b>${fmt(m)}</b>${ch(dm)}</div>
  <div class="st"><small>Ishonch</small><b>${o}</b>${ch(dq)}<div class="bar"><span style="width:${o}%"></span></div></div></div>`;
@@ -2228,6 +2400,27 @@ function play(){
  window.scrollTo({top:0,behavior:'smooth'});
 }
 
+
+function outFx(f){const it=(l,v,u)=>`<span class="fxi ${v>0?'p':v<0?'n':'z'}">${l}: <b>${v>0?'+':''}${v?fmt(v):'o‘zgarmadi'}${v?u:''}</b></span>`;
+ return `<div class="fxrow">${it('Pul',f[0],' mln so‘m')}${it('Mijozlar',f[1],'')}${it('Ishonch',f[2],'')}</div>`}
+const MEAN={
+ up:["Bu qadam biznesning uch tomoniga ham ta'sir qildi: pul, mijoz va ishonch bir vaqtda o‘sdi.","Natija pulda ham, mijozlar munosabatida ham ko‘rindi. Endi shu darajani ushlab turish kerak bo‘ladi."],
+ invest:["Bugun pul sarfladingiz, evaziga mijoz yoki ishonch oldingiz. Bu sarmoya qaytadimi, keyingi qadamlar ko‘rsatadi.","Kassadan pul chiqdi, lekin bozordagi o‘rningiz mustahkamlandi. Pul oqimini endi diqqat bilan kuzatish kerak."],
+ cash:["Kassa to‘ldi, lekin mijozlar ko‘nglida iz qoldi. Ishonch pasayishi odatda bir-ikki oydan keyin sotuvda seziladi.","Bugungi foyda ertangi ishonch hisobidan keldi. Bunday kelishuv uzoq davom etmaydi."],
+ loss:["Mijozlarning bir qismi ketdi. Ketgan mijozni qaytarish yangi mijoz topishdan ancha qimmatga tushadi.","Bozorda o‘rningiz qisqardi. Bo‘shagan joyni odatda raqib egallaydi."],
+ trust:["Raqamlar katta o‘zgarmadi, lekin odamlar sizga bo‘lgan munosabatini o‘zgartirdi. Ishonch sekin yig‘iladi va tez yo‘qoladi.","Ishonch pasaydi. Bu keyingi har bir taklifingizni sotishni qiyinlashtiradi."],
+ flat:["Sezilarli o‘zgarish bo‘lmadi. Muammo to‘liq hal bo‘lmagan holda qolmoqda.","Vaziyat deyarli o‘sha holatda qoldi. Vaqt o‘tdi, raqiblar esa bir joyda turmaydi."],
+ grow:["Mijozlar oqimi oshdi. Endi ularga sifatli xizmat qila olishingiz sinovdan o‘tadi.","Ko‘proq odam sizni tanidi. Bu imkoniyat, lekin yuk ham oshadi."]};
+function meaning(f,s){const [p,m,o]=f;let k;
+ if(p>=0&&m>=0&&o>=0&&p+m/5+o/2>=12)k='up';
+ else if(p<0&&(m>0||o>0))k='invest';
+ else if(p>0&&(o<0||m<0))k='cash';
+ else if(m<0)k='loss';
+ else if(o<0)k='trust';
+ else if(m>=10)k='grow';
+ else k='flat';
+ const a=MEAN[k];return a[hsh(s)%a.length]}
+
 function choose(i){
  const n=S.seq[S.step],[t,fx,v,tool,w]=n.o[i];
  S.st=[S.st[0]+fx[0],Math.max(0,S.st[1]+fx[1]),Math.min(100,Math.max(0,S.st[2]+fx[2]))];
@@ -2235,7 +2428,8 @@ function choose(i){
  let warn='';
  if(S.step<N-1){
   let ins=null;
-  if(v==='bad'){const k=CLS(tool);const opts=CONSEQ[k].filter(x=>!S.usedC.has(x));if(opts.length){ins=opts[Math.floor(Math.random()*opts.length)];S.usedC.add(ins);warn='Bu qaror oqibatsiz qolmaydi: keyingi qadamda natijasini ko‘rasiz.'}}
+  if(v==='bad'||(v==='mid'&&Math.random()<0.5)){const k=CLS(tool);const opts=CONSEQ[k].filter(x=>!S.usedC.has(x));if(opts.length){ins=opts[Math.floor(Math.random()*opts.length)];S.usedC.add(ins);warn='Bu qaror yangi vaziyatni keltirib chiqardi. Keyingi qadamda uning davomi bilan ishlaysiz.'}}
+  if(!ins&&v==='good'&&Math.random()<0.4){const gs=GROW.filter(x=>!S.usedG.has(x));if(gs.length){ins=gs[Math.floor(Math.random()*gs.length)];S.usedG.add(ins);warn='Bu qaror yangi vaziyatni keltirib chiqardi. Keyingi qadamda uning davomi bilan ishlaysiz.'}}
   if(!ins&&S.st[0]<5&&!S.cr.pul){ins=CRISIS.pul;S.cr.pul=1;warn='Pulingiz juda kam qoldi. Keyingi qadamda bu muammoga duch kelasiz.'}
   if(!ins&&S.st[2]<20&&!S.cr.ish){ins=CRISIS.ishonch;S.cr.ish=1;warn='Ishonch juda past tushdi. Keyingi qadamda buning oqibatini ko‘rasiz.'}
   if(ins){S.seq.splice(S.step+1,0,ins);S.seq.length=N}
@@ -2243,7 +2437,7 @@ function choose(i){
  const last=S.step===N-1;
  app.innerHTML=head()+`<div class="card"><p class="small">${S.step+1}-vaziyat / ${N}</p><h2>${strip(fill(n.s,S.b))}</h2>
  <p class="chosen">Siz tanladingiz: ${fill(t,S.b)}</p>
- <div class="fb">${S.hard?`<p style="margin:0">Qaroringiz qabul qilindi. Natijasini o‘yin oxirida bilasiz.</p>${warn?`<p class="conseq">⚠ Vaziyat o‘zgarmoqda: keyingi qadamga tayyor bo‘ling.</p>`:''}`:`<span class="verdict ${v}">${VERD[v][1]} ${VERD[v][0]}</span><p style="margin:0">${w}</p><span class="tool">Instrument: ${tool}</span>${warn?`<p class="conseq">⚠ ${warn}</p>`:''}`}</div>
+ <div class="fb"><p class="small" style="margin:0 0 6px;font-weight:900;text-transform:uppercase;letter-spacing:.04em">Qaroringiz oqibati</p><p style="margin:0">${w}</p>${outFx(fx)}<p style="margin:8px 0 0">${meaning(fx,n.s+t)}</p>${warn?`<p class="conseq">⚠ ${warn}</p>`:''}</div>
  <button class="next" id="nx">${last?'Natijani ko‘rish':'Keyingi vaziyat'}</button></div>`;
  document.getElementById('quit').onclick=home;
  document.getElementById('nx').onclick=()=>{S.d=[0,0,0];if(last)end();else{S.step++;play()}};
@@ -2253,10 +2447,10 @@ function end(){
  const [p,m,o]=S.st,sc=Math.max(0,Math.round(p*0.6+m*0.08+o*0.4));
  const t=sc>=85?"Marketing ustasi":sc>=60?"Kuchli tadbirkor":sc>=35?"O‘rganayotgan tadbirkor":"Bankrot yoqasida";
  const good=S.log.filter(x=>x.v==='good').length;
- const share=`Men "Bozor sinovi" o‘yinida${S.hard?' (qiyin rejim)':''} ${S.b.name.toLowerCase()} biznesini boshqardim: ${sc} ball, "${t}". ${N} ta qarordan ${good} tasi to‘g‘ri. Siz ham sinab ko‘ring, @safeeruz`;
+ const share=`Men "Bozor sinovi" o‘yinida ${S.b.name.toLowerCase()} biznesini boshqardim: ${sc} ball, "${t}". ${N} ta qarordan ${good} tasi to‘g‘ri. Siz ham sinab ko‘ring, @safeeruz`;
  app.innerHTML=top(S.b.name,'<span class="small">Natija</span>')+statsHTML()+`<div class="card res"><p class="small" style="margin:0">Sizning balingiz</p><div class="score">${sc}</div><div class="title">${t}</div>
- <p style="margin:6px 0 0">${N} ta qarordan <b>${good}</b> tasi to‘g‘ri bo‘ldi.</p>
- <ul class="log">${S.log.map(x=>`<li><span class="dot" style="background:var(--${x.v})">${VERD[x.v][1]}</span><span><b>${x.tool}</b><br><span class="small">${x.s}</span>${S.hard?`<br><span class="small"><b>Siz:</b> ${x.t}</span><br><span style="font-size:14px">${x.w}</span>`:''}</span></li>`).join('')}</ul>
+ <p style="margin:6px 0 0">Endi har bir qaroringiz bahosini ko‘rishingiz mumkin. ${N} ta qarordan <b>${good}</b> tasi to‘g‘ri bo‘ldi.</p>
+ <ul class="log">${S.log.map(x=>`<li><span class="dot" style="background:var(--${x.v})">${VERD[x.v][1]}</span><span><b>${x.tool}</b><br><span class="small">${x.s}</span><br><span class="small"><b>Siz:</b> ${x.t}</span></span></li>`).join('')}</ul>
  <div class="row"><button class="ghost" id="again">Qayta o‘ynash</button><button class="ghost" id="cp">Natijani nusxalash</button></div>
  <button class="next" id="home">Boshqa biznesni tanlash</button>
  <a class="ig" href="https://www.instagram.com/safeeruz/">Ko‘proq instrumentlar: Instagram @safeeruz</a></div>`;
