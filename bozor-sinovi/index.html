@@ -2351,7 +2351,7 @@ const top=(l,r)=>`<div class="top"><span class="brand">${l}</span>${r}</div>`;
 function home(){
  S=null;
  app.innerHTML=top('@safeeruz','<span class="small">Marketing o‘yini</span>')+`<h1>Bozor <span>sinovi</span></h1>
- <p class="lead">Soha va biznes tanlang, keyin uni 10 ta vaziyatdan olib o‘ting. Har bir qaroringiz pulga, mijozlarga va ishonchga ta'sir qiladi va keyingi vaziyatni o‘zgartiradi. Javoblardan qaysi biri to‘g‘ri ekanini faqat o‘yin oxirida bilasiz.</p>
+ <p class="lead">Soha va biznes tanlang, keyin uni 10 ta vaziyatdan olib o‘ting. Har bir qaroringiz pulga, mijozlarga va ishonchga ta'sir qiladi va keyingi vaziyatni o‘zgartiradi. Bu yerda to‘g‘ri yoki xato javob yo‘q: har bir qarorning o‘z foydasi va o‘z narxi bor, oqibatini darhol ko‘rasiz.</p>
  <p class="small" style="margin:18px 0 0">${CATS.length} ta soha · ${CATS.reduce((a,c)=>a+c.biz.length,0)} ta biznes</p><div class="biz">${CATS.map((c,i)=>`<button class="bizbtn" data-c="${i}"><span class="ico">${ICONS[c.k]}</span><span><b>${c.name}</b><span class="small">${c.biz.length} ta biznes · ${c.sub}</span></span></button>`).join('')}</div>
 
  <div class="rules"><div><b>30 mln so‘m</b>boshlang‘ich pul</div><div><b>10 vaziyat</b>har birida 3 ta yo‘l</div><div><b>Ball</b>pul, mijoz va ishonchdan</div></div>
@@ -2430,7 +2430,7 @@ function nextP(warn){if(S.step>=N-1)return'';const nx=S.seq[S.step+1];if(!nx)ret
 function choose(i){
  const n=S.seq[S.step],[t,fx,v,tool,w]=n.o[i];
  S.st=[S.st[0]+fx[0],Math.max(0,S.st[1]+fx[1]),Math.min(100,Math.max(0,S.st[2]+fx[2]))];
- S.d=fx;S.log.push({s:strip(fill(n.s,S.b)),v,tool,w,t:fill(t,S.b)});
+ S.d=fx;S.log.push({s:strip(fill(n.s,S.b)),v,tool,w,fx,t:fill(t,S.b)});
  let warn='';
  if(S.step<N-1){
   let ins=null;
@@ -2453,10 +2453,10 @@ function end(){
  const [p,m,o]=S.st,sc=Math.max(0,Math.round(p*0.6+m*0.08+o*0.4));
  const t=sc>=85?"Marketing ustasi":sc>=60?"Kuchli tadbirkor":sc>=35?"O‘rganayotgan tadbirkor":"Bankrot yoqasida";
  const good=S.log.filter(x=>x.v==='good').length;
- const share=`Men "Bozor sinovi" o‘yinida ${S.b.name.toLowerCase()} biznesini boshqardim: ${sc} ball, "${t}". ${N} ta qarordan ${good} tasi to‘g‘ri. Siz ham sinab ko‘ring, @safeeruz`;
+ const share=`Men "Bozor sinovi" o‘yinida ${S.b.name.toLowerCase()} biznesini boshqardim: ${sc} ball, "${t}". Siz ham sinab ko‘ring, @safeeruz`;
  app.innerHTML=top(S.b.name,'<span class="small">Natija</span>')+statsHTML()+`<div class="card res"><p class="small" style="margin:0">Sizning balingiz</p><div class="score">${sc}</div><div class="title">${t}</div>
- <p style="margin:6px 0 0">Endi har bir qaroringiz bahosini ko‘rishingiz mumkin. ${N} ta qarordan <b>${good}</b> tasi to‘g‘ri bo‘ldi.</p>
- <ul class="log">${S.log.map(x=>`<li><span class="dot" style="background:var(--${x.v})">${VERD[x.v][1]}</span><span><b>${x.tool}</b><br><span class="small">${x.s}</span><br><span class="small"><b>Siz:</b> ${x.t}</span></span></li>`).join('')}</ul>
+ <p style="margin:6px 0 0">Sizning ${N} ta qaroringiz va ularning oqibatlari:</p>
+ <ul class="log">${S.log.map(x=>{const net=x.fx[0]*2+x.fx[1]/5+x.fx[2]/2;const c=net>3?'good':net<-3?'bad':'mid';return `<li><span class="dot" style="background:var(--${c})">${net>3?'+':net<-3?'−':'~'}</span><span><span class="small">${x.s}</span><br><b>${x.t}</b><br><span style="font-size:14px">${x.w}</span></span></li>`}).join('')}</ul>
  <div class="row"><button class="ghost" id="again">Qayta o‘ynash</button><button class="ghost" id="cp">Natijani nusxalash</button></div>
  <button class="next" id="home">Boshqa biznesni tanlash</button>
  <a class="ig" href="https://www.instagram.com/safeeruz/">Ko‘proq instrumentlar: Instagram @safeeruz</a></div>`;
