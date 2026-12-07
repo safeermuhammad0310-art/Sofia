@@ -92,6 +92,9 @@ h2{font-weight:900;font-size:clamp(24px,5.5vw,32px);line-height:1.1;margin:0 0 1
 .row{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:16px}
 .ghost{background:var(--card);border:3px solid var(--ink);border-radius:14px;padding:13px;font-weight:700;min-height:48px}
 a.ig{display:block;margin-top:14px;font-weight:700;color:var(--ink)}
+.sk{margin:14px 0 4px;text-align:left;display:grid;gap:8px}.skr{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 10px;font-size:14px}.skr .bar{grid-column:1/-1;margin-top:0}
+.lbf{margin:16px 0 6px;text-align:left;border:3px solid var(--ink);border-radius:14px;padding:14px;background:light-dark(#fff8dc,#24201a)}.lbrow{display:flex;gap:8px}.lbrow input{flex:1;font:inherit;font-size:16px;padding:12px 14px;border:3px solid var(--ink);border-radius:14px;background:var(--card);color:var(--ink);min-height:48px}
+.lb{list-style:none;padding:0;margin:12px 0 0;display:grid;gap:8px}.lb li{display:grid;grid-template-columns:34px minmax(0,1fr) auto;gap:10px;align-items:center;background:var(--card);border:2px solid var(--ink);border-radius:12px;padding:9px 12px}.lb li.me{background:light-dark(#fff3c4,#2e2818);border-width:3px}.lb .rk{font-weight:900;text-align:center}.lb .small{display:block}.lb .pt{font-size:20px;font-weight:900}
 .card.warn{border-color:var(--bad)}.alert{display:inline-block;background:var(--bad);color:#fff;font-weight:900;font-size:14px;padding:5px 12px;border-radius:999px;margin-bottom:10px}.conseq{margin:12px 0 0;padding:10px 12px;border-radius:10px;background:light-dark(#fde8e5,#3a1d19);font-weight:700;font-size:15px}
 .mode{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:18px}.mode button{background:var(--card);border:3px solid var(--ink);border-radius:14px;padding:10px 12px;font-weight:900;font-size:16px;min-height:48px;text-align:left}.mode button small{display:block;font-weight:400;font-size:13px;color:var(--mut)}.mode button.on{background:var(--y);color:#111;box-shadow:4px 4px 0 var(--sh)}.mode button.on small{color:#333}
 .fxrow{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}.fxi{border:2px solid var(--ink);border-radius:10px;padding:4px 8px;font-size:14px;background:var(--card)}.fxi.p b{color:var(--good)}.fxi.n b{color:var(--bad)}.fxi.z b{color:var(--mut);font-weight:600}
@@ -2025,6 +2028,15 @@ const CLS=t=>{
  return'passiv';
 };
 
+const SKILLS=[["narx","Narx va qiymat"],["jalb","Reklama va jalb qilish"],["psix","Mijoz psixologiyasi"],["ishonch","Ishonch va brend"],["mijoz","Mijoz tajribasi va sodiqlik"],["boshq","Boshqaruv va moliya"]];
+const SKILL=t=>{const h=t.split(/ \+ | va (?=[a-zʻ‘'])/)[0];
+ if(/Narx|Chegirma|Langar|Yakorlash|decoy|Paketlash|Qiymat narvoni|To‘lov og‘rig‘i|Shrinkflyatsiya|KVI|LTV|Chap raqam|Qo‘shimcha savdo|Chek miqdori|Obuna|daromad|Daromad|Pullik a'zolik|Aniq qiymat|Oldindan to‘lov|Qiymat|framing|Ramkalash|Framing|Hajm chegirmasi|Bo‘sh vaqt savdosi|Sotuv|Muzokara|Ayirboshlash/.test(h))return'narx';
+ if(/Tanlov|Fogg|Maqsad gradienti|Maqsadga yaqinlik|Egalik|IKEA|Ijtimoiy isbot|Ishonchli ijtimoiy|Qaytarish majburiyati|O‘zaro javob|Kamyoblik|tanqislik|Shoshilinchlik|Yo‘qotish|Mehnat illyuziyasi|Aniq inson|Kontrast|Cho‘qqi|Tugallanmagan|Yakunlanmagan|Qiziqish|Insayder|Gruen|Sensor|Atmosfera|Kutish|Mere exposure|Takroriy ko‘rish|Standart tanlov|Kognitiv|Impuls|Oyoqni|Chunki|hali hammasi|Gamifikatsiya|Ochiq va'da|Majburiyat|evristika|Kutilmagan sovg‘a|Odat|Muammo yaratish|Qo‘rquv|Esda|Tanishlik|Ekspert|Yo‘qotilgan xarajat|Xulosa xatosi|Aha|Javon|Do‘kon xaritasi|Ko‘z darajasi|Menyu muhandisligi|Bitta so‘z/.test(h))return'psix';
+ if(/Ishonch|Shaffof|Ochiqlik|Kafolat|Xavfni|Isbot|isbot|Obro‘|Brend|brend|Inqiroz|Xizmatni tiklash|Sifat|Hikoya|Haqiqiylik|Umumiy gap|Oshirib|Bosim|Insoniy ovoz|Nizo|Huquq|Xotirjamlik|Belgi|Ogohlantirish|Natijani himoya|Xavfsizlik|Odob|Proaktiv/.test(h))return'ishonch';
+ if(/Reklama|Ko‘rinish|Ko‘rinarlilik|Segment|Auditoriya|auditoriya|Kanal|Kontent|Influenser|SEO|Qidiruv|Mahalliy|Partizan|^PR$|Tadbir|Hamkor|Homiylik|Lid|voronka|Kreativ|Kopirayting|Tarqatish|CAC|Algoritm|Konkurs|Tavsiya dasturi|Elchilar|viruslik|Mavsum|Trend|pozitsiyalash|Pozitsiyalash|Farqlash|Ajralib|Zapusk|Kengayish|Tor |Raqib e'tibori|Oldindan egallangan|Qayta nomlash|Raqamli peshtaxta|Ommaviy|Moslik|Lokalizatsiya|Joylashuv|Qadoq|Dizayn|Mijoz kontenti|Mijoz yaratgan|Mijozni jalb|Ikki tomonlama|Yangi segment|Yangilik|Yangi mahsulot|Format|Katalog|Taqdimot|E'tibor|Reklama charchoqi|Ish beruvchi|Ichki marketing|Real vaqt|Eslatma|Byudjet/.test(h))return'jalb';
+ if(/Mijoz|Sodiqlik|Uchinchi joy|Tajriba|Servis|Xizmat|Osonlik|Shaxsiy|Personalizatsiya|Ketib qolish|Ketganlar|Teshik chelak|Birinchi taassurot|Xariddan keyingi|G‘amxo‘rlik|Marosim|An'ana|Xaridor|CJM|Natija|Tavsiya|tavsiya|Kutilmalar|Inklyuziv|Soddalik|Soddalashtirish|Profilaktika|Ijobiy rag‘bat|Sovg‘a|Ishtirok|Munosabat|Bepul diagnostika|Almashtirish|Solishtirish yo‘qligi|Bir xil narx|Mahsulot|Tezlik|Ta'rif|Qiymatni|Qoida|Chegara|Zararni|Tiklanish|A'zolik/.test(h))return'mijoz';
+ return'boshq'};
+
 const WHY={
  narx:["— mijoz birinchi navbatda narxga qaraydi, men hajm hisobiga yutaman","— avval mijoz bazasini yig‘ib olaman, narxni keyin ko‘tarish mumkin","— raqobatbardosh narx bozorda tez o‘rin olishning eng ishonchli yo‘li"],
  byudjet:["— qamrov qancha katta bo‘lsa, mijoz shuncha ko‘p bo‘ladi","— ko‘proq odam ko‘rsa, sotuv ham o‘z-o‘zidan oshadi","— hozir eng muhimi ko‘rinish, qolgani keyin keladi"],
@@ -3675,6 +3687,21 @@ for(const k in CONSEQ)CONSEQ[k].forEach(dress);for(const k in CATPLUS){CATPLUS[k
 const SOON=[]||["Chakana savdo","Go‘zallik va salomatlik","Ta'lim","Tibbiyot","Avto","Qurilish va ta'mir","Xizmatlar","Turizm va dam olish"];
 
 const N=10;
+/* STATISTIKA: Google Apps Script manzili. Bo'sh bo'lsa, hech narsa yuborilmaydi va reyting ko'rinmaydi. */
+const API='';
+const esc=t=>String(t==null?'':t).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'})[c]);
+const rid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,8);
+let PID='';try{PID=localStorage.getItem('bs_pid')||'';if(!PID){PID=rid();localStorage.setItem('bs_pid',PID)}}catch(e){PID=rid()}
+function send(d,beacon){if(!API)return;const body=JSON.stringify(Object.assign({pid:PID},d));
+ try{if(beacon&&navigator.sendBeacon&&navigator.sendBeacon(API,new Blob([body],{type:'text/plain'})))return;
+ fetch(API,{method:'POST',mode:'no-cors',keepalive:true,headers:{'Content-Type':'text/plain'},body})}catch(e){}}
+function skillsOf(log){const r={};SKILLS.forEach(([k])=>{const a=log.filter(x=>x.k===k);r[k]=a.length?Math.round(a.reduce((t,x)=>t+(x.v==='good'?100:x.v==='mid'?50:0),0)/a.length):null});return r}
+function report(type){if(!S||S.sent)return;if(type==='end')S.sent=true;
+ const [p,m,o]=S.st;const c=v=>S.log.filter(x=>x.v===v).length;
+ send({type,gid:S.gid,cat:S.c.name,biz:S.b.name,steps:S.log.length,score:S.sc,title:S.title,money:p,clients:m,trust:o,good:c('good'),mid:c('mid'),bad:c('bad'),
+  sec:Math.round((Date.now()-S.t0)/1000),skills:skillsOf(S.log),answers:S.log.map((x,i)=>({n:i+1,s:x.s,a:x.t,v:x.v,tool:x.tool,k:x.k,sec:x.sec}))},type==='quit')}
+function quitGame(){if(S&&!S.sent&&S.log.length<N)report('quit');if(S)S.sent=true;home()}
+addEventListener('pagehide',()=>{if(S&&!S.sent&&S.log.length)report('quit')});
 const strip=t=>{t=t.replace(/^(Oqibat|Ogohlantirish):\s*/,'');return t.charAt(0).toUpperCase()+t.slice(1)};
 const VERD={good:["To‘g‘ri qaror","✓"],mid:["O‘rtacha","~"],bad:["Xato qaror","✕"]};
 const app=document.getElementById('app');
@@ -3691,11 +3718,12 @@ function home(){
  S=null;
  app.innerHTML=top('@safeeruz','<span class="small">Marketing o‘yini</span>')+`<h1>Bozor <span>sinovi</span></h1>
  <p class="lead">Soha va biznes tanlang, keyin uni 10 ta vaziyatdan olib o‘ting. Har bir qaroringiz pulga, mijozlarga va ishonchga ta'sir qiladi va keyingi vaziyatni o‘zgartiradi. Bu yerda to‘g‘ri yoki xato javob yo‘q: har bir qarorning o‘z foydasi va o‘z narxi bor, oqibatini darhol ko‘rasiz.</p>
- <p class="small" style="margin:18px 0 0">${CATS.length} ta soha · ${CATS.reduce((a,c)=>a+c.biz.length,0)} ta biznes</p><div class="biz">${CATS.map((c,i)=>`<button class="bizbtn" data-c="${i}"><span class="ico">${ICONS[c.k]}</span><span><b>${c.name}</b><span class="small">${c.biz.length} ta biznes · ${c.sub}</span></span></button>`).join('')}</div>
+ ${API?'<button class="next" id="lb" style="margin:4px 0 14px">🏆 Reyting</button>':''}<p class="small" style="margin:18px 0 0">${CATS.length} ta soha · ${CATS.reduce((a,c)=>a+c.biz.length,0)} ta biznes</p><div class="biz">${CATS.map((c,i)=>`<button class="bizbtn" data-c="${i}"><span class="ico">${ICONS[c.k]}</span><span><b>${c.name}</b><span class="small">${c.biz.length} ta biznes · ${c.sub}</span></span></button>`).join('')}</div>
 
  <div class="rules"><div><b>30 mln so‘m</b>boshlang‘ich pul</div><div><b>10 vaziyat</b>har birida 3 ta yo‘l</div><div><b>Ball</b>pul, mijoz va ishonchdan</div></div>
  <p class="small" style="margin-top:18px">Barcha vaziyatlar va raqamlar o‘ylab topilgan, ular o‘quv maqsadida.</p>`;
  app.querySelectorAll('[data-c]').forEach(b=>b.onclick=()=>pickBiz(+b.dataset.c));
+ const lb=document.getElementById('lb');if(lb)lb.onclick=board;
  window.scrollTo({top:0});
 }
 
@@ -3717,7 +3745,9 @@ function start(ci,bi){
  const rest=pref(POOL[c.k]).slice(0,N-own.length);
  const seq=shuffle(own.concat(rest));
  try{for(const x of seq)seen[x.s]=1;localStorage.setItem('bs_seen',JSON.stringify(seen))}catch(e){}
- S={ci,bi,c,b,seq,step:0,st:[30,0,50],d:[0,0,0],log:[],usedC:new Set(),cr:{},usedG:new Set()};
+ if(S&&!S.sent&&S.log.length)report('quit');
+ S={ci,bi,c,b,seq,step:0,st:[30,0,50],d:[0,0,0],log:[],usedC:new Set(),cr:{},usedG:new Set(),gid:rid(),t0:Date.now()};
+ send({type:'start',gid:S.gid,cat:c.name,biz:b.name,dev:(navigator.userAgent||'').slice(0,120)});
  play();
 }
 
@@ -3735,8 +3765,9 @@ function play(){
  const isC=/^(Oqibat|Ogohlantirish):/.test(n.s);const txt=strip(fill(n.s,S.b));
  app.innerHTML=head()+`<div class="card${isC?' warn':''}"><p class="small">${S.step+1}-vaziyat / ${N}</p>${isC?`<span class="alert">⚠ ${n.s.startsWith('Ogoh')?'Ogohlantirish':'Oldingi qaroringiz oqibati'}</span>`:''}<h2>${txt}</h2>
  <div class="opts">${(S.cur=n.o.concat([ALT[Math.floor(Math.random()*ALT.length)]]),shuffle([...S.cur.keys()])).map(i=>`<button class="opt" data-i="${i}">${fill(S.cur[i][0],S.b)}</button>`).join('')}</div></div>`;
- document.getElementById('quit').onclick=home;
+ document.getElementById('quit').onclick=quitGame;
  app.querySelectorAll('[data-i]').forEach(b=>b.onclick=()=>choose(+b.dataset.i));
+ S.ts=Date.now();
  window.scrollTo({top:0,behavior:'smooth'});
 }
 
@@ -3769,7 +3800,7 @@ function nextP(warn){if(S.step>=N-1)return'';const nx=S.seq[S.step+1];if(!nx)ret
 function choose(i){
  const n=S.seq[S.step],[t,fx,v,tool,w]=S.cur[i];
  S.st=[S.st[0]+fx[0],Math.max(0,S.st[1]+fx[1]),Math.min(100,Math.max(0,S.st[2]+fx[2]))];
- S.d=fx;S.log.push({s:strip(fill(n.s,S.b)),v,tool,w,fx,t:fill(t,S.b)});
+ S.d=fx;S.log.push({s:strip(fill(n.s,S.b)),v,tool,w,fx,t:fill(t,S.b),k:SKILL(tool),sec:Math.round((Date.now()-(S.ts||Date.now()))/1000)});
  let warn='';
  if(S.step<N-1){
   let ins=null;
@@ -3784,21 +3815,40 @@ function choose(i){
  <p class="chosen">Siz tanladingiz: ${fill(t,S.b)}</p>
  <div class="fb"><p class="small" style="margin:0 0 6px;font-weight:900;text-transform:uppercase;letter-spacing:.04em">Qaroringiz oqibati</p><p style="margin:0">${w}</p>${outFx(fx)}<p style="margin:8px 0 0">${meaning(fx,n.s+t)}</p>${nextP(warn)}</div>
  <button class="next" id="nx">${last?'Natijani ko‘rish':'Keyingi vaziyat'}</button></div>`;
- document.getElementById('quit').onclick=home;
+ document.getElementById('quit').onclick=quitGame;
  document.getElementById('nx').onclick=()=>{S.d=[0,0,0];if(last)end();else{S.step++;play()}};
 }
 
+async function loadBoard(el){
+ try{const r=await fetch(API+'?pid='+encodeURIComponent(PID)+'&t='+Date.now());const d=await r.json();
+  if(!d.top||!d.top.length){el.innerHTML='<p class="small">Reyting hali bo‘sh. Birinchi bo‘ling!</p>';return}
+  el.innerHTML=`<ol class="lb">${d.top.map((x,i)=>`<li class="${x.me?'me':''}"><span class="rk">${i<3?['🥇','🥈','🥉'][i]:i+1}</span><span><b>${esc(x.n)}</b><span class="small">${esc(x.b)} · ${esc(x.t)}</span></span><b class="pt">${esc(x.s)}</b></li>`).join('')}</ol>`+
+  (d.me&&d.me.rank>30?`<p class="small" style="margin-top:10px">Sizning o‘rningiz: <b>${d.me.rank}</b> / ${d.total} (${d.me.s} ball)</p>`:'')+`<p class="small" style="margin-top:8px">Jami reytingda: ${d.total} kishi</p>`;
+ }catch(e){el.innerHTML='<p class="small">Reytingni yuklab bo‘lmadi. Internetni tekshirib, keyinroq qayta urinib ko‘ring.</p>'}}
+function board(){
+ app.innerHTML=top('🏆 Reyting','<button class="ghost sm" id="back">Orqaga</button>')+`<h2>Eng yaxshi o‘yinchilar</h2><p class="small" style="margin:0 0 12px">Har bir o‘yinchining eng yuqori bali. Reytingga tushish uchun o‘yinni oxirigacha o‘ynab, ismingizni yozing.</p><div id="lbout"><p class="small">Yuklanmoqda…</p></div><button class="next" id="play">O‘ynash</button>`;
+ document.getElementById('back').onclick=home;document.getElementById('play').onclick=home;
+ loadBoard(document.getElementById('lbout'));window.scrollTo({top:0});
+}
 function end(){
  const [p,m,o]=S.st,sc=Math.max(0,Math.round(p*0.6+m*0.08+o*0.4));
  const t=sc>=85?"Marketing ustasi":sc>=60?"Kuchli tadbirkor":sc>=35?"O‘rganayotgan tadbirkor":"Bankrot yoqasida";
+ S.sc=sc;S.title=t;report('end');const sk=skillsOf(S.log);
+ const skHTML=`<div class="sk"><p class="small" style="margin:0 0 8px;font-weight:900;text-transform:uppercase;letter-spacing:.04em">Ko‘nikmalaringiz</p>${SKILLS.filter(([k])=>sk[k]!==null).map(([k,nm])=>`<div class="skr"><span>${nm}</span><b>${sk[k]}%</b><div class="bar"><span style="width:${sk[k]}%"></span></div></div>`).join('')}</div>`;
+ let myName='';try{myName=localStorage.getItem('bs_name')||''}catch(e){}
+ const lbHTML=API?`<div class="lbf"><h2 style="font-size:22px;margin:0 0 6px">🏆 Reytingga qo‘shiling</h2><p class="small" style="margin:0 0 10px">Reytingda ko‘rinish uchun ismingizni yozing. Reytingda eng yuqori balingiz turadi.</p><div class="lbrow"><input id="nm" maxlength="24" placeholder="Ismingiz" value="${esc(myName)}" autocomplete="nickname"><button class="next" id="nmok" style="margin:0;width:auto;padding:12px 18px">Qo‘shish</button></div><div id="lbout"></div></div>`:'';
  const good=S.log.filter(x=>x.v==='good').length;
  const share=`Men "Bozor sinovi" o‘yinida ${S.b.name.toLowerCase()} biznesini boshqardim: ${sc} ball, "${t}". Siz ham sinab ko‘ring, @safeeruz`;
- app.innerHTML=top(S.b.name,'<span class="small">Natija</span>')+statsHTML()+`<div class="card res"><p class="small" style="margin:0">Sizning balingiz</p><div class="score">${sc}</div><div class="title">${t}</div>
+ app.innerHTML=top(S.b.name,'<span class="small">Natija</span>')+statsHTML()+`<div class="card res"><p class="small" style="margin:0">Sizning balingiz</p><div class="score">${sc}</div><div class="title">${t}</div>${skHTML}${lbHTML}
  <p style="margin:6px 0 0">Sizning ${N} ta qaroringiz va ularning oqibatlari:</p>
  <ul class="log">${S.log.map(x=>{const net=x.fx[0]*2+x.fx[1]/5+x.fx[2]/2;const c=net>3?'good':net<-3?'bad':'mid';return `<li><span class="dot" style="background:var(--${c})">${net>3?'+':net<-3?'−':'~'}</span><span><span class="small">${x.s}</span><br><b>${x.t}</b><br><span style="font-size:14px">${x.w}</span></span></li>`}).join('')}</ul>
  <div class="row"><button class="ghost" id="again">Qayta o‘ynash</button><button class="ghost" id="cp">Natijani nusxalash</button></div>
  <button class="next" id="home">Boshqa biznesni tanlash</button>
  <a class="ig" href="https://www.instagram.com/safeeruz/">Ko‘proq instrumentlar: Instagram @safeeruz</a></div>`;
+ const nmok=document.getElementById('nmok');
+ if(nmok)nmok.onclick=()=>{const v=document.getElementById('nm').value.replace(/\s+/g,' ').trim().slice(0,24);if(!v){document.getElementById('nm').focus();return}
+  try{localStorage.setItem('bs_name',v)}catch(e){}send({type:'name',gid:S.gid,name:v});nmok.disabled=true;nmok.textContent='Qo‘shildi ✓';
+  const o=document.getElementById('lbout');o.innerHTML='<p class="small">Reyting yuklanmoqda…</p>';setTimeout(()=>loadBoard(o),2500)};
  document.getElementById('again').onclick=()=>start(S.ci,S.bi);
  document.getElementById('home').onclick=home;
  const cp=document.getElementById('cp');
