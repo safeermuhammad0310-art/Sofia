@@ -1,6 +1,8 @@
 <!DOCTYPE html>
 <html lang="uz">
 <head>
+<meta name="color-scheme" content="light">
+<meta name="theme-color" content="#F4EFE4">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate"><meta http-equiv="Pragma" content="no-cache"><meta http-equiv="Expires" content="0">
@@ -23,8 +25,8 @@
    PICTURE: tanlangan biznes belgisi + jonli ko‘rsatkichlar paneli
    COLOUR/TYPE: sariq #FFD233, qora, qog‘oz; Rubik 900 sarlavha
    LAYOUT: bitta ustun, telefon birinchi, kartochkalar qalin soya bilan */
-:root{color-scheme:light dark;--bg:light-dark(#F4EFE4,#14120e);--card:light-dark(#fff,#1f1c16);--ink:light-dark(#111,#f3eee2);--mut:light-dark(#6b655a,#a8a090);--y:#FFD233;--sh:light-dark(#111,#000);--good:#1f8a4c;--mid:#c28a00;--bad:#c4382b}
-:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+:root{color-scheme:light;--bg:light-dark(#F4EFE4,#14120e);--card:light-dark(#fff,#1f1c16);--ink:light-dark(#111,#f3eee2);--mut:light-dark(#6b655a,#a8a090);--y:#FFD233;--sh:light-dark(#111,#000);--good:#1f8a4c;--mid:#c28a00;--bad:#c4382b}
+:root,:root[data-theme]{color-scheme:light}
 *{box-sizing:border-box;min-width:0}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Rubik,system-ui,sans-serif;overflow-x:clip}
 button{font:inherit;color:inherit;cursor:pointer}
@@ -3995,7 +3997,7 @@ home();
 }
 </script>
 <script>
-const BUILD='b8';
+const BUILD='b9';
 (function(){try{const s=document.createElement('script');s.type='module';s.src='city.js?v='+BUILD;document.body.appendChild(s);
 fetch(location.pathname+'?chk='+Date.now(),{cache:'no-store'}).then(r=>r.text()).then(h=>{const m=h.match(/const BUILD='(\w+)'/);
  if(m&&m[1]!==BUILD){let k='bs_rl_'+m[1];if(!sessionStorage.getItem(k)){sessionStorage.setItem(k,1);location.replace(location.pathname+'?v='+m[1]+location.hash)}}}).catch(()=>{})}catch(e){}})();
