@@ -101,6 +101,35 @@ a.ig{display:block;margin-top:14px;font-weight:700;color:var(--ink)}
 .bizlist{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin-top:8px}.bizlist .opt{text-align:center;font-size:16px}
 .ghost.sm{min-height:40px;padding:6px 12px;font-size:14px}
 @media(max-width:420px){.bizlist{grid-template-columns:1fr}}
+/* === Jonli animatsiyalar === */
+@keyframes rise{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
+@keyframes pop{0%{opacity:0;transform:scale(.6)}70%{opacity:1;transform:scale(1.12)}100%{transform:scale(1)}}
+@keyframes flipIn{from{opacity:0;transform:perspective(800px) rotateX(-14deg) translateY(18px)}to{opacity:1;transform:none}}
+@keyframes floatUp{0%{opacity:0;transform:translate(-50%,6px) scale(.8)}20%{opacity:1;transform:translate(-50%,-4px) scale(1.1)}100%{opacity:0;transform:translate(-50%,-38px) scale(1)}}
+@keyframes thumpP{0%,100%{box-shadow:none}35%{box-shadow:0 0 0 4px color-mix(in srgb,var(--good) 45%,transparent)}}
+@keyframes thumpN{0%,100%{box-shadow:none;transform:none}20%{transform:translateX(-3px)}40%{transform:translateX(3px)}60%{transform:translateX(-2px)}35%{box-shadow:0 0 0 4px color-mix(in srgb,var(--bad) 40%,transparent)}}
+@keyframes stamp{0%{opacity:0;transform:scale(2.2) rotate(-8deg)}60%{opacity:1;transform:scale(.94) rotate(-2deg)}100%{transform:scale(1) rotate(-2deg)}}
+@keyframes coin{0%{opacity:0;transform:translate(0,0) scale(.4)}15%{opacity:1}100%{opacity:0;transform:translate(var(--dx),var(--dy)) rotate(var(--r)) scale(1)}}
+.card,.biz .bizbtn,.bizlist .opt{animation:flipIn .45s cubic-bezier(.2,.8,.2,1) both}
+.opts .opt{animation:rise .4s cubic-bezier(.2,.8,.2,1) both}
+.opts .opt:nth-child(1){animation-delay:.12s}.opts .opt:nth-child(2){animation-delay:.2s}.opts .opt:nth-child(3){animation-delay:.28s}.opts .opt:nth-child(4){animation-delay:.36s}
+.biz .bizbtn:nth-child(n){animation-delay:calc(var(--i,0)*45ms)}
+.opt.picked{background:var(--y);color:#111;transform:translate(3px,3px);box-shadow:1px 1px 0 var(--sh);transition:all .18s}
+.opt.dim{opacity:.35;transform:scale(.97);transition:all .25s}
+.st{position:relative;overflow:visible}
+.st.up{animation:thumpP .7s ease}.st.down{animation:thumpN .6s ease}
+.st .fly{position:absolute;left:50%;top:14px;font-style:normal;font-weight:900;font-size:16px;pointer-events:none;animation:floatUp 1.4s ease-out forwards;white-space:nowrap}
+.st .fly.p{color:var(--good)}.st .fly.n{color:var(--bad)}
+.fb{animation:rise .5s .15s cubic-bezier(.2,.8,.2,1) both}
+.fxrow .fxi{animation:pop .45s cubic-bezier(.3,1.4,.5,1) both}
+.fxrow .fxi:nth-child(1){animation-delay:.45s}.fxrow .fxi:nth-child(2){animation-delay:.6s}.fxrow .fxi:nth-child(3){animation-delay:.75s}
+.conseq{animation:rise .45s 1s both}
+.next{animation:rise .4s 1.1s both;transition:transform .15s}.next:active{transform:scale(.98)}
+.title{animation:stamp .6s 1.3s cubic-bezier(.3,1.3,.5,1) both}
+.log li{animation:rise .4s both}
+.coins{position:fixed;inset:0;pointer-events:none;z-index:50}
+.coins i{position:absolute;width:18px;height:18px;border-radius:50%;background:var(--y);border:2.5px solid #111;animation:coin 1.1s cubic-bezier(.2,.7,.3,1) forwards}
+.coins i::after{content:"";position:absolute;inset:3px;border-radius:50%;border:1.5px solid #b88f00}
 </style>
 
 <script>
@@ -3685,13 +3714,34 @@ const shuffle=a=>a.map(x=>[Math.random(),x]).sort((p,q)=>p[0]-q[0]).map(x=>x[1])
 function fill(t,b){const p=b.p;return t.replace(/\{m\}/g,b.m).replace(/\{nom\}/g,b.name.toLowerCase())
  .replace(/\{p\}/g,fmt(p)+' so‘m').replace(/\{n1\}/g,fmt(p)).replace(/\{n2\}/g,fmt(r1k(p*1.45))).replace(/\{n3\}/g,fmt(r1k(p*1.55)))
  .replace(/\{e2\}/g,fmt(r1k(p*1.25))).replace(/\{e3\}/g,fmt(r1k(p*1.5)))}
+const RM=matchMedia('(prefers-reduced-motion: reduce)').matches;
+function animStats(prev){
+ if(!prev)return;const cards=app.querySelectorAll('.stats .st');
+ S.st.forEach((to,k)=>{const from=prev[k],el=cards[k];if(!el||from===to)return;
+  const b=el.querySelector('b'),d=to-from;
+  el.classList.add(d>0?'up':'down');
+  const f=document.createElement('i');f.className='fly '+(d>0?'p':'n');f.textContent=(d>0?'+':'')+fmt(d);el.appendChild(f);
+  if(k===2){const bar=el.querySelector('.bar span');if(bar){bar.style.width=from+'%';requestAnimationFrame(()=>requestAnimationFrame(()=>bar.style.width=to+'%'))}}
+  if(RM){b.textContent=fmt(to);return}
+  const t0=performance.now(),dur=900;b.textContent=fmt(from);
+  (function tick(t){const x=Math.min(1,(t-t0)/dur),e=1-Math.pow(1-x,3);b.textContent=fmt(from+d*e);if(x<1)requestAnimationFrame(tick)})(t0);
+ });
+}
+function coinBurst(el,n){if(RM||!el)return;const r=el.getBoundingClientRect(),w=document.createElement('div');w.className='coins';
+ for(let i=0;i<n;i++){const c=document.createElement('i'),a=Math.random()*Math.PI-Math.PI,dist=50+Math.random()*70;
+  c.style.left=(r.left+r.width/2-9)+'px';c.style.top=(r.top+r.height/2-9)+'px';
+  c.style.setProperty('--dx',Math.cos(a)*dist+'px');c.style.setProperty('--dy',Math.sin(a)*dist+'px');c.style.setProperty('--r',(Math.random()*540-270)+'deg');
+  c.style.animationDelay=(i*25)+'ms';w.appendChild(c)}
+ document.body.appendChild(w);setTimeout(()=>w.remove(),1600)}
+function countUp(el,to){if(RM||!el){if(el)el.textContent=to;return}const t0=performance.now();
+ (function tick(t){const x=Math.min(1,(t-t0)/1200),e=1-Math.pow(1-x,3);el.textContent=Math.round(to*e);if(x<1)requestAnimationFrame(tick)})(t0)}
 const top=(l,r)=>`<div class="top"><span class="brand">${l}</span>${r}</div>`;
 
 function home(){
  S=null;
  app.innerHTML=top('@safeeruz','<span class="small">Marketing o‘yini</span>')+`<h1>Bozor <span>sinovi</span></h1>
  <p class="lead">Soha va biznes tanlang, keyin uni 10 ta vaziyatdan olib o‘ting. Har bir qaroringiz pulga, mijozlarga va ishonchga ta'sir qiladi va keyingi vaziyatni o‘zgartiradi. Bu yerda to‘g‘ri yoki xato javob yo‘q: har bir qarorning o‘z foydasi va o‘z narxi bor, oqibatini darhol ko‘rasiz.</p>
- <p class="small" style="margin:18px 0 0">${CATS.length} ta soha · ${CATS.reduce((a,c)=>a+c.biz.length,0)} ta biznes</p><div class="biz">${CATS.map((c,i)=>`<button class="bizbtn" data-c="${i}"><span class="ico">${ICONS[c.k]}</span><span><b>${c.name}</b><span class="small">${c.biz.length} ta biznes · ${c.sub}</span></span></button>`).join('')}</div>
+ <p class="small" style="margin:18px 0 0">${CATS.length} ta soha · ${CATS.reduce((a,c)=>a+c.biz.length,0)} ta biznes</p><div class="biz">${CATS.map((c,i)=>`<button class="bizbtn" data-c="${i}" style="--i:${i}"><span class="ico">${ICONS[c.k]}</span><span><b>${c.name}</b><span class="small">${c.biz.length} ta biznes · ${c.sub}</span></span></button>`).join('')}</div>
 
  <div class="rules"><div><b>30 mln so‘m</b>boshlang‘ich pul</div><div><b>10 vaziyat</b>har birida 3 ta yo‘l</div><div><b>Ball</b>pul, mijoz va ishonchdan</div></div>
  <p class="small" style="margin-top:18px">Barcha vaziyatlar va raqamlar o‘ylab topilgan, ular o‘quv maqsadida.</p>`;
@@ -3736,7 +3786,7 @@ function play(){
  app.innerHTML=head()+`<div class="card${isC?' warn':''}"><p class="small">${S.step+1}-vaziyat / ${N}</p>${isC?`<span class="alert">⚠ ${n.s.startsWith('Ogoh')?'Ogohlantirish':'Oldingi qaroringiz oqibati'}</span>`:''}<h2>${txt}</h2>
  <div class="opts">${(S.cur=n.o.concat([ALT[Math.floor(Math.random()*ALT.length)]]),shuffle([...S.cur.keys()])).map(i=>`<button class="opt" data-i="${i}">${fill(S.cur[i][0],S.b)}</button>`).join('')}</div></div>`;
  document.getElementById('quit').onclick=home;
- app.querySelectorAll('[data-i]').forEach(b=>b.onclick=()=>choose(+b.dataset.i));
+ app.querySelectorAll('[data-i]').forEach(b=>b.onclick=()=>{if(S.busy)return;S.busy=1;b.classList.add('picked');app.querySelectorAll('[data-i]').forEach(x=>x!==b&&x.classList.add('dim'));setTimeout(()=>{S.busy=0;choose(+b.dataset.i)},RM?0:420)});
  window.scrollTo({top:0,behavior:'smooth'});
 }
 
@@ -3768,6 +3818,7 @@ function nextP(warn){if(S.step>=N-1)return'';const nx=S.seq[S.step+1];if(!nx)ret
  return `<p class="conseq" style="opacity:.85">→ Shu orada yana bir masala ko‘ndalang bo‘ldi: <b>${first(nx.s)}</b></p>`}
 function choose(i){
  const n=S.seq[S.step],[t,fx,v,tool,w]=S.cur[i];
+ const prev=S.st.slice();
  S.st=[S.st[0]+fx[0],Math.max(0,S.st[1]+fx[1]),Math.min(100,Math.max(0,S.st[2]+fx[2]))];
  S.d=fx;S.log.push({s:strip(fill(n.s,S.b)),v,tool,w,fx,t:fill(t,S.b)});
  let warn='';
@@ -3786,6 +3837,9 @@ function choose(i){
  <button class="next" id="nx">${last?'Natijani ko‘rish':'Keyingi vaziyat'}</button></div>`;
  document.getElementById('quit').onclick=home;
  document.getElementById('nx').onclick=()=>{S.d=[0,0,0];if(last)end();else{S.step++;play()}};
+ window.scrollTo({top:0,behavior:'smooth'});
+ animStats(prev);
+ if(fx[0]>0)setTimeout(()=>coinBurst(app.querySelector('.stats .st'),Math.min(14,4+Math.round(fx[0]))),250);
 }
 
 function end(){
@@ -3793,12 +3847,13 @@ function end(){
  const t=sc>=85?"Marketing ustasi":sc>=60?"Kuchli tadbirkor":sc>=35?"O‘rganayotgan tadbirkor":"Bankrot yoqasida";
  const good=S.log.filter(x=>x.v==='good').length;
  const share=`Men "Bozor sinovi" o‘yinida ${S.b.name.toLowerCase()} biznesini boshqardim: ${sc} ball, "${t}". Siz ham sinab ko‘ring, @safeeruz`;
- app.innerHTML=top(S.b.name,'<span class="small">Natija</span>')+statsHTML()+`<div class="card res"><p class="small" style="margin:0">Sizning balingiz</p><div class="score">${sc}</div><div class="title">${t}</div>
+ app.innerHTML=top(S.b.name,'<span class="small">Natija</span>')+statsHTML()+`<div class="card res"><p class="small" style="margin:0">Sizning balingiz</p><div class="score" id="sc">0</div><div class="title">${t}</div>
  <p style="margin:6px 0 0">Sizning ${N} ta qaroringiz va ularning oqibatlari:</p>
- <ul class="log">${S.log.map(x=>{const net=x.fx[0]*2+x.fx[1]/5+x.fx[2]/2;const c=net>3?'good':net<-3?'bad':'mid';return `<li><span class="dot" style="background:var(--${c})">${net>3?'+':net<-3?'−':'~'}</span><span><span class="small">${x.s}</span><br><b>${x.t}</b><br><span style="font-size:14px">${x.w}</span></span></li>`}).join('')}</ul>
+ <ul class="log">${S.log.map((x,li)=>{const net=x.fx[0]*2+x.fx[1]/5+x.fx[2]/2;const c=net>3?'good':net<-3?'bad':'mid';return `<li style="animation-delay:${1.6+li*0.08}s"><span class="dot" style="background:var(--${c})">${net>3?'+':net<-3?'−':'~'}</span><span><span class="small">${x.s}</span><br><b>${x.t}</b><br><span style="font-size:14px">${x.w}</span></span></li>`}).join('')}</ul>
  <div class="row"><button class="ghost" id="again">Qayta o‘ynash</button><button class="ghost" id="cp">Natijani nusxalash</button></div>
  <button class="next" id="home">Boshqa biznesni tanlash</button>
  <a class="ig" href="https://www.instagram.com/safeeruz/">Ko‘proq instrumentlar: Instagram @safeeruz</a></div>`;
+ countUp(document.getElementById('sc'),sc);if(sc>=60)setTimeout(()=>coinBurst(document.getElementById('sc'),16),1200);
  document.getElementById('again').onclick=()=>start(S.ci,S.bi);
  document.getElementById('home').onclick=home;
  const cp=document.getElementById('cp');
