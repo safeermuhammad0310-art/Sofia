@@ -242,6 +242,16 @@ function init() {
   ground.add(box(40, 0.06, 3.2, M(0x55585f, { r: 0.85 }), 0, 0.03, 7.3, false));
   for (let x = -18; x < 18; x += 2.2) ground.add(box(1.0, 0.07, 0.12, M(0xf3efe2), x, 0.04, 7.3, false));
   ground.add(box(40, 0.16, 0.14, M(0xbdb6a7), 0, 0.08, 5.75, false));
+  // atrofdagi shahar: orqa fondagi binolar, chiroq ustunlari
+  const winT = canvasTex(64, 128, (gx, w, h) => { gx.fillStyle = '#ffffff'; gx.fillRect(0, 0, w, h); for (let y = 10; y < h; y += 26) for (let x = 8; x < w; x += 28) { gx.fillStyle = '#9fb7c4'; gx.fillRect(x, y, 16, 15); } });
+  winT.wrapS = winT.wrapT = THREE.RepeatWrapping;
+  [[-9.5, -7.5, 3.2, 6.5, 0xd9cbb8], [-5.8, -9, 3.6, 9, 0xc9d2d8], [-1.6, -10, 4, 7.2, 0xe2d6c6], [2.8, -9.5, 3.4, 10.5, 0xcfc6d6], [6.6, -8.5, 3.6, 7.8, 0xd6cdbf], [10.4, -7, 3, 5.5, 0xc7d3c6], [-12.5, -3.5, 2.8, 4.5, 0xd8cfc0], [13, -2.5, 3, 4, 0xd2cabd]].forEach(([x, z, w, h, c]) => {
+    const t = winT.clone(); t.needsUpdate = true; t.repeat.set(w / 1.0, h / 2.0);
+    const mats = [M(c, { r: 0.95 }), M(c, { r: 0.95 }), M(0x9a958c), M(c), new THREE.MeshStandardMaterial({ color: c, map: t, roughness: 0.9 }), M(c)];
+    const b = new THREE.Mesh(new THREE.BoxGeometry(w, h, 2.6), mats); b.position.set(x, h / 2, z); b.castShadow = true; b.receiveShadow = true; ground.add(b);
+    ground.add(box(w + 0.15, 0.18, 2.75, M(0xbdb5a8), x, h + 0.09, z));
+  });
+  for (const x of [-8.5, 8.5]) { const l = new THREE.Group(); l.add(cyl(0.05, 0.07, 2.2, M(0x3c3f44, { m: 0.6, r: 0.4 }), 0, 1.1, 0, 8)); l.add(box(0.5, 0.05, 0.06, M(0x3c3f44, { m: 0.6 }), 0.22, 2.18, 0)); const bulb = sph(0.1, M(0xfff1c8, { e: 0xffd27a, ei: 0.8 }), 0.42, 2.12, 0); bulb.castShadow = false; l.add(bulb); l.position.set(x, 0.1, 5.55); ground.add(l); }
   scene.add(ground);
   for (let i = 0; i < 2; i++) { const c = car([0xd9534f, 0x4a7bd0][i], i === 1); c.position.set(i ? 8 : -12, 0, i ? 6.6 : 8.0); c.rotation.y = i ? Math.PI : 0; c.userData.v = i ? -3.2 : 2.6; scene.add(c); cars.push(c); }
   clock = new THREE.Clock();
@@ -286,7 +296,7 @@ function applyState(st, anim) {
   bld = nb; props = np; scene.add(bld, props);
   if (anim) { grow = { t: 0, up: anim === 'up' }; bld.scale.set(1, anim === 'up' ? 0.02 : 1, 1); if (anim === 'down') shake = 0.7; burst(nb.userData.H, anim === 'up'); }
   else { bld.scale.set(1, 1, 1); if (oldBld) { scene.remove(oldBld); oldBld = null; } }
-  const H = nb.userData.H; camT = { y: Math.max(1.2, H * 0.42), d: 6.8 + H * 1.35 + nb.userData.W * 0.75 };
+  const H = nb.userData.H; camT = { y: Math.max(1.2, H * 0.42), d: 5.2 + H * 1.3 + nb.userData.W * 0.75 };
   if (!anim && !running) camC = { ...camT };
   skyT = br ? 0 : o < 35 ? 0.25 : o < 60 ? 0.7 : 1;
   setRain(br || o < 30);
@@ -328,6 +338,15 @@ function loop() {
 }
 
 window.City = {
+  async snapshot(w, h) {
+    if (!R || !bld) return null;
+    const ow = R.domElement.width / R.getPixelRatio(), oh = R.domElement.height / R.getPixelRatio(), pr = R.getPixelRatio();
+    R.setPixelRatio(1); R.setSize(w, h, false); cam.aspect = w / h; cam.updateProjectionMatrix();
+    for (const p of people) p.scale.setScalar(1.05);
+    R.render(scene, cam); const url = R.domElement.toDataURL('image/png');
+    R.setPixelRatio(pr); R.setSize(ow, oh, false); cam.aspect = ow / oh; cam.updateProjectionMatrix();
+    return url;
+  },
   show(el, o) {
     try {
       if (!R) init();
@@ -342,6 +361,7 @@ window.City = {
       if (changed || anim || !bld) applyState(o.st, anim); else applyState(o.st, null);
       if (anim) { toast = document.createElement('span'); toast.className = 'lvlmsg ' + anim; toast.textContent = anim === 'up' ? 'Biznes kengaydi!' : 'Biznes qisqardi'; el.appendChild(toast); }
       if (!running) { clock.getDelta(); loop(); }
+      return anim;
     } catch (e) { el.style.display = 'none'; console.warn('3D sahna ishlamadi', e); }
   }
 };
