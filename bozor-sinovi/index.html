@@ -45,7 +45,7 @@ h2{font-weight:900;font-size:clamp(24px,5.5vw,32px);line-height:1.1;margin:0 0 1
 .card{background:var(--card);border:3px solid var(--ink);border-radius:18px;box-shadow:6px 6px 0 var(--sh);padding:20px}
 .biz{display:grid;gap:14px;margin-top:22px}
 .bizbtn{display:grid;grid-template-columns:72px minmax(0,1fr);gap:14px;align-items:center;text-align:left;background:var(--card);border:3px solid var(--ink);border-radius:18px;box-shadow:5px 5px 0 var(--sh);padding:14px 16px;min-height:44px;transition:transform .15s}
-.bizbtn:hover{transform:translate(-2px,-2px)}
+@media (hover:hover) and (pointer:fine){.bizbtn:hover{transform:translate(-2px,-2px)}}
 .bizbtn b{display:block;font-size:19px;font-weight:900}
 .ico{width:72px;height:72px;border-radius:16px;background:var(--y);border:3px solid var(--ink);display:grid;place-items:center}
 .ico svg{width:46px;height:46px}
@@ -76,7 +76,8 @@ h2{font-weight:900;font-size:clamp(24px,5.5vw,32px);line-height:1.1;margin:0 0 1
 .sit{font-size:18px;font-weight:500;margin:0 0 6px}
 .opts{display:grid;gap:12px;margin-top:16px}
 .opt{text-align:left;background:var(--card);border:3px solid var(--ink);border-radius:14px;padding:14px 16px;min-height:44px;font-size:16px;box-shadow:4px 4px 0 var(--sh);transition:transform .15s,background .15s}
-.opt:hover{background:light-dark(#fff7d6,#2a2618);transform:translate(-2px,-2px)}
+@media (hover:hover) and (pointer:fine){.opt:not(.picked):not(.dim):hover{background:light-dark(#fff7d6,#2a2618);transform:translate(-2px,-2px)}}
+button{-webkit-tap-highlight-color:transparent}
 .fb{margin-top:18px}
 .verdict{display:inline-block;font-weight:900;font-size:15px;padding:5px 12px;border-radius:999px;color:#fff;margin-bottom:10px}
 .verdict.good{background:var(--good)}.verdict.mid{background:var(--mid)}.verdict.bad{background:var(--bad)}
@@ -3868,6 +3869,7 @@ function play(){
  app.innerHTML=head()+`<div class="card${isC?' warn':''}">${isC?`<span class="alert">⚠ ${n.s.startsWith('Ogoh')?'Ogohlantirish':'Oqibat'}</span>`:''}<h2>${txt}</h2>
  <div class="opts">${(S.cur=n.o.concat([ALT[Math.floor(Math.random()*ALT.length)]]),shuffle([...S.cur.keys()])).map(i=>`<button class="opt" data-i="${i}">${fill(S.cur[i][0],S.b)}</button>`).join('')}</div></div>`;
  document.getElementById('quit').onclick=home;
+ if(document.activeElement&&document.activeElement.blur)document.activeElement.blur();
  city();bindSnd();
  app.querySelectorAll('[data-i]').forEach(b=>b.onclick=()=>{if(S.busy)return;S.busy=1;play$('tap');buzz('tap');b.classList.add('picked');app.querySelectorAll('[data-i]').forEach(x=>x!==b&&x.classList.add('dim'));setTimeout(()=>{S.busy=0;choose(+b.dataset.i)},RM?0:420)});
  window.scrollTo({top:0,behavior:'smooth'});
