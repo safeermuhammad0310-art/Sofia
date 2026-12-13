@@ -110,6 +110,54 @@ a.ig{display:block;margin-top:14px;font-weight:700;color:var(--ink)}
 .city .lvlmsg{position:absolute;left:50%;top:12px;transform:translateX(-50%);font-weight:900;font-size:15px;padding:6px 14px;border-radius:999px;border:2.5px solid #111;white-space:nowrap;animation:pop .5s .9s cubic-bezier(.3,1.4,.5,1) both,fadeOut .5s 3.4s forwards}
 .city .lvlmsg.up{background:var(--y);color:#111}.city .lvlmsg.down{background:#fff;color:var(--bad)}
 @keyframes fadeOut{to{opacity:0;transform:translate(-50%,-8px)}}
+
+/* === Ixcham o'yin ekrani (telefonga bitta sahifa) === */
+.wrap.g{padding-top:10px;padding-bottom:16px}
+.g .top{margin-bottom:8px}.g .brand{font-size:13px;padding:5px 10px}
+.g .ghost.sm{min-height:34px;padding:4px 10px;font-size:13px;border-width:2.5px}
+.g .step{margin-bottom:8px;gap:4px}.g .step span{height:5px}
+.cityw{position:relative;margin:0 0 10px}
+.g .city{height:clamp(170px,46vw,230px);margin:0;border-radius:16px;box-shadow:4px 4px 0 var(--sh)}
+.g .cityw.big .city{height:clamp(200px,56vw,280px)}
+.cityw .stats{position:absolute;left:8px;right:8px;bottom:8px;margin:0;gap:6px;pointer-events:none}
+.cityw .st{padding:4px 8px 5px;border-width:2px;border-radius:10px;background:color-mix(in srgb,var(--card) 90%,transparent);backdrop-filter:blur(3px)}
+.cityw .st small{font-size:10.5px;line-height:1.2}
+.cityw .st b{font-size:16px;line-height:1.15}
+.cityw .st i{font-size:11px;margin-left:3px}
+.cityw .bar{height:4px;margin-top:3px}
+.cityw .st .fly{top:-2px;font-size:14px}
+.g .city .lvl{top:8px;left:8px;font-size:11.5px;padding:3px 9px}
+.g .city .lvlmsg{top:8px;font-size:13px;padding:4px 12px}
+.g .card{padding:14px 14px 16px;border-radius:16px;box-shadow:4px 4px 0 var(--sh)}
+.g .card h2{font-size:clamp(17px,4.6vw,21px);line-height:1.22;margin:0 0 4px}
+.g .card>.small:first-child{margin:0 0 4px;font-size:12px}
+.g .alert{font-size:12px;padding:3px 10px;margin-bottom:6px}
+.g .opts{gap:8px;margin-top:10px}
+.g .opt{font-size:14.5px;line-height:1.35;padding:10px 12px;min-height:40px;border-radius:12px;border-width:2.5px;box-shadow:3px 3px 0 var(--sh)}
+.g .chosen{font-size:12.5px;margin:2px 0 0;line-height:1.35}
+.g .fb{margin-top:10px;font-size:14.5px;line-height:1.42}
+.g .fb>.small{font-size:11px!important;margin:0 0 3px!important}
+.g .fxrow{gap:5px;margin-top:7px}.g .fxi{font-size:12.5px;padding:2px 7px;border-radius:8px}
+.g .fb p[style*="margin:8px 0 0"]{margin-top:6px!important;font-size:13.5px;color:var(--mut)}
+.g .conseq{font-size:13px;padding:7px 10px;margin-top:8px;line-height:1.35}
+.g .next{margin-top:12px;padding:12px;font-size:15.5px;min-height:44px;border-radius:12px}
+.g .res .score{font-size:clamp(46px,13vw,64px)}.g .res .title{font-size:18px;margin:6px 0}
+.g~.author{padding-top:0}
+.cityw .stats{left:6px;right:6px;bottom:6px;gap:5px}
+.cityw .st{display:flex;align-items:baseline;justify-content:center;gap:4px;padding:3px 6px;border-radius:9px;flex-wrap:wrap}
+.cityw .st small{font-size:10.5px}
+.cityw .st b{font-size:14.5px}
+.cityw .st i{font-size:10.5px;margin:0}
+.cityw .bar{display:none}
+.g .city{height:clamp(150px,40vw,210px)}
+.g .card h2{font-size:clamp(16px,4.3vw,19px);line-height:1.25}
+.g .opt{font-size:14px;line-height:1.32;padding:8px 11px;min-height:38px}
+.g .opts{gap:7px;margin-top:9px}
+.g .fb p[style*="margin:8px 0 0"]{display:none}
+.g .card h2.re{font-size:14px;margin-bottom:2px}
+@media (max-height:690px){.g .city{height:128px}.g .opt{padding:7px 10px;font-size:13.5px}.g .card{padding:12px}.wrap.g{padding-top:8px}}
+
+.g .card h2.re{font-size:15px;font-weight:700;line-height:1.35;color:var(--mut)}
 /* === Jonli animatsiyalar === */
 @keyframes rise{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
 @keyframes pop{0%{opacity:0;transform:scale(.6)}70%{opacity:1;transform:scale(1.12)}100%{transform:scale(1)}}
@@ -3747,7 +3795,7 @@ function countUp(el,to){if(RM||!el){if(el)el.textContent=to;return}const t0=perf
 const top=(l,r)=>`<div class="top"><span class="brand">${l}</span>${r}</div>`;
 
 function home(){
- S=null;
+ S=null;app.classList.remove('g');
  app.innerHTML=top('@safeeruz','<span class="small">Marketing o‘yini</span>')+`<h1>Bozor <span>sinovi</span></h1>
  <p class="lead">Soha va biznes tanlang, keyin uni 10 ta vaziyatdan olib o‘ting. Har bir qaroringiz pulga, mijozlarga va ishonchga ta'sir qiladi va keyingi vaziyatni o‘zgartiradi. Bu yerda to‘g‘ri yoki xato javob yo‘q: har bir qarorning o‘z foydasi va o‘z narxi bor, oqibatini darhol ko‘rasiz.</p>
  <p class="small" style="margin:18px 0 0">${CATS.length} ta soha · ${CATS.reduce((a,c)=>a+c.biz.length,0)} ta biznes</p><div class="biz">${CATS.map((c,i)=>`<button class="bizbtn" data-c="${i}" style="--i:${i}"><span class="ico">${ICONS[c.k]}</span><span><b>${c.name}</b><span class="small">${c.biz.length} ta biznes · ${c.sub}</span></span></button>`).join('')}</div>
@@ -3783,14 +3831,15 @@ function start(ci,bi){
 function statsHTML(){
  const [p,m,o]=S.st,[dp,dm,dq]=S.d;
  const ch=v=>v?`<i class="${v>0?'p':'n'}">${v>0?'+':''}${fmt(v)}</i>`:'';
- return `<div class="stats"><div class="st"><small>Pul, mln so‘m</small><b>${fmt(p)}</b>${ch(dp)}</div>
- <div class="st"><small>Mijozlar</small><b>${fmt(m)}</b>${ch(dm)}</div>
+ return `<div class="stats"><div class="st"><small>Pul, mln</small><b>${fmt(p)}</b>${ch(dp)}</div>
+ <div class="st"><small>Mijoz</small><b>${fmt(m)}</b>${ch(dm)}</div>
  <div class="st"><small>Ishonch</small><b>${o}</b>${ch(dq)}<div class="bar"><span style="width:${o}%"></span></div></div></div>`;
 }
-const head=()=>top(S.b.name,'<button class="ghost sm" id="quit">Boshqa biznes</button>')+`<div class="step">${[...Array(N).keys()].map(i=>`<span class="${i<=S.step?'on':''}"></span>`).join('')}</div><div class="city" id="city"></div>`+statsHTML();
+const head=()=>top(S.b.name,'<button class="ghost sm" id="quit">Boshqa biznes</button>')+`<div class="step">${[...Array(N).keys()].map(i=>`<span class="${i<=S.step?'on':''}"></span>`).join('')}</div><div class="cityw"><div class="city" id="city"></div>${statsHTML()}</div>`;
 function city(prev){const el=document.getElementById('city');if(!el)return;const a=[el,{k:S.c.k,name:S.b.name,st:S.st.slice(),prev}];if(window.City)City.show(...a);else window.__cityQ=a}
 
 function play(){
+ app.classList.add('g');
  const n=S.seq[S.step];
  const isC=/^(Oqibat|Ogohlantirish):/.test(n.s);const txt=strip(fill(n.s,S.b));
  app.innerHTML=head()+`<div class="card${isC?' warn':''}"><p class="small">${S.step+1}-vaziyat / ${N}</p>${isC?`<span class="alert">⚠ ${n.s.startsWith('Ogoh')?'Ogohlantirish':'Oldingi qaroringiz oqibati'}</span>`:''}<h2>${txt}</h2>
@@ -3803,7 +3852,7 @@ function play(){
 
 
 function outFx(f){const it=(l,v,u)=>`<span class="fxi ${v>0?'p':v<0?'n':'z'}">${l}: <b>${v>0?'+':''}${v?fmt(v):'o‘zgarmadi'}${v?u:''}</b></span>`;
- return `<div class="fxrow">${it('Pul',f[0],' mln so‘m')}${it('Mijozlar',f[1],'')}${it('Ishonch',f[2],'')}</div>`}
+ const r=[f[0]?it('Pul',f[0],' mln'):'',f[1]?it('Mijozlar',f[1],''):'',f[2]?it('Ishonch',f[2],''):''].join('');return `<div class="fxrow">${r||'<span class="fxi z"><b>Raqamlar o‘zgarmadi</b></span>'}</div>`}
 const MEAN={
  up:["Bu qadam biznesning uch tomoniga ham ta'sir qildi: pul, mijoz va ishonch bir vaqtda o‘sdi.","Natija pulda ham, mijozlar munosabatida ham ko‘rindi. Endi shu darajani ushlab turish kerak bo‘ladi."],
  invest:["Bugun pul sarfladingiz, evaziga mijoz yoki ishonch oldingiz. Bu sarmoya qaytadimi, keyingi qadamlar ko‘rsatadi.","Kassadan pul chiqdi, lekin bozordagi o‘rningiz mustahkamlandi. Pul oqimini endi diqqat bilan kuzatish kerak."],
@@ -3842,7 +3891,7 @@ function choose(i){
   if(ins){S.seq.splice(S.step+1,0,ins);S.seq.length=N}
  }
  const last=S.step===N-1;
- app.innerHTML=head()+`<div class="card"><p class="small">${S.step+1}-vaziyat / ${N}</p><h2>${strip(fill(n.s,S.b))}</h2>
+ app.innerHTML=head()+`<div class="card"><p class="small">${S.step+1}-vaziyat / ${N}</p><h2 class="re">${strip(fill(n.s,S.b))}</h2>
  <p class="chosen">Siz tanladingiz: ${fill(t,S.b)}</p>
  <div class="fb"><p class="small" style="margin:0 0 6px;font-weight:900;text-transform:uppercase;letter-spacing:.04em">Qaroringiz oqibati</p><p style="margin:0">${w}</p>${outFx(fx)}<p style="margin:8px 0 0">${meaning(fx,n.s+t)}</p>${nextP(warn)}</div>
  <button class="next" id="nx">${last?'Natijani ko‘rish':'Keyingi vaziyat'}</button></div>`;
@@ -3859,7 +3908,7 @@ function end(){
  const t=sc>=85?"Marketing ustasi":sc>=60?"Kuchli tadbirkor":sc>=35?"O‘rganayotgan tadbirkor":"Bankrot yoqasida";
  const good=S.log.filter(x=>x.v==='good').length;
  const share=`Men "Bozor sinovi" o‘yinida ${S.b.name.toLowerCase()} biznesini boshqardim: ${sc} ball, "${t}". Siz ham sinab ko‘ring, @safeeruz`;
- app.innerHTML=top(S.b.name,'<span class="small">Natija</span>')+'<div class="city big" id="city"></div>'+statsHTML()+`<div class="card res"><p class="small" style="margin:0">Sizning balingiz</p><div class="score" id="sc">0</div><div class="title">${t}</div>
+ app.innerHTML=top(S.b.name,'<span class="small">Natija</span>')+'<div class="cityw big"><div class="city big" id="city"></div>'+statsHTML()+'</div>'+`<div class="card res"><p class="small" style="margin:0">Sizning balingiz</p><div class="score" id="sc">0</div><div class="title">${t}</div>
  <p style="margin:6px 0 0">Sizning ${N} ta qaroringiz va ularning oqibatlari:</p>
  <ul class="log">${S.log.map((x,li)=>{const net=x.fx[0]*2+x.fx[1]/5+x.fx[2]/2;const c=net>3?'good':net<-3?'bad':'mid';return `<li style="animation-delay:${1.6+li*0.08}s"><span class="dot" style="background:var(--${c})">${net>3?'+':net<-3?'−':'~'}</span><span><span class="small">${x.s}</span><br><b>${x.t}</b><br><span style="font-size:14px">${x.w}</span></span></li>`}).join('')}</ul>
  <div class="row"><button class="ghost" id="again">Qayta o‘ynash</button><button class="ghost" id="cp">Natijani nusxalash</button></div>

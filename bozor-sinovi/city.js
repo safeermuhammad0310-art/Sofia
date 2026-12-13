@@ -308,7 +308,7 @@ function loop() {
   camC.y += (camT.y - camC.y) * Math.min(1, dt * 2.2); camC.d += (camT.d - camC.d) * Math.min(1, dt * 2.2);
   const az = -0.62 + Math.sin(t * 0.18) * 0.07, el = 0.33;
   cam.position.set(Math.sin(az) * camC.d * Math.cos(el), camC.y + camC.d * Math.sin(el), Math.cos(az) * camC.d * Math.cos(el));
-  cam.lookAt(0.3, camC.y, 0.9);
+  cam.lookAt(0.3, camC.y - 0.55, 0.9);
   skyC += (skyT - skyC) * Math.min(1, dt * 1.5);
   sun.intensity = 0.6 + skyC * 1.9; hemi.intensity = 0.8 + skyC * 0.4;
   host.style.setProperty('--sky', skyC.toFixed(3));
