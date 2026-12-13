@@ -226,14 +226,14 @@ function buildProps(k, L, W, D, A, broken) {
 /* ---------- sahna ---------- */
 function init() {
   R = new THREE.WebGLRenderer({ antialias: true, alpha: true });
-  R.setPixelRatio(Math.min(2, window.devicePixelRatio || 1));
+  R.setPixelRatio(Math.min(3, window.devicePixelRatio || 1));
   R.shadowMap.enabled = true; R.shadowMap.type = THREE.PCFSoftShadowMap;
   R.outputColorSpace = THREE.SRGBColorSpace; R.toneMapping = THREE.ACESFilmicToneMapping; R.toneMappingExposure = 1.35;
   scene = new THREE.Scene();
   cam = new THREE.PerspectiveCamera(30, 2, 0.1, 200);
   hemi = new THREE.HemisphereLight(0xeaf4ff, 0x9a8a6a, 1.15); scene.add(hemi);
   sun = new THREE.DirectionalLight(0xfff0d8, 2.4); sun.position.set(7, 13, 9); sun.castShadow = true;
-  sun.shadow.mapSize.set(1536, 1536); const sc = sun.shadow.camera; sc.left = -10; sc.right = 10; sc.top = 10; sc.bottom = -10; sc.near = 1; sc.far = 40; sun.shadow.bias = -0.0004; sun.shadow.normalBias = 0.03; sun.shadow.radius = 3;
+  sun.shadow.mapSize.set(2048, 2048); const sc = sun.shadow.camera; sc.left = -10; sc.right = 10; sc.top = 10; sc.bottom = -10; sc.near = 1; sc.far = 40; sun.shadow.bias = -0.0004; sun.shadow.normalBias = 0.03; sun.shadow.radius = 3;
   scene.add(sun);
   ground = new THREE.Group();
   const grass = new THREE.Mesh(new THREE.PlaneGeometry(80, 80), M(0x9fc27a, { r: 1 })); grass.rotation.x = -Math.PI / 2; grass.receiveShadow = true; ground.add(grass);
