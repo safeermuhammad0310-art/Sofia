@@ -199,6 +199,8 @@ a.ig{display:block;margin-top:14px;font-weight:700;color:var(--ink)}
 .coins i::after{content:"";position:absolute;inset:3px;border-radius:50%;border:1.5px solid #b88f00}
 </style>
 
+<script src="rewrites.js?v=b6"></script>
+<script src="newsit.js?v=b6"></script>
 <script>
 {
 const ICONS={
@@ -2128,13 +2130,14 @@ const PASSIVE=["Hozircha shoshilmayman: bir oy ma'lumot yig‘ib, raqamlarga qar
 const CHEAP=["Narxni 15% tushirib, mijozlar oqimini ko‘paytiraman va hajm hisobiga yutaman","Narxni bozor o‘rtachasidan pastroq qilib, raqobatda ustunlik olaman","Vaqtincha narxni tushirib, avval mijoz bazasini yig‘aman, keyin oshiraman"];
 const hsh=s=>{let h=0;for(const c of s)h=(h*31+c.charCodeAt(0))|0;return Math.abs(h)};
 function dress(s){
+ const rw=window.REWR&&REWR[hsh(s.s)];if(rw)for(const i in rw){const o=s.o[+i];if(o&&!o.rw&&!o.dressed){o[0]=rw[i];o.rw=1}}
  const used=new Set(),gl=Math.max(0,...s.o.filter(x=>x[2]==='good').map(x=>x[0].length));
  for(const o of s.o){
-  if(o[2]==='good'||o.dressed)continue;
+  if(o[2]==='good'||o.dressed||o.rw)continue;
   const k=hsh(s.s+o[0]);
   if(/^Hech narsa qilmayman/.test(o[0]))o[0]=PASSIVE[k%PASSIVE.length];
   else if(o[0]==='Narxni tushiraman')o[0]=CHEAP[k%CHEAP.length];
-  else if(o[0].length<Math.max(60,gl*0.72)&&!/ — /.test(o[0])){const w=WHY[CLS(o[3])];let j=k%w.length,c=0;while(used.has(w[j])&&c<w.length){j=(j+1)%w.length;c++}if(used.has(w[j])){const all=[].concat(...Object.values(WHY));j=0;let x=all[k%all.length];while(used.has(x))x=all[(++j+k)%all.length];used.add(x);o[0]=o[0].replace(/[.!]$/,'')+' '+x}else{used.add(w[j]);o[0]=o[0].replace(/[.!]$/,'')+' '+w[j]}}
+  else if(false){const w=WHY[CLS(o[3])];let j=k%w.length,c=0;while(used.has(w[j])&&c<w.length){j=(j+1)%w.length;c++}if(used.has(w[j])){const all=[].concat(...Object.values(WHY));j=0;let x=all[k%all.length];while(used.has(x))x=all[(++j+k)%all.length];used.add(x);o[0]=o[0].replace(/[.!]$/,'')+' '+x}else{used.add(w[j]);o[0]=o[0].replace(/[.!]$/,'')+' '+w[j]}}
   o.dressed=1;
  }
 }
@@ -3755,6 +3758,7 @@ sit("Biznesingiz uchun bepul maslahat va o‘qitish taklif qiluvchi davlat dastu
 
 REAL.forEach(dress);GROW.forEach(dress);for(const k in POOL)POOL[k]=POOL[k].concat(REAL);
 for(const k in CONSEQ)CONSEQ[k].forEach(dress);for(const k in CATPLUS){CATPLUS[k].forEach(dress);POOL[k]=POOL[k].concat(CATPLUS[k])}
+if(window.NEWSIT)for(const k in NEWSIT)if(POOL[k]){NEWSIT[k].forEach(dress);POOL[k]=POOL[k].concat(NEWSIT[k])}
 
 const SOON=[]||["Chakana savdo","Go‘zallik va salomatlik","Ta'lim","Tibbiyot","Avto","Qurilish va ta'mir","Xizmatlar","Turizm va dam olish"];
 
@@ -3989,7 +3993,7 @@ home();
 }
 </script>
 <script>
-const BUILD='b5';
+const BUILD='b6';
 (function(){try{const s=document.createElement('script');s.type='module';s.src='city.js?v='+BUILD;document.body.appendChild(s);
 fetch(location.pathname+'?chk='+Date.now(),{cache:'no-store'}).then(r=>r.text()).then(h=>{const m=h.match(/const BUILD='(\w+)'/);
  if(m&&m[1]!==BUILD){let k='bs_rl_'+m[1];if(!sessionStorage.getItem(k)){sessionStorage.setItem(k,1);location.replace(location.pathname+'?v='+m[1]+location.hash)}}}).catch(()=>{})}catch(e){}})();
