@@ -121,7 +121,7 @@ a.ig{display:block;margin-top:14px;font-weight:700;color:var(--ink)}
 .g .step{margin-bottom:8px;gap:4px}.g .step span{height:5px}
 .cityw{position:relative;margin:0 0 10px}
 .g .city{height:clamp(170px,46vw,230px);margin:0;border-radius:16px;box-shadow:4px 4px 0 var(--sh)}
-.g .cityw.big .city{height:clamp(200px,56vw,280px)}
+.g .cityw.big .city{height:clamp(230px,62vw,320px)}
 .cityw .stats{position:absolute;left:8px;right:8px;bottom:8px;margin:0;gap:6px;pointer-events:none}
 .cityw .st{padding:4px 8px 5px;border-width:2px;border-radius:10px;background:color-mix(in srgb,var(--card) 90%,transparent);backdrop-filter:blur(3px)}
 .cityw .st small{font-size:10.5px;line-height:1.2}
@@ -162,13 +162,13 @@ a.ig{display:block;margin-top:14px;font-weight:700;color:var(--ink)}
 .cityw .st b{font-size:14.5px}
 .cityw .st i{font-size:10.5px;margin:0}
 .cityw .bar{display:none}
-.g .city{height:clamp(150px,40vw,210px)}
+.g .city{height:clamp(190px,50vw,250px)}
 .g .card h2{font-size:clamp(16px,4.3vw,19px);line-height:1.25}
 .g .opt{font-size:14px;line-height:1.32;padding:8px 11px;min-height:38px}
 .g .opts{gap:7px;margin-top:9px}
 .g .fb p[style*="margin:8px 0 0"]{display:none}
 .g .card h2.re{font-size:14px;margin-bottom:2px}
-@media (max-height:690px){.g .city{height:128px}.g .opt{padding:7px 10px;font-size:13.5px}.g .card{padding:12px}.wrap.g{padding-top:8px}}
+@media (max-height:690px){.g .city{height:160px}.g .opt{padding:7px 10px;font-size:13.5px}.g .card{padding:12px}.wrap.g{padding-top:8px}}
 
 .g .card h2.re{font-size:15px;font-weight:700;line-height:1.35;color:var(--mut)}
 /* === Jonli animatsiyalar === */
@@ -204,6 +204,7 @@ a.ig{display:block;margin-top:14px;font-weight:700;color:var(--ink)}
 
 <script src="rewrites.js?v=b6"></script>
 <script src="newsit.js?v=b6"></script>
+<script src="biz2.js?v=c1"></script>
 <script>
 {
 const ICONS={
@@ -3762,6 +3763,17 @@ sit("Biznesingiz uchun bepul maslahat va o‘qitish taklif qiluvchi davlat dastu
 REAL.forEach(dress);GROW.forEach(dress);for(const k in POOL)POOL[k]=POOL[k].concat(REAL);
 for(const k in CONSEQ)CONSEQ[k].forEach(dress);for(const k in CATPLUS){CATPLUS[k].forEach(dress);POOL[k]=POOL[k].concat(CATPLUS[k])}
 if(window.NEWSIT)for(const k in NEWSIT)if(POOL[k]){NEWSIT[k].forEach(dress);POOL[k]=POOL[k].concat(NEWSIT[k])}
+if(window.BIZ2)for(const n in BIZ2)BIZ2[n].forEach(dress);
+/* vaziyatlarni ajratish: biznesga xos / sohaga xos / umumiy */
+const bizKey=n=>{const w=n.toLowerCase().replace(/[‘’'`]/g,'‘').split(/\s+/);const f=w[0];return f.length<=4?(w[0]+' '+(w[1]||'')).trim():f.slice(0,Math.max(4,f.length-3))};
+let SPLIT=null;
+function splitPools(){
+ if(SPLIT)return SPLIT;const cnt={};for(const k in POOL)for(const t of new Set(POOL[k].map(x=>x.s)))cnt[t]=(cnt[t]||0)+1;
+ SPLIT={};for(const c of CATS){const own={},sec=[],gen=[];c.biz.forEach(b=>own[b.name]=[]);
+  for(const x of POOL[c.k]){if(cnt[x.s]>1){gen.push(x);continue}const low=x.s.toLowerCase().replace(/[‘’'`]/g,'‘');const hit=c.biz.find(b=>low.includes(bizKey(b.name)))||c.biz.find(b=>{const m=(b.m||'').toLowerCase();return m.length>=5&&!['xizmat','mahsulot','buyurtma','maslahat','tozalash'].includes(m)&&c.biz.filter(z=>(z.m||'').toLowerCase()===m).length===1&&low.includes(m)});if(hit)own[hit.name].push(x);else sec.push(x)}
+  SPLIT[c.k]={own,sec,gen}}
+ return SPLIT;
+}
 
 const SOON=[]||["Chakana savdo","Go‘zallik va salomatlik","Ta'lim","Tibbiyot","Avto","Qurilish va ta'mir","Xizmatlar","Turizm va dam olish"];
 
@@ -3845,10 +3857,13 @@ function start(ci,bi){
  const c=CATS[ci],b=c.biz[bi];
  let seen={};try{seen=JSON.parse(localStorage.getItem('bs_seen')||'{}')}catch(e){}
  const pref=a=>{const s=shuffle(a);return s.filter(x=>!seen[x.s]).concat(s.filter(x=>seen[x.s]))};
- const ownAll=[b.u,...(EXTRA[b.name]||[])];
- const own=pref(ownAll).slice(0,Math.min(1+Math.floor(Math.random()*2),ownAll.length));
- const rest=pref(POOL[c.k]).slice(0,N-own.length);
- const seq=shuffle(own.concat(rest));
+ const P=splitPools()[c.k];
+ const ownAll=[b.u,...(EXTRA[b.name]||[]),...((window.BIZ2&&BIZ2[b.name])||[]),...P.own[b.name]];
+ const own=pref(ownAll).slice(0,7);
+ const sec=pref(P.sec).slice(0,N-own.length);
+ const gen=pref(P.gen).slice(0,N-own.length-sec.length);
+ const first=own.find(x=>x===b.u)||own[0];
+ const seq=[first].concat(shuffle(own.filter(x=>x!==first).concat(sec,gen)));
  try{for(const x of seq)seen[x.s]=1;localStorage.setItem('bs_seen',JSON.stringify(seen))}catch(e){}
  S={ci,bi,c,b,seq,step:0,st:[30,0,50],d:[0,0,0],log:[],usedC:new Set(),cr:{},usedG:new Set()};
  play();
@@ -3869,7 +3884,7 @@ function play(){
  const n=S.seq[S.step];
  const isC=/^(Oqibat|Ogohlantirish):/.test(n.s);const txt=strip(fill(n.s,S.b));
  app.innerHTML=head()+`<div class="card${isC?' warn':''}">${isC?`<span class="alert">⚠ ${n.s.startsWith('Ogoh')?'Ogohlantirish':'Oqibat'}</span>`:''}<h2>${txt}</h2>
- <div class="opts">${(S.cur=n.o.concat([ALT[Math.floor(Math.random()*ALT.length)]]),shuffle([...S.cur.keys()])).map(i=>`<button class="opt" data-i="${i}">${fill(S.cur[i][0],S.b)}</button>`).join('')}</div></div>`;
+ <div class="opts">${(S.cur=n.o.length>=4?n.o.slice():n.o.concat([ALT[Math.floor(Math.random()*ALT.length)]]),shuffle([...S.cur.keys()])).map(i=>`<button class="opt" data-i="${i}">${fill(S.cur[i][0],S.b)}</button>`).join('')}</div></div>`;
  document.getElementById('quit').onclick=home;
  if(document.activeElement&&document.activeElement.blur)document.activeElement.blur();
  city();bindSnd();
@@ -3910,12 +3925,12 @@ function choose(i){
  S.d=fx;S.log.push({s:strip(fill(n.s,S.b)),v,tool,w,fx,t:fill(t,S.b)});
  let warn='';
  if(S.step<N-1){
-  let ins=null;
-  if(v==='bad'||(v==='mid'&&Math.random()<0.7)){const k=CLS(tool);const opts=CONSEQ[k].filter(x=>!S.usedC.has(x));if(opts.length){ins=opts[Math.floor(Math.random()*opts.length)];S.usedC.add(ins);warn='Bu qaror yangi vaziyatni keltirib chiqardi. Keyingi qadamda uning davomi bilan ishlaysiz.'}}
-  if(!ins&&v==='good'&&Math.random()<0.5){const gs=GROW.filter(x=>!S.usedG.has(x));if(gs.length){ins=gs[Math.floor(Math.random()*gs.length)];S.usedG.add(ins);warn='Bu qaror yangi vaziyatni keltirib chiqardi. Keyingi qadamda uning davomi bilan ishlaysiz.'}}
+  let ins=null;const prevIns=S.seq[S.step]&&S.seq[S.step].ins,cap=(S.nIns||0)>=3||prevIns;
+  if(!cap&&(v==='bad'&&Math.random()<0.75||(v==='mid'&&Math.random()<0.25))){const k=CLS(tool);const opts=CONSEQ[k].filter(x=>!S.usedC.has(x));if(opts.length){ins=opts[Math.floor(Math.random()*opts.length)];S.usedC.add(ins);warn='Bu qaror yangi vaziyatni keltirib chiqardi. Keyingi qadamda uning davomi bilan ishlaysiz.'}}
+  if(!cap&&!ins&&v==='good'&&!S.usedG.size&&Math.random()<0.3){const gs=GROW.filter(x=>!S.usedG.has(x));if(gs.length){ins=gs[Math.floor(Math.random()*gs.length)];S.usedG.add(ins);warn='Bu qaror yangi vaziyatni keltirib chiqardi. Keyingi qadamda uning davomi bilan ishlaysiz.'}}
   if(!ins&&S.st[0]<5&&!S.cr.pul){ins=CRISIS.pul;S.cr.pul=1;warn='Pulingiz juda kam qoldi. Keyingi qadamda bu muammoga duch kelasiz.'}
   if(!ins&&S.st[2]<20&&!S.cr.ish){ins=CRISIS.ishonch;S.cr.ish=1;warn='Ishonch juda past tushdi. Keyingi qadamda buning oqibatini ko‘rasiz.'}
-  if(ins){S.seq.splice(S.step+1,0,ins);S.seq.length=N}
+  if(ins){ins=Object.assign({},ins,{ins:1});S.nIns=(S.nIns||0)+1;S.seq.splice(S.step+1,0,ins);S.seq.length=N}
  }
  const last=S.step===N-1;
  app.innerHTML=head()+`<div class="card"><div class="fb" style="margin-top:0"><p style="margin:0">${w}</p>${outFx(fx)}<p style="margin:8px 0 0">${meaning(fx,n.s+t)}</p>${nextP(warn)}</div>
@@ -3997,7 +4012,7 @@ home();
 }
 </script>
 <script>
-const BUILD='b9';
+const BUILD='c1';
 (function(){try{const s=document.createElement('script');s.type='module';s.src='city.js?v='+BUILD;document.body.appendChild(s);
 fetch(location.pathname+'?chk='+Date.now(),{cache:'no-store'}).then(r=>r.text()).then(h=>{const m=h.match(/const BUILD='(\w+)'/);
  if(m&&m[1]!==BUILD){let k='bs_rl_'+m[1];if(!sessionStorage.getItem(k)){sessionStorage.setItem(k,1);location.replace(location.pathname+'?v='+m[1]+location.hash)}}}).catch(()=>{})}catch(e){}})();

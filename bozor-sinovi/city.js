@@ -8,9 +8,10 @@ const LVLN = ['Kichkina boshlanish', 'Kichik biznes', 'Tanilgan joy', 'Katta biz
 
 /* xona o'lchami: orqa-chap burchak qotib turadi, xona o'ngga va oldinga kengayadi */
 const X0 = -3.9, Z0 = -2.05, WH = 2.5, T = 0.24;
-const SIZE = [[4.4, 2.9], [5.2, 3.2], [6.0, 3.5], [6.9, 3.8], [7.8, 4.1]];
-const BROKE = [4.0, 2.7];
-const WMAX = 7.8, DMAX = 4.1;
+const SIZE = [[2.9, 2.3], [4.1, 2.8], [5.3, 3.3], [6.6, 3.8], [7.8, 4.3]];
+const BROKE = [2.6, 2.1];
+const WMAX = 7.8, DMAX = 4.3;
+const AREA = (w, d) => Math.round(w * d * 3);
 
 /* ---------- yordamchilar ---------- */
 const matCache = {};
@@ -344,7 +345,7 @@ const BUILD = {
 /* ---------- xona qurish ---------- */
 let R, scene, cam, sun, hemi, clock2, host, label, toast;
 let room = null, cur = null, running = false, ptLights = [];
-let szDelay = 0, sz = { w: SIZE[0][0], d: SIZE[0][1] }, szT = { ...sz }, bk = 0, bkT = 0, shake = 0, fx = [];
+let fin = [0, 0], finT = [0, 0], finDelay = 0, fz = { w: SIZE[0][0], d: SIZE[0][1] }, fzDelay = 0, szDelay = 0, sz = { w: SIZE[0][0], d: SIZE[0][1] }, szT = { ...sz }, bk = 0, bkT = 0, shake = 0, fx = [];
 
 function buildRoom(k, name) {
   const C = SECT[k] || SECT.chakana; texList = [];
@@ -354,41 +355,45 @@ function buildRoom(k, name) {
   const btex = tex(512, 512, WALLS.plaster(C.back), [1, 1]);
   const cream = CREAM();
   const slab = rb(1, 0.3, 1, cream, 0, -0.15, 0, 0); slab.geometry = new THREE.BoxGeometry(1, 0.3, 1);
-  const floor = new THREE.Mesh(new THREE.PlaneGeometry(1, 1), M(0xffffff, { map: ftex, r: 0.6 })); floor.rotation.x = -Math.PI / 2; floor.position.y = 0.003; floor.receiveShadow = true;
+  const ctex = tex(512, 512, FLOORS.concrete, [1, 1]), ptex = tex(512, 512, WALLS.plaster('#d3ccc1'), [1, 1]);
+  const floor = new THREE.Mesh(new THREE.PlaneGeometry(1, 1), M(0xffffff, { map: ctex, r: 0.9 })); floor.rotation.x = -Math.PI / 2; floor.position.y = 0.003; floor.receiveShadow = true;
+  const floorOv = new THREE.Mesh(new THREE.PlaneGeometry(1, 1), new THREE.MeshStandardMaterial({ map: ftex, roughness: 0.6, transparent: true, opacity: 0 })); floorOv.rotation.x = -Math.PI / 2; floorOv.position.y = 0.005; floorOv.receiveShadow = true;
   const mk = (map, face) => { const a = [cream, cream, cream, cream, cream, cream]; a[face] = M(0xffffff, { map, r: 0.95 }); return a; };
-  const back = sh(new THREE.Mesh(new THREE.BoxGeometry(1, WH, T), mk(btex, 4)));
-  const left = sh(new THREE.Mesh(new THREE.BoxGeometry(T, WH, 1), mk(ltex, 0)));
+  const back = sh(new THREE.Mesh(new THREE.BoxGeometry(1, WH, T), mk(ptex, 4)));
+  const left = sh(new THREE.Mesh(new THREE.BoxGeometry(T, WH, 1), mk(ptex, 0)));
+  const backOv = new THREE.Mesh(new THREE.PlaneGeometry(1, WH), new THREE.MeshStandardMaterial({ map: btex, roughness: 0.95, transparent: true, opacity: 0 })); backOv.receiveShadow = true;
+  const leftOv = new THREE.Mesh(new THREE.PlaneGeometry(1, WH), new THREE.MeshStandardMaterial({ map: ltex, roughness: 0.95, transparent: true, opacity: 0 })); leftOv.rotation.y = Math.PI / 2; leftOv.receiveShadow = true;
   const wain = rb(1, 0.85, 0.05, M(C.wain, { r: 0.7 }), 0, 0.425, Z0 + 0.025, 0);
   const wainTop = rb(1, 0.05, 0.09, M(new THREE.Color(C.wain).multiplyScalar(0.7).getHex()), 0, 0.86, Z0 + 0.045, 0);
   const crack = new THREE.MeshBasicMaterial({ map: crackTex(), transparent: true, opacity: 0, depthWrite: false });
-  const crB = new THREE.Mesh(new THREE.PlaneGeometry(2.2, 2.2), crack); crB.position.set(-1.3, 1.3, Z0 + 0.03);
-  const crL = new THREE.Mesh(new THREE.PlaneGeometry(1.8, 1.8), crack); crL.rotation.y = Math.PI / 2; crL.position.set(X0 + 0.03, 1.2, -0.6);
-  g.add(slab, floor, back, left, crB, crL); if (k !== 'avto') g.add(wain, wainTop);
+  const crB = new THREE.Mesh(new THREE.PlaneGeometry(2.2, 2.2), crack); crB.position.set(-2.4, 1.3, Z0 + 0.03);
+  const crL = new THREE.Mesh(new THREE.PlaneGeometry(1.8, 1.8), crack); crL.rotation.y = Math.PI / 2; crL.position.set(X0 + 0.03, 1.2, -1.0);
+  g.add(slab, floor, floorOv, back, left, backOv, leftOv, crB, crL); if (k !== 'avto') g.add(wain, wainTop);
   // deraza (avtoservisda garaj eshigi) va nom taxtachasi
-  if (k === 'avto') { const gd = G(rb(1.7, 1.9, 0.06, M(0xb9bcc0, { m: 0.5, r: 0.4 }), 0, 0.95, 0, 0.02), ...[...Array(9).keys()].map(i => rb(1.66, 0.02, 0.07, M(0x8e9196), 0, 0.15 + i * 0.2, 0.01, 0))); g.add(at(gd, -0.45, 0, Z0 + 0.04)); }
+  if (k === 'avto') { const gd = G(rb(1.7, 1.9, 0.06, M(0xb9bcc0, { m: 0.5, r: 0.4 }), 0, 0.95, 0, 0.02), ...[...Array(9).keys()].map(i => rb(1.66, 0.02, 0.07, M(0x8e9196), 0, 0.15 + i * 0.2, 0.01, 0))); items.push(Object.assign(at(gd, -0.45, 0, Z0 + 0.04), { userData: { lv: 1 } })); }
   else {
     const wx = -0.75, wy = 1.5, sky = boardTex('sky');
     const win = G(rb(1.25, 1.15, 0.08, M(0x3a2a20, { r: 0.5 }), 0, 0, 0, 0.03), rb(0.05, 1.0, 0.05, M(0x3a2a20), 0, 0, 0.06, 0.01), rb(1.1, 0.05, 0.05, M(0x3a2a20), 0, 0, 0.06, 0.01), rb(1.35, 0.06, 0.2, M(0xe9e0d2), 0, -0.6, 0.08, 0.02));
     const gl = new THREE.Mesh(new THREE.PlaneGeometry(1.1, 1.0), new THREE.MeshStandardMaterial({ map: sky, emissive: 0xffffff, emissiveMap: sky, emissiveIntensity: 0.7, roughness: 0.2 })); gl.position.z = 0.045; win.add(gl);
-    g.add(at(win, wx, wy, Z0 + 0.04)); g.userData.winGlass = gl;
-    const pl = planks(); items.push(Object.assign(at(pl, wx, wy, Z0 + 0.12), { userData: { br: 1 } }));
+    items.push(Object.assign(at(win, wx, wy, Z0 + 0.04), { userData: { lv: 1, nb: 1 } })); g.userData.winGlass = gl;
   }
   const s = C.sign, sgT = signTex(name, hex(s[0]), s[1]);
   const sign = new THREE.Mesh(new THREE.BoxGeometry(1.7, 0.36, 0.06), [M(s[0]), M(s[0]), M(s[0]), M(s[0]), M(0xffffff, { map: sgT }), M(s[0])]); sign.castShadow = true;
-  g.add(at(sign, k === 'avto' ? -1.8 : -0.75, WH - 0.21, Z0 + 0.05));
+  g.add(at(sign, -0.75, WH - 0.2, Z0 + 0.05));
   // mebellar
   const it = (lv, obj, f = {}) => { obj.userData = Object.assign(obj.userData || {}, { lv, ...f }); items.push(obj); return obj; };
   it.list = { push: ([lv, obj, f]) => it(lv, obj, f || {}) };
   it.staff = (lv, x, z, ry = 0, col) => it(lv, at(person(7, 'stand', col ?? C.a), x, 0, z, ry), { nb: 1, person: 1 });
   (BUILD[k] || BUILD.chakana)(0, it, spots);
   // inqiroz izlari
-  const ruin = [[rubble(7), -1.4, 0.2], [trash(), -0.1, 0.5], [G(cbox(0.42, 0.3, 0.36), at(cbox(0.36, 0.26, 0.3), 0.05, 0.3, 0.02)), -2.9, 0.4], [rubble(5), -3.2, -0.4], [cbox(0.4, 0.28, 0.34), 0.1, -1.4]];
+  const ruin = [[rubble(7), -1.8, -0.4], [trash(), -1.65, -1.45], [G(cbox(0.42, 0.3, 0.36), at(cbox(0.36, 0.26, 0.3), 0.05, 0.3, 0.02)), -3.1, -0.15], [rubble(5), -3.3, -1.2], [cbox(0.4, 0.28, 0.34), -2.3, -0.1]];
   ruin.forEach(([o, x, z]) => it(0, at(o, x, 0, z, rnd() * 2), { br: 1 }));
-  const fallen = frame(0.5, 0.4, 0x8a8075); fallen.rotation.set(-Math.PI / 2 + 0.15, 0, 0.4); it(0, at(fallen, -0.4, 0.03, -1.2), { br: 1 }); fallen.rotation.set(-Math.PI / 2 + 0.15, 0, 0.4);
-  it(0, at(frame(0.5, 0.36, 'closed', 0x8a8075), -0.75, 1.5, Z0 + 0.16), { br: 1 });
-  for (const o of items) { if (!o.parent) g.add(o); o.userData.base = o.scale.x || 1; o.userData.k = 0; o.userData.tk = 0; o.userData.dl = 0; o.userData.p0 = o.position.clone(); o.userData.r0 = o.rotation.clone(); o.scale.setScalar(0.0001); o.visible = false; }
+  const fallen = frame(0.5, 0.4, 0x8a8075); fallen.rotation.set(-Math.PI / 2 + 0.15, 0, 0.4); it(0, at(fallen, -2.6, 0.03, -0.7), { br: 1 }); fallen.rotation.set(-Math.PI / 2 + 0.15, 0, 0.4);
+  it(0, at(frame(0.6, 0.42, 'closed', 0x8a8075), -2.6, 1.45, Z0 + 0.06), { br: 1 });
+  g.updateMatrixWorld(true); const _bb = new THREE.Box3();
+  for (const o of items) { if (!o.parent) g.add(o); o.updateMatrixWorld(true); _bb.setFromObject(o); o.userData.mx = _bb.max.x; o.userData.mz = _bb.max.z; o.userData.base = o.scale.x || 1; o.userData.k = 0; o.userData.tk = 0; o.userData.dl = 0; o.userData.p0 = o.position.clone(); o.userData.r0 = o.rotation.clone(); o.scale.setScalar(0.0001); o.visible = false; }
   // osma chiroqlar uchun nuqtali yorug'lik
-  g.userData = { items, spots, slab, floor, back, left, wain, wainTop, ftex, ltex, btex, crack, texs: texList.slice(), lamps: items.filter(o => o.userData.lamp) };
+  g.userData = { items, spots, slab, floor, floorOv, back, left, backOv, leftOv, sign, wain, wainTop, ftex, ltex, btex, ctex, ptex, crack, winGlass: g.userData.winGlass, texs: texList.slice(), lamps: items.filter(o => o.userData.lamp) };
   g.userData.lamps.sort((a, b) => a.userData.lv - b.userData.lv);
   return g;
 }
@@ -396,10 +401,14 @@ function buildRoom(k, name) {
 function layoutShell(w, d) {
   const u = room.userData, cx = X0 + w / 2, cz = Z0 + d / 2;
   u.slab.scale.set(w + T, 1, d + T); u.slab.position.set(X0 - T + (w + T) / 2, -0.15, Z0 - T + (d + T) / 2);
-  u.floor.scale.set(w, d, 1); u.floor.position.set(cx, 0.003, cz); u.ftex.repeat.set(w / 2.2, d / 2.2);
-  u.back.scale.set(w + T, 1, 1); u.back.position.set(X0 - T + (w + T) / 2, WH / 2, Z0 - T / 2); u.btex.repeat.set((w + T) / 2.5, 1);
-  u.left.scale.set(1, 1, d); u.left.position.set(X0 - T / 2, WH / 2, cz); u.ltex.repeat.set(d / 2.5, 1);
+  u.floor.scale.set(w, d, 1); u.floor.position.set(cx, 0.003, cz); u.ctex.repeat.set(w / 2.6, d / 2.6);
+  u.floorOv.scale.set(w, d, 1); u.floorOv.position.set(cx, 0.005, cz); u.ftex.repeat.set(w / 2.2, d / 2.2);
+  u.back.scale.set(w + T, 1, 1); u.back.position.set(X0 - T + (w + T) / 2, WH / 2, Z0 - T / 2); u.ptex.repeat.set((w + T) / 2.5, 1);
+  u.backOv.scale.set(w, 1, 1); u.backOv.position.set(cx, WH / 2, Z0 + 0.004); u.btex.repeat.set(w / 2.5, 1);
+  u.left.scale.set(1, 1, d); u.left.position.set(X0 - T / 2, WH / 2, cz);
+  u.leftOv.scale.set(d, 1, 1); u.leftOv.position.set(X0 + 0.004, WH / 2, cz); u.ltex.repeat.set(d / 2.5, 1);
   u.wain.scale.x = w; u.wain.position.x = cx; u.wainTop.scale.x = w; u.wainTop.position.x = cx;
+  u.sign.position.x = cx; const ss = 0.62 + 0.38 * Math.min(1, Math.max(0, (w - SIZE[0][0]) / (WMAX - SIZE[0][0]))); u.sign.scale.set(ss, ss, 1); u.sign.position.y = WH - 0.06 - 0.18 * ss;
 }
 
 function dispose(g) { if (!g) return; g.traverse(o => { if (o.geometry && !Object.values(geoCache).includes(o.geometry)) o.geometry.dispose(); }); (g.userData.texs || []).forEach(t => t.dispose()); }
@@ -410,7 +419,7 @@ function setCrowd(n, L, broken) {
   const key = n + '|' + L + '|' + broken; if (key === crowdKey) return; crowdKey = key;
   crowd.forEach(p => room.remove(p)); crowd = [];
   if (broken || !room) return;
-  const spots = room.userData.spots.filter(s => s[0] <= L).slice(0, n);
+  const ex = SIZE[L]; const spots = room.userData.spots.filter(s => s[0] <= L && s[1] <= X0 + ex[0] - 0.25 && s[2] <= Z0 + ex[1] - 0.2).slice(0, n);
   spots.forEach((s, i) => {
     const [, x, z, ry, pose] = s, p = person(i + (cur ? cur.name.length : 0), pose === 'walk' ? 'stand' : pose);
     at(p, x, pose === 'sit' ? -0.06 : 0, z, ry); p.userData.walk = pose === 'walk' ? { x0: x, z0: z, a: ry, t: i * 1.3 } : null; p.userData.in = 0; p.scale.setScalar(0.0001);
@@ -450,7 +459,7 @@ function fit(t = 0) {
   const sz0 = R.getSize(new THREE.Vector2()); if (sz0.x !== w || sz0.y !== h) R.setSize(w, h, false);
   const az = AZ + Math.sin(t * 0.2) * 0.035, D = 20, aspect = w / h;
   // kamera: xona o'sganda ham kadr to'liq "sakramaydi" — o'lcham qisman maksimal xonaga tortiladi
-  const fw = sz.w + (WMAX - sz.w) * 0.45, fd = sz.d + (DMAX - sz.d) * 0.45;
+  const fw = fz.w + (WMAX - fz.w) * 0.1, fd = fz.d + (DMAX - fz.d) * 0.1;
   const cx = X0 + fw / 2, cz = Z0 + fd / 2;
   cam.position.set(cx + Math.sin(az) * D * Math.cos(EL), 1.0 + D * Math.sin(EL), cz + Math.cos(az) * D * Math.cos(EL)); cam.lookAt(cx, 1.0, cz); cam.updateMatrixWorld();
   let x1 = 1e9, x2 = -1e9, y1 = 1e9, y2 = -1e9;
@@ -465,24 +474,25 @@ function fit(t = 0) {
 function applyState(st, anim) {
   const L = lvlOf(st), br = brokenOf(st), o = st[2];
   const sizeT = br ? BROKE : SIZE[L]; szT = { w: sizeT[0], d: sizeT[1] };
-  if (!anim && !running) sz = { ...szT };
+  if (!anim && !running) { sz = { ...szT }; fz = { ...szT }; }
+  finT = br ? [0, 0] : [L >= 1 ? 1 : 0, L >= 2 ? 1 : 0]; if (!anim) fin = finT.slice(); finDelay = anim === 'up' ? 0.5 : 0;
   bkT = br ? 1 : 0; if (!anim && !running) bk = bkT;
   // har bir element uchun maqsad: ko'rinadi / yo'qoladi
   const items = room.userData.items; let nUp = 0, nDn = 0;
   const vis = u => u.br ? br : u.lv <= (br ? 0 : L) && !(u.nb && br);
   const ext = br ? BROKE : SIZE[L];
   for (const ob of items) {
-    const u = ob.userData, v = vis(u) && (u.br || (u.p0.x <= X0 + ext[0] + 0.2 && u.p0.z <= Z0 + ext[1] + 0.2)) ? 1 : 0;
+    const u = ob.userData, v = vis(u) && (u.br || (u.mx <= X0 + ext[0] + 0.08 && u.mz <= Z0 + ext[1] + 0.25)) ? 1 : 0;
     if (v !== u.tk) { u.dl = anim ? (v ? 0.55 + (nUp++) * 0.09 : (nDn++) * 0.05) : 0; u.tk = v; }
     if (!anim) { u.k = u.tk; u.dl = 0; }
   }
   const cust = br ? 0 : Math.max(0, Math.min(8, Math.round(st[1] / 14)));
   setCrowd(cust, L, br);
   if (!anim) crowd.forEach(p => p.userData.in = 1);
-  szDelay = anim === 'down' ? 0.45 + nDn * 0.05 : 0;
+  szDelay = anim === 'down' ? 0.45 + nDn * 0.05 : 0; fzDelay = anim === 'up' ? 1.3 : anim === 'down' ? szDelay + 0.6 : 0;
   if (anim === 'down') { shake = 0.6; dust(); } if (anim === 'up') confetti();
   room.userData.trust = o;
-  label.textContent = br ? 'Inqiroz' : LVLN[L];
+  room.userData.area = AREA(szT.w, szT.d); label.textContent = (br ? 'Inqiroz' : LVLN[L]) + ' · ' + room.userData.area + ' m²';
 }
 
 function dust() { for (let i = 0; i < 16; i++) { const d = sp(0.2 + rnd() * 0.2, new THREE.MeshStandardMaterial({ color: 0xd8cfc0, transparent: true, opacity: 0.8, roughness: 1 }), X0 + rnd() * sz.w, 0.2, Z0 + rnd() * sz.d); d.castShadow = false; d.userData = { t: 0, life: 1.2, vx: (rnd() - 0.5) * 1.5, vy: 0.5 + rnd(), dust: 1 }; scene.add(d); fx.push(d); } }
@@ -491,6 +501,9 @@ function confetti() { const cols = [0xffd233, 0xd8452c, 0x4f73c4, 0x2f8a5c, 0xc2
 const backOut = x => { const c1 = 1.70158, c3 = c1 + 1; return 1 + c3 * Math.pow(x - 1, 3) + c1 * Math.pow(x - 1, 2); };
 function frame2(dt, t) {
   // xona o'lchami silliq o'zgaradi
+  if (fzDelay > 0) fzDelay -= dt; else { const k2 = Math.min(1, dt * 1.1); fz.w += (sz.w - fz.w) * k2; fz.d += (sz.d - fz.d) * k2; }
+  if (finDelay > 0) finDelay -= dt; else for (let i = 0; i < 2; i++) fin[i] += (finT[i] - fin[i]) * Math.min(1, dt * 1.6);
+  { const u0 = room.userData; u0.floorOv.material.opacity = fin[0]; u0.backOv.material.opacity = fin[1]; u0.leftOv.material.opacity = fin[1]; u0.wain.visible = u0.wainTop.visible = fin[1] > 0.02; u0.wain.scale.y = Math.max(0.001, fin[1]); u0.wain.position.y = 0.425 * fin[1]; u0.wainTop.position.y = 0.86 * fin[1]; }
   if (szDelay > 0) szDelay -= dt; const sp2 = szDelay > 0 ? 0 : Math.min(1, dt * 2.0); sz.w += (szT.w - sz.w) * sp2; sz.d += (szT.d - sz.d) * sp2; layoutShell(sz.w, sz.d);
   bk += (bkT - bk) * Math.min(1, dt * 2.5);
   const u = room.userData; u.crack.opacity = bk * 0.9;
@@ -555,10 +568,10 @@ window.City = {
       if (!changed && o.prev && (prevL !== L || prevB !== B)) anim = (L > prevL && !B) || (prevB && !B) ? 'up' : 'down';
       cur = { k: o.k, name: o.name };
       if (changed) { if (room) { scene.remove(room); dispose(room); } room = buildRoom(o.k, o.name); scene.add(room); crowd = []; crowdKey = ''; }
-      applyState(o.st, anim);
-      if (changed) { sz = { ...szT }; bk = bkT; layoutShell(sz.w, sz.d); frame2(0, 0); }
+      const prevArea = room && room.userData.area; applyState(o.st, anim);
+      if (changed) { sz = { ...szT }; fz = { ...szT }; bk = bkT; layoutShell(sz.w, sz.d); frame2(0, 0); }
       fit(clock2.elapsedTime);
-      if (anim) { toast = document.createElement('span'); toast.className = 'lvlmsg ' + anim; toast.textContent = anim === 'up' ? 'Biznes kengaydi!' : 'Biznes qisqardi'; el.appendChild(toast); }
+      if (anim) { toast = document.createElement('span'); toast.className = 'lvlmsg ' + anim; toast.textContent = (anim === 'up' ? 'Kengaydi: ' : 'Qisqardi: ') + prevArea + ' → ' + room.userData.area + ' m²'; el.appendChild(toast); }
       if (!running) { clock2.getDelta(); loop(); }
       return anim;
     } catch (e) { el.style.display = 'none'; console.warn('3D sahna ishlamadi', e); }
