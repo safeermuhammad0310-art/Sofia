@@ -368,7 +368,11 @@ function buildRoom(k, name) {
   const crack = new THREE.MeshBasicMaterial({ map: crackTex(), transparent: true, opacity: 0, depthWrite: false });
   const crB = new THREE.Mesh(new THREE.PlaneGeometry(2.2, 2.2), crack); crB.position.set(-2.4, 1.3, Z0 + 0.03);
   const crL = new THREE.Mesh(new THREE.PlaneGeometry(1.8, 1.8), crack); crL.rotation.y = Math.PI / 2; crL.position.set(X0 + 0.03, 1.2, -1.0);
-  g.add(slab, floor, floorOv, back, left, backOv, leftOv, crB, crL); if (k !== 'avto') g.add(wain, wainTop);
+  const lotT = tex(1024, 600, (c, w, h) => { c.fillStyle = '#b9ad9b'; c.fillRect(0, 0, w, h); for (let i = 0; i < 2500; i++) { c.fillStyle = `rgba(${rnd() < .5 ? 90 : 220},${rnd() < .5 ? 80 : 200},60,.06)`; c.fillRect(rnd() * w, rnd() * h, 4, 4); } c.strokeStyle = 'rgba(255,255,255,.85)'; c.lineWidth = 8; c.setLineDash([34, 22]); c.strokeRect(10, 10, w - 20, h - 20); });
+  const lotW = WMAX + T + 0.7, lotD = DMAX + T + 0.7;
+  const lot = sh(new THREE.Mesh(new THREE.BoxGeometry(lotW, 0.08, lotD), [M(0x9c907f), M(0x9c907f), M(0xffffff, { map: lotT, r: 1 }), M(0x9c907f), M(0x9c907f), M(0x9c907f)]));
+  lot.position.set(X0 - T - 0.35 + lotW / 2, -0.34, Z0 - T - 0.35 + lotD / 2);
+  g.add(lot, slab, floor, floorOv, back, left, backOv, leftOv, crB, crL); if (k !== 'avto') g.add(wain, wainTop);
   // deraza (avtoservisda garaj eshigi) va nom taxtachasi
   if (k === 'avto') { const gd = G(rb(1.7, 1.9, 0.06, M(0xb9bcc0, { m: 0.5, r: 0.4 }), 0, 0.95, 0, 0.02), ...[...Array(9).keys()].map(i => rb(1.66, 0.02, 0.07, M(0x8e9196), 0, 0.15 + i * 0.2, 0.01, 0))); items.push(Object.assign(at(gd, -0.45, 0, Z0 + 0.04), { userData: { lv: 1 } })); }
   else {
@@ -446,7 +450,7 @@ function init() {
   sun.shadow.mapSize.set(2048, 2048); Object.assign(sun.shadow.camera, { left: -7, right: 7, top: 7, bottom: -7, near: 1, far: 30 }); sun.shadow.bias = -0.0005; sun.shadow.normalBias = 0.02; sun.shadow.radius = 5;
   scene.add(sun);
   for (let i = 0; i < 3; i++) { const p = new THREE.PointLight(0xffb866, 0, 3.6, 1.4); scene.add(p); ptLights.push(p); }
-  const gs = new THREE.Mesh(new THREE.PlaneGeometry(60, 60), new THREE.ShadowMaterial({ opacity: 0.35 })); gs.rotation.x = -Math.PI / 2; gs.position.y = -0.3; gs.receiveShadow = true; scene.add(gs);
+  const gs = new THREE.Mesh(new THREE.PlaneGeometry(60, 60), new THREE.ShadowMaterial({ opacity: 0.35 })); gs.rotation.x = -Math.PI / 2; gs.position.y = -0.39; gs.receiveShadow = true; scene.add(gs);
   clock2 = new THREE.Clock();
   new ResizeObserver(() => fit()).observe(document.body);
 }
@@ -459,11 +463,11 @@ function fit(t = 0) {
   const sz0 = R.getSize(new THREE.Vector2()); if (sz0.x !== w || sz0.y !== h) R.setSize(w, h, false);
   const az = AZ + Math.sin(t * 0.2) * 0.035, D = 20, aspect = w / h;
   // kamera: xona o'sganda ham kadr to'liq "sakramaydi" — o'lcham qisman maksimal xonaga tortiladi
-  const fw = fz.w + (WMAX - fz.w) * 0.1, fd = fz.d + (DMAX - fz.d) * 0.1;
+  const fw = WMAX + 0.35, fd = DMAX + 0.35;
   const cx = X0 + fw / 2, cz = Z0 + fd / 2;
   cam.position.set(cx + Math.sin(az) * D * Math.cos(EL), 1.0 + D * Math.sin(EL), cz + Math.cos(az) * D * Math.cos(EL)); cam.lookAt(cx, 1.0, cz); cam.updateMatrixWorld();
   let x1 = 1e9, x2 = -1e9, y1 = 1e9, y2 = -1e9;
-  for (const x of [X0 - T, X0 + fw]) for (const y of [-0.3, WH]) for (const z of [Z0 - T, Z0 + fd]) { _v.set(x, y, z).applyMatrix4(cam.matrixWorldInverse); x1 = Math.min(x1, _v.x); x2 = Math.max(x2, _v.x); y1 = Math.min(y1, _v.y); y2 = Math.max(y2, _v.y); }
+  for (const x of [X0 - T - 0.35, X0 + fw]) for (const y of [-0.35, WH]) for (const z of [Z0 - T - 0.35, Z0 + fd]) { _v.set(x, y, z).applyMatrix4(cam.matrixWorldInverse); x1 = Math.min(x1, _v.x); x2 = Math.max(x2, _v.x); y1 = Math.min(y1, _v.y); y2 = Math.max(y2, _v.y); }
   const stats = !!(host.parentElement && host.parentElement.querySelector('.stats'));
   const pb = stats ? 0.17 : 0.05, pt = 0.07, px = 0.04;
   const cw = x2 - x1, ch = y2 - y1, fh = Math.max(ch / (1 - pb - pt), cw / (1 - 2 * px) / aspect), fwid = fh * aspect;
@@ -504,7 +508,7 @@ function frame2(dt, t) {
   if (fzDelay > 0) fzDelay -= dt; else { const k2 = Math.min(1, dt * 1.1); fz.w += (sz.w - fz.w) * k2; fz.d += (sz.d - fz.d) * k2; }
   if (finDelay > 0) finDelay -= dt; else for (let i = 0; i < 2; i++) fin[i] += (finT[i] - fin[i]) * Math.min(1, dt * 1.6);
   { const u0 = room.userData; u0.floorOv.material.opacity = fin[0]; u0.backOv.material.opacity = fin[1]; u0.leftOv.material.opacity = fin[1]; u0.wain.visible = u0.wainTop.visible = fin[1] > 0.02; u0.wain.scale.y = Math.max(0.001, fin[1]); u0.wain.position.y = 0.425 * fin[1]; u0.wainTop.position.y = 0.86 * fin[1]; }
-  if (szDelay > 0) szDelay -= dt; const sp2 = szDelay > 0 ? 0 : Math.min(1, dt * 2.0); sz.w += (szT.w - sz.w) * sp2; sz.d += (szT.d - sz.d) * sp2; layoutShell(sz.w, sz.d);
+  if (szDelay > 0) szDelay -= dt; const sp2 = szDelay > 0 ? 0 : Math.min(1, dt * 1.1); sz.w += (szT.w - sz.w) * sp2; sz.d += (szT.d - sz.d) * sp2; layoutShell(sz.w, sz.d);
   bk += (bkT - bk) * Math.min(1, dt * 2.5);
   const u = room.userData; u.crack.opacity = bk * 0.9;
   if (u.winGlass) u.winGlass.material.emissiveIntensity = 0.7 * (1 - bk * 0.8);
