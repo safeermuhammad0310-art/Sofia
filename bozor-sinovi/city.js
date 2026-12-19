@@ -8,9 +8,10 @@ const LVLN = ['Kichkina boshlanish', 'Kichik biznes', 'Tanilgan joy', 'Katta biz
 
 /* xona o'lchami: orqa-chap burchak qotib turadi, xona o'ngga va oldinga kengayadi */
 const X0 = -3.9, Z0 = -2.05, WH = 2.5, T = 0.24;
-const SIZE = [[2.9, 2.3], [4.1, 2.8], [5.3, 3.3], [6.6, 3.8], [7.8, 4.3]];
+const SIZE = [[2.9, 2.3], [4.3, 2.9], [6.0, 3.6], [8.4, 4.7], [13.6, 6.6]];
 const BROKE = [2.6, 2.1];
-const WMAX = 7.8, DMAX = 4.3;
+const WMAX = 13.6, DMAX = 6.4, ZW = 7.8, ZD = 4.3; // ZW/ZD: asosiy mebel zonasi
+const DXC = 7.8, DZC = 2.5; // katta bosqichlarda qo'shiladigan yangi zallar siljishi
 const AREA = (w, d) => Math.round(w * d * 3);
 
 /* ---------- yordamchilar ---------- */
@@ -368,11 +369,7 @@ function buildRoom(k, name) {
   const crack = new THREE.MeshBasicMaterial({ map: crackTex(), transparent: true, opacity: 0, depthWrite: false });
   const crB = new THREE.Mesh(new THREE.PlaneGeometry(2.2, 2.2), crack); crB.position.set(-2.4, 1.3, Z0 + 0.03);
   const crL = new THREE.Mesh(new THREE.PlaneGeometry(1.8, 1.8), crack); crL.rotation.y = Math.PI / 2; crL.position.set(X0 + 0.03, 1.2, -1.0);
-  const lotT = tex(1024, 600, (c, w, h) => { c.fillStyle = '#b9ad9b'; c.fillRect(0, 0, w, h); for (let i = 0; i < 2500; i++) { c.fillStyle = `rgba(${rnd() < .5 ? 90 : 220},${rnd() < .5 ? 80 : 200},60,.06)`; c.fillRect(rnd() * w, rnd() * h, 4, 4); } c.strokeStyle = 'rgba(255,255,255,.85)'; c.lineWidth = 8; c.setLineDash([34, 22]); c.strokeRect(10, 10, w - 20, h - 20); });
-  const lotW = WMAX + T + 0.7, lotD = DMAX + T + 0.7;
-  const lot = sh(new THREE.Mesh(new THREE.BoxGeometry(lotW, 0.08, lotD), [M(0x9c907f), M(0x9c907f), M(0xffffff, { map: lotT, r: 1 }), M(0x9c907f), M(0x9c907f), M(0x9c907f)]));
-  lot.position.set(X0 - T - 0.35 + lotW / 2, -0.34, Z0 - T - 0.35 + lotD / 2);
-  g.add(lot, slab, floor, floorOv, back, left, backOv, leftOv, crB, crL); if (k !== 'avto') g.add(wain, wainTop);
+  g.add(slab, floor, floorOv, back, left, backOv, leftOv, crB, crL); if (k !== 'avto') g.add(wain, wainTop);
   // deraza (avtoservisda garaj eshigi) va nom taxtachasi
   if (k === 'avto') { const gd = G(rb(1.7, 1.9, 0.06, M(0xb9bcc0, { m: 0.5, r: 0.4 }), 0, 0.95, 0, 0.02), ...[...Array(9).keys()].map(i => rb(1.66, 0.02, 0.07, M(0x8e9196), 0, 0.15 + i * 0.2, 0.01, 0))); items.push(Object.assign(at(gd, -0.45, 0, Z0 + 0.04), { userData: { lv: 1 } })); }
   else {
@@ -388,7 +385,16 @@ function buildRoom(k, name) {
   const it = (lv, obj, f = {}) => { obj.userData = Object.assign(obj.userData || {}, { lv, ...f }); items.push(obj); return obj; };
   it.list = { push: ([lv, obj, f]) => it(lv, obj, f || {}) };
   it.staff = (lv, x, z, ry = 0, col) => it(lv, at(person(7, 'stand', col ?? C.a), x, 0, z, ry), { nb: 1, person: 1 });
-  (BUILD[k] || BUILD.chakana)(0, it, spots);
+  const it3 = (lv, o, f) => it(Math.min(lv, 3), o, f); it3.staff = (lv, ...r) => it.staff(Math.min(lv, 3), ...r); it3.list = { push: ([lv, obj, f]) => it3(lv, obj, f || {}) }; (BUILD[k] || BUILD.chakana)(0, it3, spots); spots.forEach(sp => sp[0] = Math.min(sp[0], 3));
+  // katta biznes: yangi zallar — mavjud jihozlardan nusxa (o'ngdagi zal va old qator)
+  const safeClone = o => { const keep = []; o.traverse(c => { keep.push([c, c.userData]); c.userData = {}; }); const cl = o.clone(); keep.forEach(([c, u]) => c.userData = u); return cl; };
+  const base0 = items.slice();
+  for (const o of base0) {
+    const u = o.userData; if (u.br || u.lv > 2) continue;
+    if (!(o.position.x < X0 + 0.35 && o.position.y > 0.05)) { const c = safeClone(o); c.position.x += DXC; it(4, c, { tip: u.tip, nb: u.nb, person: u.person }); }
+    if (o.position.z > -0.3 && o.position.y < 1.2) { const c = safeClone(o); c.position.z += DZC; it(4, c, { tip: u.tip, nb: u.nb, person: u.person }); }
+  }
+  spots.slice().forEach(sp => { if (sp[0] > 2) return; spots.push([4, sp[1] + DXC, sp[2], sp[3], sp[4]]); if (sp[2] > -0.3) spots.push([4, sp[1], sp[2] + DZC, sp[3], sp[4]]); });
   // inqiroz izlari
   const ruin = [[rubble(7), -1.8, -0.4], [trash(), -1.65, -1.45], [G(cbox(0.42, 0.3, 0.36), at(cbox(0.36, 0.26, 0.3), 0.05, 0.3, 0.02)), -3.1, -0.15], [rubble(5), -3.3, -1.2], [cbox(0.4, 0.28, 0.34), -2.3, -0.1]];
   ruin.forEach(([o, x, z]) => it(0, at(o, x, 0, z, rnd() * 2), { br: 1 }));
@@ -412,7 +418,7 @@ function layoutShell(w, d) {
   u.left.scale.set(1, 1, d); u.left.position.set(X0 - T / 2, WH / 2, cz);
   u.leftOv.scale.set(d, 1, 1); u.leftOv.position.set(X0 + 0.004, WH / 2, cz); u.ltex.repeat.set(d / 2.5, 1);
   u.wain.scale.x = w; u.wain.position.x = cx; u.wainTop.scale.x = w; u.wainTop.position.x = cx;
-  u.sign.position.x = cx; const ss = 0.62 + 0.38 * Math.min(1, Math.max(0, (w - SIZE[0][0]) / (WMAX - SIZE[0][0]))); u.sign.scale.set(ss, ss, 1); u.sign.position.y = WH - 0.06 - 0.18 * ss;
+  u.sign.position.x = cx; const ss = 0.62 + 0.38 * Math.min(1, Math.max(0, (w - SIZE[0][0]) / (ZW - SIZE[0][0]))) + 0.5 * Math.min(1, Math.max(0, (w - ZW) / (WMAX - ZW))); u.sign.scale.set(ss, ss, 1); u.sign.position.y = WH - 0.06 - 0.18 * ss;
 }
 
 function dispose(g) { if (!g) return; g.traverse(o => { if (o.geometry && !Object.values(geoCache).includes(o.geometry)) o.geometry.dispose(); }); (g.userData.texs || []).forEach(t => t.dispose()); }
@@ -448,7 +454,7 @@ function init() {
   hemi = new THREE.HemisphereLight(0xfff1dc, 0x3a2c22, 0.45); scene.add(hemi);
   sun = new THREE.DirectionalLight(0xffe7c4, 1.35); sun.position.set(5, 10, 6); sun.castShadow = true;
   sun.shadow.mapSize.set(2048, 2048); Object.assign(sun.shadow.camera, { left: -7, right: 7, top: 7, bottom: -7, near: 1, far: 30 }); sun.shadow.bias = -0.0005; sun.shadow.normalBias = 0.02; sun.shadow.radius = 5;
-  scene.add(sun);
+  scene.add(sun, sun.target);
   for (let i = 0; i < 3; i++) { const p = new THREE.PointLight(0xffb866, 0, 3.6, 1.4); scene.add(p); ptLights.push(p); }
   const gs = new THREE.Mesh(new THREE.PlaneGeometry(60, 60), new THREE.ShadowMaterial({ opacity: 0.35 })); gs.rotation.x = -Math.PI / 2; gs.position.y = -0.39; gs.receiveShadow = true; scene.add(gs);
   clock2 = new THREE.Clock();
@@ -462,16 +468,18 @@ function fit(t = 0) {
   const w = host.clientWidth, h = host.clientHeight; if (!w || !h) return;
   const sz0 = R.getSize(new THREE.Vector2()); if (sz0.x !== w || sz0.y !== h) R.setSize(w, h, false);
   const az = AZ + Math.sin(t * 0.2) * 0.035, D = 20, aspect = w / h;
-  // kamera: xona o'sganda ham kadr to'liq "sakramaydi" — o'lcham qisman maksimal xonaga tortiladi
-  const fw = WMAX + 0.35, fd = DMAX + 0.35;
+  // kamera xona bilan birga silliq uzoqlashadi / yaqinlashadi
+  const fw = fz.w + 0.35, fd = fz.d + 0.35;
   const cx = X0 + fw / 2, cz = Z0 + fd / 2;
   cam.position.set(cx + Math.sin(az) * D * Math.cos(EL), 1.0 + D * Math.sin(EL), cz + Math.cos(az) * D * Math.cos(EL)); cam.lookAt(cx, 1.0, cz); cam.updateMatrixWorld();
   let x1 = 1e9, x2 = -1e9, y1 = 1e9, y2 = -1e9;
-  for (const x of [X0 - T - 0.35, X0 + fw]) for (const y of [-0.35, WH]) for (const z of [Z0 - T - 0.35, Z0 + fd]) { _v.set(x, y, z).applyMatrix4(cam.matrixWorldInverse); x1 = Math.min(x1, _v.x); x2 = Math.max(x2, _v.x); y1 = Math.min(y1, _v.y); y2 = Math.max(y2, _v.y); }
+  for (const x of [X0 - T - 0.1, X0 + fw]) for (const y of [-0.35, WH]) for (const z of [Z0 - T - 0.1, Z0 + fd]) { _v.set(x, y, z).applyMatrix4(cam.matrixWorldInverse); x1 = Math.min(x1, _v.x); x2 = Math.max(x2, _v.x); y1 = Math.min(y1, _v.y); y2 = Math.max(y2, _v.y); }
   const stats = !!(host.parentElement && host.parentElement.querySelector('.stats'));
   const pb = stats ? 0.17 : 0.05, pt = 0.07, px = 0.04;
   const cw = x2 - x1, ch = y2 - y1, fh = Math.max(ch / (1 - pb - pt), cw / (1 - 2 * px) / aspect), fwid = fh * aspect;
   const bot = y1 - pb * fh - (fh * (1 - pb - pt) - ch) / 2, lft = (x1 + x2) / 2 - fwid / 2;
+  { const hs = Math.max(7, Math.max(fw, fd) * 0.8); const sc = sun.shadow.camera; if (sc.right !== hs) { Object.assign(sc, { left: -hs, right: hs, top: hs, bottom: -hs }); sc.updateProjectionMatrix(); }
+    sun.position.set(cx + 5, 10, cz + 6); sun.target.position.set(cx, 0, cz); sun.target.updateMatrixWorld(); }
   cam.left = lft; cam.right = lft + fwid; cam.bottom = bot; cam.top = bot + fh; cam.updateProjectionMatrix();
 }
 
@@ -487,13 +495,13 @@ function applyState(st, anim) {
   const ext = br ? BROKE : SIZE[L];
   for (const ob of items) {
     const u = ob.userData, v = vis(u) && (u.br || (u.mx <= X0 + ext[0] + 0.08 && u.mz <= Z0 + ext[1] + 0.25)) ? 1 : 0;
-    if (v !== u.tk) { u.dl = anim ? (v ? 0.55 + (nUp++) * 0.09 : (nDn++) * 0.05) : 0; u.tk = v; }
+    if (v !== u.tk) { u.dl = anim ? (v ? (anim === 'up' ? 1.5 : 0.55) + (nUp++) * 0.05 : (nDn++) * 0.05) : 0; u.tk = v; }
     if (!anim) { u.k = u.tk; u.dl = 0; }
   }
-  const cust = br ? 0 : Math.max(0, Math.min(8, Math.round(st[1] / 14)));
-  setCrowd(cust, L, br);
-  if (!anim) crowd.forEach(p => p.userData.in = 1);
-  szDelay = anim === 'down' ? 0.45 + nDn * 0.05 : 0; fzDelay = anim === 'up' ? 1.3 : anim === 'down' ? szDelay + 0.6 : 0;
+  const cust = br ? 0 : Math.max(0, Math.min([5, 7, 10, 15, 22][L], Math.round(st[1] / 9)));
+  const n0 = crowd.length; setCrowd(cust, L, br);
+  if (!anim) crowd.forEach(p => p.userData.in = 1); else crowd.forEach((p, i) => p.userData.in = i < n0 ? 1 : anim === 'up' ? -2.2 : 0);
+  szDelay = anim === 'down' ? 0.45 + nDn * 0.05 : anim === 'up' ? 0.9 : 0; fzDelay = anim === 'up' ? 0.15 : anim === 'down' ? szDelay + 0.6 : 0;
   if (anim === 'down') { shake = 0.6; dust(); } if (anim === 'up') confetti();
   room.userData.trust = o;
   room.userData.area = AREA(szT.w, szT.d); label.textContent = (br ? 'Inqiroz' : LVLN[L]) + ' · ' + room.userData.area + ' m²';
@@ -505,7 +513,7 @@ function confetti() { const cols = [0xffd233, 0xd8452c, 0x4f73c4, 0x2f8a5c, 0xc2
 const backOut = x => { const c1 = 1.70158, c3 = c1 + 1; return 1 + c3 * Math.pow(x - 1, 3) + c1 * Math.pow(x - 1, 2); };
 function frame2(dt, t) {
   // xona o'lchami silliq o'zgaradi
-  if (fzDelay > 0) fzDelay -= dt; else { const k2 = Math.min(1, dt * 1.1); fz.w += (sz.w - fz.w) * k2; fz.d += (sz.d - fz.d) * k2; }
+  if (fzDelay > 0) fzDelay -= dt; else { const k2 = Math.min(1, dt * 1.6), tw = Math.max(sz.w, szT.w), td = Math.max(sz.d, szT.d); fz.w += (tw - fz.w) * k2; fz.d += (td - fz.d) * k2; }
   if (finDelay > 0) finDelay -= dt; else for (let i = 0; i < 2; i++) fin[i] += (finT[i] - fin[i]) * Math.min(1, dt * 1.6);
   { const u0 = room.userData; u0.floorOv.material.opacity = fin[0]; u0.backOv.material.opacity = fin[1]; u0.leftOv.material.opacity = fin[1]; u0.wain.visible = u0.wainTop.visible = fin[1] > 0.02; u0.wain.scale.y = Math.max(0.001, fin[1]); u0.wain.position.y = 0.425 * fin[1]; u0.wainTop.position.y = 0.86 * fin[1]; }
   if (szDelay > 0) szDelay -= dt; const sp2 = szDelay > 0 ? 0 : Math.min(1, dt * 1.1); sz.w += (szT.w - sz.w) * sp2; sz.d += (szT.d - sz.d) * sp2; layoutShell(sz.w, sz.d);
@@ -524,7 +532,7 @@ function frame2(dt, t) {
   u.lamps.forEach(lm => { const b = lm.userData.lamp; b.material.emissiveIntensity = 3.5 * fl * (1 - bk * 0.7); });
   // odamlar
   for (const p of crowd) {
-    const ud = p.userData; ud.in = Math.min(1, ud.in + dt * 1.8); p.scale.setScalar(1.12 * Math.max(0.0001, backOut(ud.in)));
+    const ud = p.userData; ud.in = Math.min(1, ud.in + dt * 1.8); p.scale.setScalar(ud.in <= 0 ? 0.0001 : 1.12 * Math.max(0.0001, backOut(ud.in)));
     const ph = t * 1.3 + ud.ph;
     ud.head.rotation.y = Math.sin(ph * 0.6) * 0.35;
     if (ud.walk) {
