@@ -6,7 +6,7 @@ import html, json, os, subprocess, sys, time, urllib.request, urllib.error
 from datetime import datetime, timezone, timedelta
 
 import re
-_raw = os.environ.get("BOT_TOKEN", "")
+_raw = re.sub(r"\s+", "", os.environ.get("BOT_TOKEN", ""))
 _m = re.search(r"\d{6,}:[A-Za-z0-9_-]{30,}", _raw)
 TOKEN = _m.group(0) if _m else _raw.strip()
 os.environ["BOT_TOKEN"] = TOKEN
