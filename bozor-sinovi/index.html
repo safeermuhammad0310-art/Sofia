@@ -84,6 +84,9 @@ button{-webkit-tap-highlight-color:transparent}
 .verdict{display:inline-block;font-weight:900;font-size:15px;padding:5px 12px;border-radius:999px;color:#fff;margin-bottom:10px}
 .verdict.good{background:var(--good)}.verdict.mid{background:var(--mid)}.verdict.bad{background:var(--bad)}
 .tool{display:inline-block;background:var(--y);color:#111;font-weight:700;font-size:14px;padding:4px 10px;border-radius:8px;border:2px solid #111;margin:8px 0 4px}
+.quick{display:flex;flex-direction:column;align-items:center;gap:2px;margin-top:20px;font-size:20px;box-shadow:4px 4px 0 var(--y);animation:none}.quick span{font-weight:500;font-size:13px;color:#e9e2d2}
+.streak{display:inline-flex;align-items:center;gap:6px;margin-top:8px;background:var(--y);color:#111;font-weight:900;font-size:13px;padding:4px 10px;border-radius:999px;border:2px solid #111;animation:pop .5s .5s both}
+@keyframes pop{0%{transform:scale(.6);opacity:0}70%{transform:scale(1.08);opacity:1}100%{transform:scale(1)}}
 .next{margin-top:16px;width:100%;background:#111;color:var(--y);border:0;border-radius:14px;padding:15px;font-weight:900;font-size:17px;min-height:48px}
 .chosen{font-size:14px;color:var(--mut);margin:0 0 8px}
 .res{text-align:center}
@@ -3859,15 +3862,22 @@ function home(){
  AN.quit();S=null;app.classList.remove('g');
  app.innerHTML=top('@safeeruz','<span class="small">Marketing o‘yini</span>')+`<h1>Bozor <span>sinovi</span></h1>
  <p class="lead">Biznes tanlang va uni 10 ta vaziyatdan olib o‘ting. Har qaror binongizni o‘stiradi yoki yiqitadi.</p>
- <p class="small" style="margin:18px 0 0">${CATS.length} ta soha · ${CATS.reduce((a,c)=>a+c.biz.length,0)} ta biznes</p><div class="biz">${CATS.map((c,i)=>`<button class="bizbtn" data-c="${i}" style="--i:${i}"><span class="ico">${ICONS[c.k]}</span><span><b>${c.name}</b><span class="small">${c.biz.length} ta biznes · ${c.sub}</span></span></button>`).join('')}</div>
+ <button class="next quick" id="quick">Tez o‘ynash<span>tasodifiy biznes bilan darhol boshlash</span></button>
+ <p class="small" style="margin:18px 0 0">yoki sohani o‘zingiz tanlang · ${CATS.length} ta soha · ${CATS.reduce((a,c)=>a+c.biz.length,0)} ta biznes</p><div class="biz">${CATS.map((c,i)=>`<button class="bizbtn" data-c="${i}" style="--i:${i}"><span class="ico">${ICONS[c.k]}</span><span><b>${c.name}</b><span class="small">${c.biz.length} ta biznes · ${c.sub}</span></span></button>`).join('')}</div>
 
  <div class="rules"><div><b>30 mln so‘m</b>boshlang‘ich pul</div><div><b>10 vaziyat</b>har birida 3 ta yo‘l</div><div><b>Ball</b>pul, mijoz va ishonchdan</div></div>
  <p class="small" style="margin-top:18px">Barcha vaziyatlar va raqamlar o‘ylab topilgan, ular o‘quv maqsadida. O‘yin natijalari statistika uchun saqlanadi.</p>`;
  app.querySelectorAll('[data-c]').forEach(b=>b.onclick=()=>pickBiz(+b.dataset.c));
+ document.getElementById('quick').onclick=()=>{play$('tap');quickStart()};
  {const br=app.querySelector('.brand');if(br){br.style.cursor='default';br.onclick=admTap}}
  window.scrollTo({top:0});
 }
 
+function quickStart(){
+ let done={};try{done=JSON.parse(localStorage.getItem('bs_played')||'{}')}catch(e){}
+ const all=[];CATS.forEach((c,ci)=>c.biz.forEach((b,bi)=>all.push([ci,bi,b.name])));
+ const fresh=all.filter(x=>!done[x[2]]),pool=fresh.length?fresh:all;
+ const [ci,bi]=pool[Math.floor(Math.random()*pool.length)];start(ci,bi)}
 function pickBiz(ci){
  const c=CATS[ci];
  app.innerHTML=top(c.name,'<button class="ghost sm" id="back">Orqaga</button>')+`<h2>Qaysi biznesni boshqarasiz?</h2>
@@ -3889,6 +3899,7 @@ function start(ci,bi){
  const first=own.find(x=>x===b.u)||own[0];
  const seq=[first].concat(shuffle(own.filter(x=>x!==first).concat(sec,gen)));
  try{for(const x of seq)seen[x.s]=1;localStorage.setItem('bs_seen',JSON.stringify(seen))}catch(e){}
+ try{const pl=JSON.parse(localStorage.getItem('bs_played')||'{}');pl[b.name]=1;localStorage.setItem('bs_played',JSON.stringify(pl))}catch(e){}
  S={ci,bi,c,b,seq,step:0,st:[30,0,50],d:[0,0,0],log:[],usedC:new Set(),cr:{},usedG:new Set()};
  AN.start();
  play();
@@ -3947,6 +3958,7 @@ function choose(i){
  const n=S.seq[S.step],[t,fx,v,tool,w]=S.cur[i];
  const prev=S.st.slice();
  S.st=[S.st[0]+fx[0],Math.max(0,S.st[1]+fx[1]),Math.min(100,Math.max(0,S.st[2]+fx[2]))];
+ {const net=fx[0]*2+fx[1]/5+fx[2]/2;S.streak=net>3?(S.streak||0)+1:0}
  S.d=fx;S.log.push({s:strip(fill(n.s,S.b)),v,tool,w,fx,t:fill(t,S.b)});
  {const net=fx[0]*2+fx[1]/5+fx[2]/2;AN.q(strip(fill(n.s,S.b)),v||(net>3?'good':net<-3?'bad':'mid'),tool,fill(t,S.b))}
  let warn='';
@@ -3959,7 +3971,7 @@ function choose(i){
   if(ins){ins=Object.assign({},ins,{ins:1});S.nIns=(S.nIns||0)+1;S.seq.splice(S.step+1,0,ins);S.seq.length=N}
  }
  const last=S.step===N-1;
- app.innerHTML=head()+`<div class="card"><div class="fb" style="margin-top:0"><p style="margin:0">${w}</p>${outFx(fx)}<p style="margin:8px 0 0">${meaning(fx,n.s+t)}</p>${nextP(warn)}</div>
+ app.innerHTML=head()+`<div class="card"><div class="fb" style="margin-top:0"><p style="margin:0">${w}</p>${outFx(fx)}${S.streak>=2?`<span class="streak">🔥 ${S.streak} ta qaror ketma-ket o‘sish</span>`:''}<p style="margin:8px 0 0">${meaning(fx,n.s+t)}</p>${nextP(warn)}</div>
  <button class="next" id="nx">${last?'Natijani ko‘rish':'Keyingi vaziyat'}</button></div>`;
  document.getElementById('quit').onclick=home;
  document.getElementById('nx').onclick=()=>{play$('tap');S.d=[0,0,0];if(last)end();else{S.step++;play()}};
@@ -4024,13 +4036,14 @@ function end(){
  ${toolsHTML()}
  <details class="dlog"><summary>Mening ${N} ta qarorim</summary><ul class="log">${S.log.map((x,li)=>{const net=x.fx[0]*2+x.fx[1]/5+x.fx[2]/2;const c=net>3?'good':net<-3?'bad':'mid';return `<li><span class="dot" style="background:var(--${c})">${net>3?'+':net<-3?'−':'~'}</span><span style="font-size:14px">${x.t}</span></li>`}).join('')}</ul></details>
  <div class="row"><button class="ghost" id="again">Qayta o‘ynash</button><button class="ghost" id="cp">Natijani nusxalash</button></div>
- <button class="next" id="home">Boshqa biznesni tanlash</button>
+ <button class="next" id="qnext">Yangi biznes bilan o‘ynash</button><button class="ghost" id="home" style="width:100%;margin-top:8px">Biznesni o‘zim tanlayman</button>
  <a class="ig" href="https://www.instagram.com/safeeruz/">Ko‘proq instrumentlar: Instagram @safeeruz</a></div>`;
  city();setTimeout(()=>play$('end'),300);
  countUp(document.getElementById('sc'),sc);if(sc>=60)setTimeout(()=>coinBurst(document.getElementById('sc'),16),1200);
  document.getElementById('story').onclick=()=>makeStory(sc,t);
  document.getElementById('again').onclick=()=>start(S.ci,S.bi);
  document.getElementById('home').onclick=home;
+ document.getElementById('qnext').onclick=()=>{play$('tap');quickStart()};
  const cp=document.getElementById('cp');
  cp.onclick=async()=>{try{await navigator.clipboard.writeText(share);cp.textContent='Nusxalandi'}catch(e){cp.textContent='Nusxalab bo‘lmadi'}};
  window.scrollTo({top:0,behavior:'smooth'});
@@ -4039,7 +4052,7 @@ home();
 }
 </script>
 <script>
-const BUILD='c7';
+const BUILD='c8';
 (function(){try{const s=document.createElement('script');s.type='module';s.src='city.js?v='+BUILD;document.body.appendChild(s);
 fetch(location.pathname+'?chk='+Date.now(),{cache:'no-store'}).then(r=>r.text()).then(h=>{const m=h.match(/const BUILD='(\w+)'/);
  if(m&&m[1]!==BUILD){let k='bs_rl_'+m[1];if(!sessionStorage.getItem(k)){sessionStorage.setItem(k,1);location.replace(location.pathname+'?v='+m[1]+location.hash)}}}).catch(()=>{})}catch(e){}})();
