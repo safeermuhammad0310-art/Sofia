@@ -5,7 +5,11 @@ Ma'lumotlar shifrlangan holda `bot-data` branchida saqlanadi (kalit = BOT_TOKEN)
 import html, json, os, subprocess, sys, time, urllib.request, urllib.error
 from datetime import datetime, timezone, timedelta
 
-TOKEN = os.environ.get("BOT_TOKEN", "").strip()
+import re
+_raw = os.environ.get("BOT_TOKEN", "")
+_m = re.search(r"\d{6,}:[A-Za-z0-9_-]{30,}", _raw)
+TOKEN = _m.group(0) if _m else _raw.strip()
+os.environ["BOT_TOKEN"] = TOKEN
 KARTA = os.environ.get("KARTA", "").strip() or "[karta raqami kiritilmagan]"
 NARX = 200000
 SINOV_KUN = 3
