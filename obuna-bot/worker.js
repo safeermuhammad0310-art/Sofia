@@ -82,8 +82,7 @@ async function Bot(env, token) {
 
   const YORDAM = "🛠 <b>Admin buyruqlari</b>\n\n" +
     "/hisobot — qisqa hisobot: sonlar, muddati yaqinlar, to‘lamaganlar, tushum\n" +
-    "/faol — barcha faol obunachilar ro‘yxati\n" +
-    "/sinov — bepul sinovdagilar ro‘yxati\n" +
+    "/royxat — faollar, sinovdagilar, to‘lamaganlar ro‘yxatlari\n" +
     "/korish — obunachi ko‘radigan xabarlar va karta raqami\n" +
     "/qosh ID 2027-01-15 — eski obunachini qo‘shish (shu sanagacha to‘lagan)\n" +
     "/chiqar ID — obunachini kanaldan chiqarish\n\n" +
@@ -148,8 +147,9 @@ async function Bot(env, token) {
     await send(ADMIN(), "✅ Tasdiqlandi: " + esc(r.name) + " — " + fmt(r.end) + " gacha");
   }
   function guruhlar() {
-    const t = now(), g = { faol: [], yaqin: [], qarz: [], sinov: [] };
+    const t = now(), g = { faol: [], yaqin: [], qarz: [], sinov: [], chiq: [] };
     for (const [id, r] of Object.entries(st.users)) {
+      if (r.holat === "chiqarildi") { g.chiq.push("• " + esc(r.name) + (r.username ? " @" + esc(r.username) : "") + " — ID <code>" + id + "</code>"); continue; }
       if (!r.end) continue;
       const line = "• " + esc(r.name) + (r.username ? " @" + esc(r.username) : "") + " — " + fmt(r.end);
       if (r.holat === "sinov") g.sinov.push(line);
@@ -163,24 +163,34 @@ async function Bot(env, token) {
   function hisobot() {
     const t = now(), g = guruhlar();
     const oy = st.payments.filter((p) => ym(p.t) === ym(t));
-    const j = (x) => x.join("\n") || "—";
     return "📊 <b>Hisobot</b>\n\n" +
       "✅ Faol obunachilar: <b>" + g.faol.length + "</b>\n" +
       "🎁 Bepul sinovda: <b>" + g.sinov.length + "</b>\n" +
+      "⏰ Muddati yaqin: <b>" + g.yaqin.length + "</b>\n" +
+      "🔴 To‘lamagan: <b>" + g.qarz.length + "</b>\n" +
+      "🚪 Chiqarilganlar: <b>" + g.chiq.length + "</b>\n\n" +
       "💰 Shu oy: " + oy.length + " ta to‘lov = <b>" + som(oy.reduce((a, p) => a + p.sum, 0)) + "</b>\n\n" +
-      "⏰ <b>Muddati yaqin (" + g.yaqin.length + "):</b>\n" + j(g.yaqin) +
-      "\n\n🔴 <b>To‘lamagan (" + g.qarz.length + "):</b>\n" + j(g.qarz) +
-      "\n\nTo‘liq ro‘yxatlar: /faol · /sinov";
+      "Ismlarni ko‘rish uchun 📋 Ro‘yxatlar tugmasini bosing.";
   }
-  const TUGMALAR = { "📊 Hisobot": "/hisobot", "✅ Faollar": "/faol", "🎁 Sinovdagilar": "/sinov", "👀 Obunachi nima ko‘radi": "/korish", "❓ Yordam": "/yordam" };
-  const KLAVIATURA = { keyboard: [[{ text: "📊 Hisobot" }], [{ text: "✅ Faollar" }, { text: "🎁 Sinovdagilar" }], [{ text: "👀 Obunachi nima ko‘radi" }, { text: "❓ Yordam" }]], resize_keyboard: true, is_persistent: true };
+  const ROYXAT_NOMI = { faol: "✅ Faollar", sinov: "🎁 Sinovdagilar", yaqin: "⏰ Muddati yaqinlar", qarz: "🔴 To‘lamaganlar", chiq: "🚪 Chiqarilganlar" };
+  function royxatMenyu() {
+    const g = guruhlar();
+    const b = (k) => ({ text: ROYXAT_NOMI[k] + " (" + g[k].length + ")", callback_data: "r:" + k });
+    return send(ADMIN(), "📋 Qaysi ro‘yxatni ko‘rsatay?", { reply_markup: { inline_keyboard: [[b("faol"), b("sinov")], [b("yaqin"), b("qarz")], [b("chiq")]] } });
+  }
+  function royxat(k) {
+    const g = guruhlar();
+    if (!g[k]) return;
+    return send(ADMIN(), "<b>" + ROYXAT_NOMI[k] + " (" + g[k].length + "):</b>\n\n" + (g[k].join("\n") || "Hozircha hech kim yo‘q."));
+  }
+  const TUGMALAR = { "📊 Hisobot": "/hisobot", "📋 Ro‘yxatlar": "/royxat", "👀 Obunachi nima ko‘radi": "/korish", "❓ Yordam": "/yordam" };
+  const KLAVIATURA = { keyboard: [[{ text: "📊 Hisobot" }, { text: "📋 Ro‘yxatlar" }], [{ text: "👀 Obunachi nima ko‘radi" }, { text: "❓ Yordam" }]], resize_keyboard: true, is_persistent: true };
   async function adminMenyu() {
-    if (st.menyu === 2) return;
+    if (st.menyu === 3) return;
     await call("setMyCommands", { scope: { type: "chat", chat_id: ADMIN() }, commands: [
-      { command: "hisobot", description: "Qisqa hisobot" }, { command: "faol", description: "Faol obunachilar" },
-      { command: "sinov", description: "Bepul sinovdagilar" }, { command: "korish", description: "Obunachi nima ko‘radi" },
+      { command: "hisobot", description: "Qisqa hisobot" }, { command: "royxat", description: "Ro‘yxatlar" }, { command: "korish", description: "Obunachi nima ko‘radi" },
       { command: "qosh", description: "Eski obunachini qo‘shish: /qosh ID 2027-01-15" }, { command: "chiqar", description: "Chiqarish: /chiqar ID" } ] });
-    st.menyu = 2;
+    st.menyu = 3;
     await send(ADMIN(), "👇 Pastda tugmalar paydo bo‘ldi — endi buyruqlarni yozish shart emas.", { reply_markup: KLAVIATURA });
   }
   async function onAdmin(m, t0) {
@@ -188,6 +198,7 @@ async function Bot(env, token) {
     const t = TUGMALAR[t0] || t0;
     const a = t.split(/\s+/).filter(Boolean), chat = m.chat.id;
     if (a[0] === "/hisobot") return send(chat, hisobot());
+    if (a[0] === "/royxat") return royxatMenyu();
     if (a[0] === "/faol") { const g = guruhlar(); return send(chat, "✅ <b>Faol obunachilar (" + g.faol.length + "):</b>\n" + (g.faol.join("\n") || "—")); }
     if (a[0] === "/sinov") { const g = guruhlar(); return send(chat, "🎁 <b>Bepul sinovda (" + g.sinov.length + "):</b>\n" + (g.sinov.join("\n") || "—")); }
     if (a[0] === "/korish") {
@@ -225,6 +236,7 @@ async function Bot(env, token) {
     if (u.callback_query) {
       const q = u.callback_query, data = q.data || "";
       await call("answerCallbackQuery", { callback_query_id: q.id });
+      if (data.startsWith("r:")) { if (q.from.id === ADMIN()) await royxat(data.slice(2)); return; }
       if (q.message) await call("editMessageReplyMarkup", { chat_id: q.message.chat.id, message_id: q.message.message_id, reply_markup: { inline_keyboard: [] } });
       if (data.startsWith("sinov:")) return startTrial(q.from);
       if (q.from.id !== ADMIN()) return;
