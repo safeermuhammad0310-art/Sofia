@@ -1,0 +1,53 @@
+name: Obuna bot - Cloudflare'ga joylash
+
+on:
+  workflow_dispatch:
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    defaults:
+      run:
+        working-directory: obuna-bot
+    env:
+      CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Akkaunt va workers.dev manzili
+        run: |
+          ACC=$(curl -s -H "Authorization: Bearer $CLOUDFLARE_API_TOKEN" https://api.cloudflare.com/client/v4/accounts | python3 -c "import sys,json;print(json.load(sys.stdin)['result'][0]['id'])")
+          echo "CLOUDFLARE_ACCOUNT_ID=$ACC" >> $GITHUB_ENV
+          curl -s -H "Authorization: Bearer $CLOUDFLARE_API_TOKEN" https://api.cloudflare.com/client/v4/accounts/$ACC/workers/subdomain | python3 -c "import sys,json;d=json.load(sys.stdin);print('subdomain:',(d.get('result') or {}).get('subdomain'))"
+          curl -s -X PUT -H "Authorization: Bearer $CLOUDFLARE_API_TOKEN" -H "Content-Type: application/json" \
+            -d "{\"subdomain\":\"safeeruz-$(echo $ACC | cut -c1-6)\"}" https://api.cloudflare.com/client/v4/accounts/$ACC/workers/subdomain | head -c 300; echo
+      - name: KV ombor
+        run: |
+          ID=$(npx -y wrangler@4 kv namespace list | python3 -c "import sys,json;print(next((n['id'] for n in json.load(sys.stdin) if n['title']=='obuna-bot-db'),''))")
+          if [ -z "$ID" ]; then
+            npx -y wrangler@4 kv namespace create obuna-bot-db
+            ID=$(npx -y wrangler@4 kv namespace list | python3 -c "import sys,json;print(next((n['id'] for n in json.load(sys.stdin) if n['title']=='obuna-bot-db'),''))")
+          fi
+          printf '\n[[kv_namespaces]]\nbinding = "DB"\nid = "%s"\n' "$ID" >> wrangler.toml
+      - name: Joylash
+        run: npx -y wrangler@4 deploy 2>&1 | tee deploy.log
+      - name: Maxfiy maydonlar
+        env:
+          BOT_TOKEN: ${{ secrets.SAFEERUZ_BOT }}
+          KARTA: ${{ secrets.KARTA }}
+        run: |
+          printf '%s' "$BOT_TOKEN" | npx -y wrangler@4 secret put BOT_TOKEN
+          printf '%s' "$KARTA" | npx -y wrangler@4 secret put KARTA
+      - name: Telegram'ga ulash
+        run: |
+          URL=$(grep -oE 'https://[a-zA-Z0-9.-]+\.workers\.dev' deploy.log | head -1)
+          echo "Worker: $URL"
+          sleep 5
+          curl -s "$URL/setup"; echo
+      - name: Eski GitHub botini o'chirish
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: echo "ok"
