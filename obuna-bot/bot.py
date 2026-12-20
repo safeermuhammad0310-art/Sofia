@@ -86,6 +86,7 @@ CH = lambda: st.get("channel")
 
 YORDAM = ("🛠 <b>Admin buyruqlari</b>\n\n"
           "/hisobot — kim to‘ladi, kim sinovda, kim qarzdor, shu oylik tushum\n"
+          "/korish — obunachi ko‘radigan xabarlar va karta raqami\n"
           "/qosh ID 2027-01-15 — eski obunachini qo‘shish (shu sanagacha to‘lagan)\n"
           "/chiqar ID — obunachini kanaldan chiqarish\n\n"
           "Yangi odamlar botda o‘zi 3 kunlik bepul sinovni boshlaydi. Chek kelganda tagidagi ✅ yoki ❌ ni bosasiz.\n"
@@ -201,6 +202,10 @@ def on_admin(m, t):
         return send(chat, YORDAM)
     if a[0] == "/hisobot":
         return send(chat, hisobot())
+    if a[0] == "/korish":
+        send(chat, "👀 Obunachi botga kirganda shuni ko‘radi:")
+        send(chat, "👋 Assalomu alaykum!\n\nYopiq kanalni <b>" + str(SINOV_KUN) + " kun bepul</b> sinab ko‘ring. Keyin obuna: <b>" + som(NARX) + " / oy</b>.")
+        return send(chat, "Sinov tugashidan oldin esa shu xabar boradi:\n\n⏰ Bepul sinovingiz tugaydi.\n\n" + tolov_matni())
     if a[0] == "/qosh" and len(a) >= 3:
         try:
             d = datetime.strptime(a[2], "%Y-%m-%d").replace(hour=23, minute=59, tzinfo=TZ)
