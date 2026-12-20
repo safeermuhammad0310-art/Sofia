@@ -1,0 +1,227 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="color-scheme" content="light">
+<meta name="theme-color" content="#F4EFE4">
+<meta name="robots" content="noindex,nofollow">
+<title>Bozor sinovi · Statistika</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Rubik:wght@400;500;700;900&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light;--bg:#F4EFE4;--card:#fff;--ink:#111;--mut:#6b655a;--line:#e6dfcf;--y:#FFD233;--good:#1f8a4c;--mid:#c28a00;--bad:#c4382b;--track:#f1ece0}
+*{box-sizing:border-box;min-width:0}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.45 Rubik,system-ui,sans-serif}
+button{font:inherit;color:inherit;cursor:pointer;-webkit-tap-highlight-color:transparent}
+.wrap{max-width:560px;margin:0 auto;padding:calc(14px + env(safe-area-inset-top)) 14px calc(40px + env(safe-area-inset-bottom))}
+.top{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:6px}
+.brand{background:var(--ink);color:var(--y);font-weight:900;font-size:13px;padding:5px 10px;border-radius:8px;letter-spacing:.02em}
+h1{font-weight:900;font-size:30px;line-height:1.05;margin:10px 0 2px;letter-spacing:-.01em}
+h1 span{background:linear-gradient(transparent 58%,var(--y) 58%)}
+.sub{color:var(--mut);font-size:13px;margin:0 0 14px}
+.ref{border:2px solid var(--ink);background:var(--card);border-radius:10px;padding:6px 10px;font-weight:700;font-size:13px;box-shadow:2px 2px 0 var(--ink)}
+.ref:active{transform:translate(2px,2px);box-shadow:none}
+.seg{display:flex;gap:6px;margin:0 0 14px;overflow-x:auto;scrollbar-width:none}
+.seg button{flex:1 0 auto;border:2px solid var(--ink);background:var(--card);border-radius:999px;padding:7px 12px;font-size:13px;font-weight:700}
+.seg button[aria-pressed=true]{background:var(--ink);color:var(--y)}
+.kpis{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:12px}
+.kpi{background:var(--card);border:2px solid var(--ink);border-radius:14px;padding:12px 12px 10px;box-shadow:3px 3px 0 var(--ink)}
+.kpi.hero{grid-column:1/-1;display:flex;align-items:flex-end;justify-content:space-between;gap:10px}
+.kpi small{display:block;color:var(--mut);font-size:12px;font-weight:500}
+.kpi b{display:block;font-weight:900;font-size:28px;line-height:1.1;font-variant-numeric:tabular-nums}
+.kpi.hero b{font-size:44px}
+.kpi i{font-style:normal;font-size:12px;color:var(--mut)}
+.card{background:var(--card);border:2px solid var(--ink);border-radius:14px;padding:14px;margin-bottom:12px;box-shadow:3px 3px 0 var(--ink)}
+.card h2{font-size:16px;font-weight:900;margin:0 0 2px}
+.card .hint{color:var(--mut);font-size:12px;margin:0 0 10px}
+.bars{display:flex;flex-direction:column;gap:8px}
+.bar{display:grid;grid-template-columns:1fr auto;gap:2px 10px;align-items:baseline;padding:2px 0;border-radius:6px}
+.bar .nm{font-size:14px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.bar .v{font-size:13px;font-weight:700;font-variant-numeric:tabular-nums;text-align:right}
+.bar .v em{font-style:normal;color:var(--mut);font-weight:500;margin-left:4px}
+.bar .tr{grid-column:1/-1;height:8px;background:var(--track);border-radius:4px;overflow:hidden}
+.bar .tr span{display:block;height:100%;background:var(--ink);border-radius:0 4px 4px 0}
+.bar.bad .tr span{background:var(--bad)}
+.split{display:flex;height:16px;border-radius:6px;overflow:hidden;gap:2px;margin:4px 0 10px}
+.split span{display:block;height:100%}
+.leg{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:13px}
+.leg span{display:inline-flex;align-items:center;gap:6px}
+.leg i{width:10px;height:10px;border-radius:3px;display:inline-block}
+.cols{display:flex;align-items:flex-end;gap:3px;height:110px;margin-top:22px;position:relative}
+.cols .c{flex:1;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;height:100%;position:relative}
+.cols .c span{display:block;width:100%;max-width:22px;background:var(--ink);border-radius:4px 4px 0 0;min-height:0}
+.cols .c.z span{background:var(--line);height:2px!important;border-radius:1px}
+.cols .c b{position:absolute;font-size:11px;font-weight:700;transform:translateY(-16px)}
+.cax{display:flex;gap:3px;margin-top:4px;border-top:1px solid var(--line);padding-top:4px}
+.cax span{flex:1;text-align:center;font-size:10px;color:var(--mut)}
+.funnel .bar .nm{font-variant-numeric:tabular-nums}
+.list{display:flex;flex-direction:column}
+.row{display:grid;grid-template-columns:auto 1fr auto;gap:10px;align-items:center;padding:9px 0;border-top:1px solid var(--line)}
+.row:first-child{border-top:0}
+.dot{width:10px;height:10px;border-radius:50%}
+.row .t{font-size:14px;line-height:1.3}
+.row .t small{display:block;color:var(--mut);font-size:12px}
+.row .s{font-weight:900;font-variant-numeric:tabular-nums;text-align:right;font-size:15px}
+.row .s small{display:block;font-weight:500;color:var(--mut);font-size:11px}
+.sit{padding:10px 0;border-top:1px solid var(--line);font-size:14px}
+.sit:first-child{border-top:0;padding-top:2px}
+.sit b{color:var(--bad);font-variant-numeric:tabular-nums}
+.sit small{color:var(--mut)}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.two .card{margin-bottom:0}
+.empty{color:var(--mut);font-size:13px;padding:6px 0}
+.more{margin-top:8px;border:0;background:none;color:var(--ink);font-weight:700;font-size:13px;text-decoration:underline;padding:4px 0}
+.gate{text-align:center;padding:60px 10px}
+.gate p{color:var(--mut)}
+.load{display:flex;flex-direction:column;gap:10px}
+.sk{height:92px;border-radius:14px;background:linear-gradient(90deg,#ece5d6,#f7f2e7,#ece5d6);background-size:200% 100%;animation:sh 1.2s infinite}
+@keyframes sh{to{background-position:-200% 0}}
+.err{background:#fff4f2;border:2px solid var(--bad);border-radius:12px;padding:12px;font-size:14px;margin-bottom:12px}
+.tip{position:fixed;z-index:9;pointer-events:none;background:var(--ink);color:#fff;font-size:12px;padding:6px 9px;border-radius:8px;max-width:240px;opacity:0;transition:opacity .12s}
+.tip.on{opacity:1}
+.foot{color:var(--mut);font-size:12px;text-align:center;margin-top:16px}
+@media (prefers-reduced-motion:reduce){.sk{animation:none}}
+</style>
+</head>
+<body>
+<div class="wrap" id="app"></div>
+<div class="tip" id="tip" role="status"></div>
+<script>
+const URL_='https://script.google.com/macros/s/AKfycbwCoLsiflyuFSM6NxYINREsRskFYbWB_FiA4aewrrIB6IFSDU9mOeDaMy2dT1qHyc3fig/exec';
+const app=document.getElementById('app'),tip=document.getElementById('tip');
+let KEY='';try{const m=location.hash.match(/k=([A-Za-z0-9]+)/);if(m){KEY=m[1];localStorage.setItem('bs_admin',KEY);history.replaceState(null,'',location.pathname)}else KEY=localStorage.getItem('bs_admin')||''}catch(e){}
+let DATA=null,RANGE=localStorage.getItem('bs_rng')||'7',SHOW={games:8,sit:5};
+const esc=s=>String(s==null?'':s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const nf=v=>Math.round(v).toLocaleString('ru-RU').replace(/\s/g,' ');
+const pct=v=>Math.round(v*100)+'%';
+const topBar=()=>`<div class="top"><span class="brand">@safeeruz</span><button class="ref" id="ref">Yangilash</button></div><h1>Bozor <span>sinovi</span></h1>`;
+
+function gate(){app.innerHTML=topBar()+`<div class="gate"><p>Bu sahifa faqat o‘yin egasi uchun.<br>Maxfiy havola orqali oching.</p></div>`;bind()}
+function loading(){app.innerHTML=topBar()+`<p class="sub">Ma’lumot yuklanmoqda…</p><div class="load"><div class="sk"></div><div class="sk"></div><div class="sk"></div></div>`;bind()}
+
+async function load(){
+ if(!KEY)return gate();
+ if(!DATA)loading();
+ try{const r=await fetch(URL_+'?k='+encodeURIComponent(KEY)+'&_='+Date.now());const t=await r.text();
+  if(t.trim().charAt(0)!=='{'){if(/ishlayapti/.test(t)){try{localStorage.removeItem('bs_admin')}catch(e){}KEY='';return gate()}throw new Error('javob noto‘g‘ri')}
+  DATA=JSON.parse(t);render()}
+ catch(e){if(DATA)render('Yangilab bo‘lmadi. Internetni tekshiring.');else{app.innerHTML=topBar()+`<div class="err">Ma’lumotni olib bo‘lmadi. Internetni tekshirib, “Yangilash”ni bosing.</div>`;bind()}}
+}
+function bind(){const b=document.getElementById('ref');if(b)b.onclick=()=>{b.textContent='…';load()}}
+
+const DAY=864e5;
+function startOf(d){const x=new Date(d);x.setHours(0,0,0,0);return x.getTime()}
+function inRange(ts){if(RANGE==='all')return true;const now=Date.now();if(RANGE==='1')return ts>=startOf(now);return ts>=startOf(now)-(+RANGE-1)*DAY}
+
+function count(arr,f){const m=new Map();for(const x of arr){const k=f(x);if(k===''||k==null)continue;m.set(k,(m.get(k)||0)+1)}return [...m].sort((a,b)=>b[1]-a[1])}
+function barsHTML(list,{max,limit=6,unit='',cls='',fmt}={}){
+ if(!list.length)return '<div class="empty">Hali ma’lumot yo‘q</div>';
+ const mx=max||Math.max(...list.map(x=>x[1]));
+ return `<div class="bars">${list.slice(0,limit).map(([n,v,extra])=>`<div class="bar ${cls}" data-tip="${esc(n)}: ${fmt?fmt(v):nf(v)+unit}${extra?' · '+esc(extra):''}"><span class="nm">${esc(n)}</span><span class="v">${fmt?fmt(v):nf(v)+unit}${extra?`<em>${esc(extra)}</em>`:''}</span><span class="tr"><span style="width:${mx?Math.max(2,v/mx*100):0}%"></span></span></div>`).join('')}</div>`
+}
+
+function render(warn){
+ const O=DATA.o.map(r=>({id:r[0],ts:+r[1],pid:r[2],n:+r[3],soha:r[4],biz:r[5],dev:r[6],src:r[7],st:r[8],step:+r[9]||0,min:+r[10]||0,ball:r[11]===''?null:+r[11],unvon:r[12],g:+r[16]||0,m:+r[17]||0,b:+r[18]||0})).filter(x=>x.soha!=='Sinov'&&inRange(x.ts));
+ const ids=new Set(O.map(x=>x.id));
+ const Q=DATA.q.map(r=>({ts:+r[0],id:r[1],step:+r[2],s:r[3],v:r[4],tool:r[5],sec:+r[6]||0,bad:+r[7]||0})).filter(x=>ids.has(x.id));
+ const games=O.length,players=new Set(O.map(x=>x.pid)).size;
+ const done=O.filter(x=>x.st==='Tugatdi'),doneP=games?done.length/games:0;
+ const avgMin=done.length?done.reduce((a,x)=>a+x.min,0)/done.length:0;
+ const balls=done.filter(x=>x.ball!=null),avgBall=balls.length?balls.reduce((a,x)=>a+x.ball,0)/balls.length:0;
+ const returning=(()=>{const c=count(O,x=>x.pid);return c.filter(x=>x[1]>1).length})();
+ const tg=Q.filter(x=>x.v==='To‘g‘ri').length,tm=Q.filter(x=>x.v==='O‘rtacha').length,tb=Q.filter(x=>x.v==='Xato').length,tq=tg+tm+tb;
+ const avgThink=Q.length?Q.reduce((a,x)=>a+Math.min(x.sec,300),0)/Q.length:0;
+
+ // kunlik
+ const days=RANGE==='1'?1:RANGE==='all'?14:Math.min(+RANGE,14);
+ const t0=startOf(Date.now());const daily=[];for(let i=days-1;i>=0;i--){const d0=t0-i*DAY;daily.push([d0,O.filter(x=>x.ts>=d0&&x.ts<d0+DAY).length])}
+ const dmx=Math.max(1,...daily.map(x=>x[1]));
+ const dlab=d=>{const x=new Date(d);return x.getDate()+'.'+String(x.getMonth()+1).padStart(2,'0')};
+
+ // voronka: kamida k ta qaror qilganlar
+ const reached=k=>O.filter(x=>x.st==='Tugatdi'||x.step>=k).length;
+ const funnel=[1,2,3,4,5,6,7,8,9,10].map(k=>[k+'-vaziyat',reached(k),games?pct(reached(k)/games):'']);
+ // eng ko'p chiqib ketilgan joy
+ const drops=[];for(let k=0;k<10;k++){const d=O.filter(x=>x.st!=='Tugatdi'&&x.step===k).length;if(d)drops.push([k,d])}drops.sort((a,b)=>b[1]-a[1]);
+ const worstDrop=drops[0];
+
+ // instrumentlar
+ const tools=new Map();for(const x of Q){if(!x.tool)continue;const t=tools.get(x.tool)||{n:0,b:0};t.n++;t.b+=x.bad;tools.set(x.tool,t)}
+ const minN=Q.length>200?5:2;
+ const weak=[...tools].filter(([,t])=>t.n>=minN&&t.b>0).map(([k,t])=>[k,t.b/t.n,t.b+' / '+t.n]).sort((a,b)=>b[1]-a[1]||0);
+ const strong=[...tools].filter(([,t])=>t.n>=minN).map(([k,t])=>[k,1-t.b/t.n,t.n+' marta']).sort((a,b)=>b[1]-a[1]);
+ // vaziyatlar
+ const sits=new Map();for(const x of Q){if(!x.s)continue;const t=sits.get(x.s)||{n:0,b:0,sec:0};t.n++;t.b+=x.bad;t.sec+=Math.min(x.sec,300);sits.set(x.s,t)}
+ const hard=[...sits].filter(([,t])=>t.n>=2&&t.b>0).map(([k,t])=>({s:k,p:t.b/t.n,n:t.n,sec:t.sec/t.n})).sort((a,b)=>b.p-a.p||b.n-a.n);
+
+ const rngs=[['1','Bugun'],['7','7 kun'],['30','30 kun'],['all','Hammasi']];
+ const upd=new Date(DATA.t);
+ const recent=O.slice().sort((a,b)=>b.ts-a.ts);
+ const stCol=s=>s==='Tugatdi'?'var(--good)':s==='Chiqib ketdi'?'var(--bad)':'var(--mid)';
+ const stTxt=x=>x.st==='Tugatdi'?'Tugatdi':x.st==='Chiqib ketdi'?x.step+'-qadamda chiqdi':x.st==='Boshladi'?'Boshlab qo‘ydi':x.step+'-qadamda qoldi';
+ const when=ts=>{const d=new Date(ts),n=new Date();const hm=d.getHours()+':'+String(d.getMinutes()).padStart(2,'0');if(startOf(ts)===startOf(n))return 'bugun '+hm;if(startOf(ts)===startOf(n)-DAY)return 'kecha '+hm;return dlab(ts)+' '+hm};
+
+ app.innerHTML=topBar()+`<p class="sub">Yangilandi: ${when(upd.getTime())}</p>
+ ${warn?`<div class="err">${warn}</div>`:''}
+ <div class="seg" role="group" aria-label="Davr">${rngs.map(([k,l])=>`<button data-r="${k}" aria-pressed="${RANGE===k}">${l}</button>`).join('')}</div>
+ ${!games?`<div class="card"><h2>Hali o‘yinlar yo‘q</h2><p class="hint" style="margin:0">Bu davrda hech kim o‘ynamadi. Telegram'ga havola joylang: odamlar o‘ynashi bilan shu yerda ko‘rinadi.</p></div>`:`
+ <div class="kpis">
+  <div class="kpi hero"><div><small>O‘yinlar</small><b>${nf(games)}</b></div><div style="text-align:right"><small>O‘yinchilar</small><b style="font-size:28px">${nf(players)}</b><i>${returning} kishi qayta o‘ynadi</i></div></div>
+  <div class="kpi"><small>Oxirigacha o‘ynadi</small><b>${pct(doneP)}</b><i>${done.length} ta o‘yin</i></div>
+  <div class="kpi"><small>O‘rtacha ball</small><b>${done.length?Math.round(avgBall):'—'}</b><i>tugatganlar orasida</i></div>
+  <div class="kpi"><small>O‘yin davomiyligi</small><b>${done.length?avgMin.toFixed(1).replace('.',','):'—'}</b><i>daqiqa, o‘rtacha</i></div>
+  <div class="kpi"><small>Bitta qarorga</small><b>${Q.length?Math.round(avgThink):'—'}</b><i>soniya o‘ylashadi</i></div>
+ </div>
+
+ ${days>1?`<div class="card"><h2>Kunlar bo‘yicha o‘yinlar</h2><p class="hint">Har bir ustun bitta kun</p>
+  <div class="cols">${daily.map(([d,v])=>`<div class="c${v?'':' z'}" data-tip="${dlab(d)}: ${v} ta o‘yin"><span style="height:${v/dmx*100}%"></span>${v&&(v===dmx)?`<b style="bottom:${v/dmx*100}%">${v}</b>`:''}</div>`).join('')}</div>
+  <div class="cax">${daily.map(([d],i)=>`<span>${(days-1-i)%Math.ceil(days/5)===0?dlab(d):''}</span>`).join('')}</div></div>`:''}
+
+ <div class="card"><h2>Qarorlar sifati</h2><p class="hint">Barcha tanlovlar: ${nf(tq)} ta</p>
+  ${tq?`<div class="split" role="img" aria-label="To‘g‘ri ${pct(tg/tq)}, o‘rtacha ${pct(tm/tq)}, xato ${pct(tb/tq)}"><span style="width:${tg/tq*100}%;background:var(--good)"></span><span style="width:${tm/tq*100}%;background:var(--mid)"></span><span style="width:${tb/tq*100}%;background:var(--bad)"></span></div>
+  <div class="leg"><span><i style="background:var(--good)"></i>To‘g‘ri <b>${pct(tg/tq)}</b></span><span><i style="background:var(--mid)"></i>O‘rtacha <b>${pct(tm/tq)}</b></span><span><i style="background:var(--bad)"></i>Xato <b>${pct(tb/tq)}</b></span></div>`:'<div class="empty">Hali qarorlar yo‘q</div>'}
+ </div>
+
+ <div class="card"><h2>Ojiz nuqtalar</h2><p class="hint">Qaysi instrumentlarda ko‘proq xato qilishyapti (xato / uchragan)</p>
+  ${barsHTML(weak,{max:1,cls:'bad',fmt:v=>pct(v)})}</div>
+
+ <div class="card"><h2>Eng qiyin vaziyatlar</h2><p class="hint">Ko‘pchilik xato javob tanlagan vaziyatlar</p>
+  ${hard.length?`<div>${hard.slice(0,SHOW.sit).map(h=>`<div class="sit"><b>${pct(h.p)} xato</b> <small>· ${h.n} marta uchradi · ${Math.round(h.sec)} s o‘ylashdi</small><br>${esc(h.s)}</div>`).join('')}</div>${hard.length>SHOW.sit?`<button class="more" data-more="sit">Yana ko‘rsatish</button>`:''}`:'<div class="empty">Hali yetarli ma’lumot yo‘q</div>'}</div>
+
+ <div class="card"><h2>Kuchli tomonlar</h2><p class="hint">Eng yaxshi uddalanayotgan instrumentlar</p>
+  ${barsHTML(strong,{max:1,fmt:v=>pct(v)+' to‘g‘ri'})}</div>
+
+ <div class="card funnel"><h2>Qayergacha yetib borishyapti</h2><p class="hint">${worstDrop?`Ko‘pchilik <b>${worstDrop[0]===0?'birinchi vaziyatdayoq':worstDrop[0]+'-vaziyatdan keyin'}</b> chiqib ketyapti (${worstDrop[1]} kishi)`:'Hamma oxirigacha o‘ynadi'}</p>
+  ${barsHTML(funnel,{max:games,limit:10})}</div>
+
+ <div class="card"><h2>Sohalar</h2><p class="hint">Qaysi sohani ko‘proq tanlashyapti</p>${barsHTML(count(O,x=>x.soha),{limit:10})}</div>
+ <div class="card"><h2>Bizneslar</h2><p class="hint">Eng ko‘p o‘ynalganlari</p>${barsHTML(count(O,x=>x.biz),{limit:8})}</div>
+
+ <div class="two">
+  <div class="card"><h2>Manba</h2><p class="hint">Qayerdan kelishdi</p>${barsHTML(count(O,x=>x.src),{limit:5})}</div>
+  <div class="card"><h2>Qurilma</h2><p class="hint">Nimadan o‘ynashdi</p>${barsHTML(count(O,x=>x.dev),{limit:5})}</div>
+ </div>
+ <div style="height:12px"></div>
+
+ <div class="card"><h2>So‘nggi o‘yinlar</h2><p class="hint">Har bir o‘yinchi anonim kod bilan</p>
+  <div class="list">${recent.slice(0,SHOW.games).map(x=>`<div class="row"><span class="dot" style="background:${stCol(x.st)}"></span><span class="t">${esc(x.biz)}<small>${when(x.ts)} · ${esc(stTxt(x))} · ${esc(x.dev)} · #${esc(String(x.pid).slice(0,4))}${x.n>1?' ('+x.n+'-o‘yini)':''}</small></span><span class="s">${x.ball!=null?x.ball:'—'}<small>${x.ball!=null?'ball':''}</small></span></div>`).join('')}</div>
+  ${recent.length>SHOW.games?`<button class="more" data-more="games">Yana ko‘rsatish</button>`:''}</div>
+ `}
+ <p class="foot">Ma’lumotlar Google jadvalingizdan olinadi · faqat siz ko‘rasiz</p>`;
+ bind();
+ app.querySelectorAll('[data-r]').forEach(b=>b.onclick=()=>{RANGE=b.dataset.r;try{localStorage.setItem('bs_rng',RANGE)}catch(e){}SHOW={games:8,sit:5};render()});
+ app.querySelectorAll('[data-more]').forEach(b=>b.onclick=()=>{SHOW[b.dataset.more]+=b.dataset.more==='sit'?5:10;render()});
+}
+
+/* bosilganda / hover'da tooltip */
+function showTip(el,x,y){const t=el.getAttribute('data-tip');if(!t)return;tip.textContent=t;tip.classList.add('on');const w=tip.offsetWidth,h=tip.offsetHeight;tip.style.left=Math.max(8,Math.min(innerWidth-w-8,x-w/2))+'px';tip.style.top=Math.max(8,y-h-12)+'px'}
+document.addEventListener('pointerover',e=>{const el=e.target.closest('[data-tip]');if(el&&e.pointerType==='mouse')showTip(el,e.clientX,e.clientY);else if(!el)tip.classList.remove('on')});
+document.addEventListener('pointermove',e=>{const el=e.target.closest('[data-tip]');if(el&&e.pointerType==='mouse')showTip(el,e.clientX,e.clientY)});
+document.addEventListener('click',e=>{const el=e.target.closest('[data-tip]');if(el){showTip(el,e.clientX,e.clientY);clearTimeout(window.__tt);window.__tt=setTimeout(()=>tip.classList.remove('on'),1800)}else tip.classList.remove('on')});
+document.addEventListener('visibilitychange',()=>{if(!document.hidden&&DATA)load()});
+load();
+</script>
+</body>
+</html>
