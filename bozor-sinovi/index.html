@@ -148,6 +148,7 @@ a.ig{display:block;margin-top:14px;font-weight:700;color:var(--ink)}
 .g .conseq{font-size:13px;padding:7px 10px;margin-top:8px;line-height:1.35}
 .g .next{margin-top:12px;padding:12px;font-size:15.5px;min-height:44px;border-radius:12px}
 .g .res .score{font-size:clamp(46px,13vw,64px)}.g .res .title{font-size:18px;margin:6px 0}
+.rdesc{margin:2px auto 4px;max-width:34ch;font-size:14.5px;line-height:1.4;color:var(--mut);animation:rise .45s 1.6s both}
 .g~.author{padding-top:0}
 .dlog{margin-top:14px;text-align:left}.dlog summary{font-weight:900;cursor:pointer;padding:10px 12px;border:2.5px solid var(--ink);border-radius:12px}.dlog .log{margin-top:8px}
 .story{margin-top:12px!important;background:var(--y)!important;color:#111!important;border:3px solid #111!important}
@@ -4025,13 +4026,41 @@ async function makeStory(sc,t){
  }catch(e){console.warn(e)}
  if(btn){btn.textContent='Natijani rasm qilib olish';btn.disabled=false}
 }
+/* Unvon: ball darajasi + o'yin uslubi (pul / mijoz / ishonch) */
+const RANKS={
+ top:{pul:[["Oltin kassa","Har bir qaroringiz pulga aylandi. Bunday biznesni sotib olishga navbat turadi.","💰"],["Foyda me’mori","Raqamlar bilan gaplashasiz va ular sizga bo‘ysunadi.","🧮"]],
+      mijoz:[["Navbat yaratuvchisi","Eshigingiz oldidagi navbat eng yaxshi reklamangiz bo‘ldi.","🚶"],["Mijozlar magniti","Odamlar o‘zi kelyapti va do‘stlarini ham olib kelyapti.","🧲"]],
+      ishonch:[["Brend me’mori","Odamlar sizdan mahsulot emas, ishonch sotib olishyapti.","🏛"],["Ishonch qiroli","Siz va’da berasiz, bozor esa unga ishonadi.","👑"]],
+      teng:[["Bozor qiroli","Pul ham, mijoz ham, ishonch ham sizda. Raqiblar sizdan dars olishi kerak.","👑"],["Marketing ustasi","Har bir vaziyatda o‘yinni sizning qoidangiz bilan o‘ynadingiz.","🎯"]]},
+ good:{pul:[["Hisob-kitob ustasi","Kassani to‘ldirdingiz. Endi mijozlar sevgisini ham qozonish qoldi.","🧮"],["Tejamkor strateg","Pulni sanashni bilasiz, endi uni o‘stirishni sinab ko‘ring.","♟"]],
+      mijoz:[["Mijozlar sevimlisi","Odamlar sizni yaxshi ko‘radi. Endi bu sevgini foydaga aylantirish kerak.","❤️"],["Xalq do‘koni","Oqim bor, shov-shuv bor. Narx va foydaga biroz ko‘proq e’tibor bering.","🛍"]],
+      ishonch:[["Ishonch qo‘riqchisi","Obro‘ni asradingiz. Bu uzoq muddatli eng katta boylik.","🛡"],["Halol savdogar","So‘zingizga ishonishadi. Endi shu ishonchni sotuvga aylantiring.","🤝"]],
+      teng:[["Tajribali strateg","Ko‘p vaziyatni to‘g‘ri o‘qidingiz. Bir-ikki qadam qoldi ustalikka.","♟"],["Kuchli tadbirkor","Biznesingiz mustahkam turibdi. Endi uni keyingi bosqichga olib chiqing.","🚀"],["Bozor tulkisi","Vaziyatni tez o‘qiysiz va to‘g‘ri tomonga burilasiz.","🦊"]]},
+ mid:{pul:[["Kassaga qul","Pul bor, lekin mijozlar va ishonch ortda qoldi. Bu uzoqqa bormaydi.","🔒"],["Tez foyda ovchisi","Bugungi foyda uchun ertangi mijozni qurbon qildingiz.","🏹"]],
+      mijoz:[["Chegirma qurboni","Mijoz ko‘p, lekin kassada pul yo‘q. Arzonlik sizni charchatdi.","🏷"],["Shovqinli do‘kon","Odam to‘la, foyda kam. Har bir mijoz qancha olib kelishini hisoblang.","📣"]],
+      ishonch:[["Yaxshi niyatli","Odamlar sizni hurmat qiladi, lekin hali sotib olishga shoshilmayapti.","🌱"],["Sokin brend","Obro‘ yaxshi, faqat ovozingiz bozorga yetib bormayapti.","🔕"]],
+      teng:[["Yarim yo‘ldagi tadbirkor","Na yiqildingiz, na uchdingiz. Keyingi o‘yinda dadilroq bo‘ling.","🧭"],["Ehtiyotkor toshbaqa","Xavfdan qochdingiz, lekin imkoniyatlardan ham.","🐢"],["O‘rta qator yo‘lovchisi","Hamma qarorlaringiz “yomon emas” edi. Bozorda esa “zo‘r” g‘olib bo‘ladi.","🚌"],["Ko‘tarilayotgan yulduz","Poydevor bor. Bir nechta dadil qaror va siz yuqorida bo‘lasiz.","🌤"]]},
+ low:{pul:[["Kassasi teshik","Pul kirgandan tezroq chiqib ketdi. Avval xarajatlarni yamang.","🕳"],["Qarzga botgan orzu","G‘oya bor edi, hisob-kitob yetishmadi.","📉"]],
+      mijoz:[["Bo‘sh do‘kon egasi","Eshik ochiq, lekin ichkariga hech kim kirmayapti.","🪑"],["Ko‘rinmas biznes","Bozor sizni hali payqamadi. Odamlar sizni bilmasa, sotib ham olmaydi.","👻"]],
+      ishonch:[["Ishonchsiz brend","Mijozlar bir marta keldi, ikkinchi marta qaytmadi.","🌫"],["Va’dalar ustasi","Ko‘p va’da berildi, kam bajarildi. Bozor buni kechirmaydi.","🎈"]],
+      teng:[["Bankrot yoqasida","Biznes tebranib turibdi. Yaxshi xabar: bu faqat o‘yin, qayta urinib ko‘ring.","🔥"],["Bozor shogirdi","Bozor bugun sizga dars berdi. Ertaga siz unga dars berasiz.","📚"]]}};
+function rank(sc,p,m,o){
+ const band=sc>=85?'top':sc>=60?'good':sc>=35?'mid':'low';
+ const pn=(p-30)/30,mn=(m-60)/140,on=(o-50)/40;
+ const v={pul:pn,mijoz:mn,ishonch:on},keys=Object.keys(v).sort((a,b)=>v[b]-v[a]);
+ const hi=keys[0],lo=keys[2];
+ let k;
+ if(band==='top'||band==='good')k=v[hi]-v[keys[1]]>0.2?hi:'teng';
+ else k=v[hi]-v[lo]>0.3?(band==='low'?lo:hi):'teng';
+ const arr=RANKS[band][k];return arr[Math.floor(Math.random()*arr.length)];
+}
 function end(){
  const [p,m,o]=S.st,sc=Math.max(0,Math.round(p*0.6+m*0.08+o*0.4));
- const t=sc>=85?"Marketing ustasi":sc>=60?"Kuchli tadbirkor":sc>=35?"O‘rganayotgan tadbirkor":"Bankrot yoqasida";
+ const R=rank(sc,p,m,o),t=R[0];
  const good=S.log.filter(x=>x.v==='good').length;
  AN.end(sc,t);
  const share=`Men "Bozor sinovi" o‘yinida ${S.b.name.toLowerCase()} biznesini boshqardim: ${sc} ball, "${t}". Siz ham sinab ko‘ring, @safeeruz`;
- app.innerHTML=top(S.b.name,'<span class="small">Natija</span>')+'<div class="cityw big"><div class="city big" id="city"></div>'+statsHTML()+'</div>'+`<div class="card res"><p class="small" style="margin:0">Sizning balingiz</p><div class="score" id="sc">0</div><div class="title">${t}</div>
+ app.innerHTML=top(S.b.name,'<span class="small">Natija</span>')+'<div class="cityw big"><div class="city big" id="city"></div>'+statsHTML()+'</div>'+`<div class="card res"><p class="small" style="margin:0">Sizning balingiz</p><div class="score" id="sc">0</div><div class="title">${R[2]} ${t}</div><p class="rdesc">${R[1]}</p>
  <button class="next story" id="story">Natijani rasm qilib olish</button>
  ${toolsHTML()}
  <details class="dlog"><summary>Mening ${N} ta qarorim</summary><ul class="log">${S.log.map((x,li)=>{const net=x.fx[0]*2+x.fx[1]/5+x.fx[2]/2;const c=net>3?'good':net<-3?'bad':'mid';return `<li><span class="dot" style="background:var(--${c})">${net>3?'+':net<-3?'−':'~'}</span><span style="font-size:14px">${x.t}</span></li>`}).join('')}</ul></details>
@@ -4052,7 +4081,7 @@ home();
 }
 </script>
 <script>
-const BUILD='c8';
+const BUILD='c9';
 (function(){try{const s=document.createElement('script');s.type='module';s.src='city.js?v='+BUILD;document.body.appendChild(s);
 fetch(location.pathname+'?chk='+Date.now(),{cache:'no-store'}).then(r=>r.text()).then(h=>{const m=h.match(/const BUILD='(\w+)'/);
  if(m&&m[1]!==BUILD){let k='bs_rl_'+m[1];if(!sessionStorage.getItem(k)){sessionStorage.setItem(k,1);location.replace(location.pathname+'?v='+m[1]+location.hash)}}}).catch(()=>{})}catch(e){}})();
