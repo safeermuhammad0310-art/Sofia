@@ -172,7 +172,20 @@ async function Bot(env, token) {
       "\n\n🔴 <b>To‘lamagan (" + g.qarz.length + "):</b>\n" + j(g.qarz) +
       "\n\nTo‘liq ro‘yxatlar: /faol · /sinov";
   }
-  async function onAdmin(m, t) {
+  const TUGMALAR = { "📊 Hisobot": "/hisobot", "✅ Faollar": "/faol", "🎁 Sinovdagilar": "/sinov", "👀 Obunachi nima ko‘radi": "/korish", "❓ Yordam": "/yordam" };
+  const KLAVIATURA = { keyboard: [[{ text: "📊 Hisobot" }], [{ text: "✅ Faollar" }, { text: "🎁 Sinovdagilar" }], [{ text: "👀 Obunachi nima ko‘radi" }, { text: "❓ Yordam" }]], resize_keyboard: true, is_persistent: true };
+  async function adminMenyu() {
+    if (st.menyu === 2) return;
+    await call("setMyCommands", { scope: { type: "chat", chat_id: ADMIN() }, commands: [
+      { command: "hisobot", description: "Qisqa hisobot" }, { command: "faol", description: "Faol obunachilar" },
+      { command: "sinov", description: "Bepul sinovdagilar" }, { command: "korish", description: "Obunachi nima ko‘radi" },
+      { command: "qosh", description: "Eski obunachini qo‘shish: /qosh ID 2027-01-15" }, { command: "chiqar", description: "Chiqarish: /chiqar ID" } ] });
+    st.menyu = 2;
+    await send(ADMIN(), "👇 Pastda tugmalar paydo bo‘ldi — endi buyruqlarni yozish shart emas.", { reply_markup: KLAVIATURA });
+  }
+  async function onAdmin(m, t0) {
+    await adminMenyu();
+    const t = TUGMALAR[t0] || t0;
     const a = t.split(/\s+/).filter(Boolean), chat = m.chat.id;
     if (a[0] === "/hisobot") return send(chat, hisobot());
     if (a[0] === "/faol") { const g = guruhlar(); return send(chat, "✅ <b>Faol obunachilar (" + g.faol.length + "):</b>\n" + (g.faol.join("\n") || "—")); }
@@ -196,7 +209,7 @@ async function Bot(env, token) {
       if (st.users[a[1]]) st.users[a[1]].holat = "chiqarildi";
       return send(chat, "🚪 Chiqarildi: ID " + a[1]);
     }
-    return send(chat, YORDAM);
+    return send(chat, YORDAM, { reply_markup: KLAVIATURA });
   }
 
   async function onUpdate(u) {
@@ -205,7 +218,7 @@ async function Bot(env, token) {
       if (m.chat.type === "channel" && m.new_chat_member.status === "administrator") {
         st.channel = m.chat.id;
         if (!st.admin) st.admin = m.from.id;
-        await send(ADMIN(), "✅ Kanal ulandi: <b>" + esc(m.chat.title) + "</b>\nSiz bot egasisiz.\n\n" + YORDAM);
+        await send(ADMIN(), "✅ Kanal ulandi: <b>" + esc(m.chat.title) + "</b>\nSiz bot egasisiz.\n\n" + YORDAM, { reply_markup: KLAVIATURA });
       }
       return;
     }
