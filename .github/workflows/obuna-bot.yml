@@ -29,7 +29,7 @@ jobs:
 
       - name: Botni ishga tushirish
         env:
-          BOT_TOKEN: ${{ secrets.BOT_TOKEN }}
+          BOT_TOKEN: ${{ secrets.SAFEERUZ_BOT }}
           KARTA: ${{ secrets.KARTA }}
         run: python3 obuna-bot/bot.py
 
