@@ -150,6 +150,16 @@ a.ig{display:block;margin-top:14px;font-weight:700;color:var(--ink)}
 .g .res .score{font-size:clamp(46px,13vw,64px)}.g .res .title{font-size:18px;margin:6px 0}
 .rdesc{margin:2px auto 4px;max-width:34ch;font-size:14.5px;line-height:1.4;color:var(--mut);animation:rise .45s 1.6s both}
 .g~.author{padding-top:0}
+.miss{margin-top:16px;text-align:left}
+.mc{border:2.5px solid var(--ink);border-radius:14px;padding:12px;margin-bottom:10px;background:var(--card)}
+.mc.more{display:none}
+.mq{margin:0 0 8px;font-size:14.5px;line-height:1.4}
+.mx,.mok{margin:0 0 6px;font-size:14px;line-height:1.4;padding:8px 10px;border-radius:10px}
+.mx{background:color-mix(in srgb,var(--bad) 10%,var(--card))}
+.mok{background:color-mix(in srgb,var(--good) 14%,var(--card))}
+.mx span,.mok span{display:block;font-size:11.5px;font-weight:900;text-transform:uppercase;letter-spacing:.04em;margin-bottom:2px}
+.mx span{color:var(--bad)}.mok span{color:var(--good)}
+.mw{margin:6px 0 8px;font-size:13.5px;color:var(--mut);line-height:1.4}
 .dlog{margin-top:14px;text-align:left}.dlog summary{font-weight:900;cursor:pointer;padding:10px 12px;border:2.5px solid var(--ink);border-radius:12px}.dlog .log{margin-top:8px}
 .story{margin-top:12px!important;background:var(--y)!important;color:#111!important;border:3px solid #111!important}
 .tools{margin-top:14px;text-align:left}.th{margin:10px 0 6px;font-weight:900;font-size:14px}
@@ -3962,7 +3972,8 @@ function choose(i){
  const prev=S.st.slice();
  S.st=[S.st[0]+fx[0],Math.max(0,S.st[1]+fx[1]),Math.min(100,Math.max(0,S.st[2]+fx[2]))];
  {const net=fx[0]*2+fx[1]/5+fx[2]/2;S.streak=net>3?(S.streak||0)+1:0}
- S.d=fx;S.log.push({s:strip(fill(n.s,S.b)),v,tool,w,fx,t:fill(t,S.b)});
+ S.d=fx;{const sc_=o=>o[1][0]*2+o[1][1]/5+o[1][2]/2;let best=S.cur[0];for(const o of S.cur)if(sc_(o)>sc_(best))best=o;const mine=S.cur[i];
+ S.log.push({s:strip(fill(n.s,S.b)),v,tool,w,fx,t:fill(t,S.b),gap:sc_(best)-sc_(mine),bt:best===mine?'':fill(best[0],S.b),bw:best[4]||'',btool:best[3]||''})}
  {const net=fx[0]*2+fx[1]/5+fx[2]/2;AN.q(strip(fill(n.s,S.b)),v||(net>3?'good':net<-3?'bad':'mid'),tool,fill(t,S.b))}
  let warn='';
  if(S.step<N-1){
@@ -3987,6 +3998,15 @@ function choose(i){
 }
 
 
+function missHTML(){
+ const ms=S.log.map((x,k)=>Object.assign({k},x)).filter(x=>x.bt&&x.gap>2).sort((a,b)=>b.gap-a.gap);
+ if(!ms.length)return `<div class="miss"><p class="th">Qayerda adashdim?</p><p class="small" style="margin:0">Har bir vaziyatda eng kuchli yo‘lni tanladingiz. Zo‘r!</p></div>`;
+ const first=s=>{const m=s.match(/^.*?[.!?](\s|$)/);return (m?m[0]:s).trim()};
+ const card=(x,i)=>`<div class="mc${i>=3?' more':''}"><p class="mq"><b>${x.k+1}-vaziyat.</b> ${first(x.s)}</p>
+  <p class="mx"><span>Siz</span>${x.t}</p><p class="mok"><span>Kuchliroq yo‘l</span>${x.bt}</p>
+  ${x.bw?`<p class="mw">${x.bw}</p>`:''}${x.btool?`<span class="tchip lr" style="animation:none">${x.btool}</span>`:''}</div>`;
+ return `<div class="miss"><p class="th">Qayerda adashdim? <span class="small">(${ms.length} ta qaror)</span></p>${ms.map(card).join('')}${ms.length>3?`<button class="ghost sm" id="mmore" style="width:100%;margin-top:4px">Yana ${ms.length-3} tasini ko‘rish</button>`:''}</div>`;
+}
 function toolsHTML(){
  const net=x=>x.fx[0]*2+x.fx[1]/5+x.fx[2]/2;
  const uniq=a=>[...new Set(a.map(x=>x.tool).filter(Boolean))];
@@ -4077,6 +4097,7 @@ function end(){
  const share=`Men "Bozor sinovi" o‘yinida ${S.b.name.toLowerCase()} biznesini boshqardim: ${sc} ball, "${t}". Siz ham sinab ko‘ring, @safeeruz`;
  app.innerHTML=top(S.b.name,'<span class="small">Natija</span>')+'<div class="cityw big"><div class="city big" id="city"></div>'+statsHTML()+'</div>'+`<div class="card res"><p class="small" style="margin:0">Sizning balingiz</p><div class="score" id="sc">0</div><div class="title">${R[2]} ${t}</div><p class="rdesc">${R[1]}</p>
  <button class="next story" id="story">📸 Story uchun natija kartasi</button>
+ ${missHTML()}
  ${toolsHTML()}
  <details class="dlog"><summary>Mening ${N} ta qarorim</summary><ul class="log">${S.log.map((x,li)=>{const net=x.fx[0]*2+x.fx[1]/5+x.fx[2]/2;const c=net>3?'good':net<-3?'bad':'mid';return `<li><span class="dot" style="background:var(--${c})">${net>3?'+':net<-3?'−':'~'}</span><span style="font-size:14px">${x.t}</span></li>`}).join('')}</ul></details>
  <button class="ghost" id="again" style="width:100%;margin-top:12px">Shu biznesni qayta o‘ynash</button>
@@ -4085,6 +4106,7 @@ function end(){
  city();setTimeout(()=>play$('end'),300);
  countUp(document.getElementById('sc'),sc);if(sc>=60)setTimeout(()=>coinBurst(document.getElementById('sc'),16),1200);
  document.getElementById('story').onclick=()=>makeStory(sc,R);
+ {const mm=document.getElementById('mmore');if(mm)mm.onclick=()=>{app.querySelectorAll('.mc.more').forEach(e=>e.classList.remove('more'));mm.remove()}}
  document.getElementById('again').onclick=()=>start(S.ci,S.bi);
  document.getElementById('home').onclick=home;
  document.getElementById('qnext').onclick=()=>{play$('tap');quickStart()};
@@ -4094,7 +4116,7 @@ home();
 }
 </script>
 <script>
-const BUILD='d3';
+const BUILD='d4';
 (function(){try{const s=document.createElement('script');s.type='module';s.src='city.js?v='+BUILD;document.body.appendChild(s);
 fetch(location.pathname+'?chk='+Date.now(),{cache:'no-store'}).then(r=>r.text()).then(h=>{const m=h.match(/const BUILD='(\w+)'/);
  if(m&&m[1]!==BUILD){let k='bs_rl_'+m[1];if(!sessionStorage.getItem(k)){sessionStorage.setItem(k,1);location.replace(location.pathname+'?v='+m[1]+location.hash)}}}).catch(()=>{})}catch(e){}})();
