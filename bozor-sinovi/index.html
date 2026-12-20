@@ -3783,7 +3783,7 @@ const VERD={good:["To‘g‘ri qaror","✓"],mid:["O‘rtacha","~"],bad:["Xato q
 const app=document.getElementById('app');
 let S=null;
 /* ===== Statistika: anonim, Google Sheets'ga yuboriladi ===== */
-const STAT_URL='';
+const STAT_URL='https://script.google.com/macros/s/AKfycbwCoLsiflyuFSM6NxYINREsRskFYbWB_FiA4aewrrIB6IFSDU9mOeDaMy2dT1qHyc3fig/exec';
 const AN=(()=>{
  let pid='',ng=0;try{pid=localStorage.getItem('bs_pid')||'';if(!pid){pid=Math.random().toString(36).slice(2,10);localStorage.setItem('bs_pid',pid)}ng=+(localStorage.getItem('bs_ng')||0)}catch(e){}
  const ua=navigator.userAgent;
@@ -4035,7 +4035,7 @@ home();
 }
 </script>
 <script>
-const BUILD='c4';
+const BUILD='c5';
 (function(){try{const s=document.createElement('script');s.type='module';s.src='city.js?v='+BUILD;document.body.appendChild(s);
 fetch(location.pathname+'?chk='+Date.now(),{cache:'no-store'}).then(r=>r.text()).then(h=>{const m=h.match(/const BUILD='(\w+)'/);
  if(m&&m[1]!==BUILD){let k='bs_rl_'+m[1];if(!sessionStorage.getItem(k)){sessionStorage.setItem(k,1);location.replace(location.pathname+'?v='+m[1]+location.hash)}}}).catch(()=>{})}catch(e){}})();
