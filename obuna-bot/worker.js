@@ -94,8 +94,10 @@ async function Bot(env, token) {
     await call("unbanChatMember", { chat_id: CH(), user_id: Number(uid), only_if_banned: true });
     return call("createChatInviteLink", { chat_id: CH(), member_limit: 1, name: label, expire_date: now() + 2 * DAY });
   }
-  const tolov = () => "Kanalda qolish uchun " + som(NARX) + " ni shu kartaga o‘tkazing:\n<code>" + esc(KARTA) +
-    "</code>\n\nSo‘ng to‘lov chekini (skrinshot) shu botga yuboring.";
+  const km = KARTA.match(/^([\d\s-]{12,}?)\s+(\D.*)$/);
+  const kartaHtml = km ? "<code>" + esc(km[1].trim()) + "</code>\n" + esc(km[2].trim()) : "<code>" + esc(KARTA) + "</code>";
+  const tolov = () => "Kanalda qolish uchun " + som(NARX) + " ni shu kartaga o‘tkazing:\n\n💳 " + kartaHtml +
+    "\n\n<i>(Karta raqami ustiga bossangiz, nusxalanadi)</i>\n\nSo‘ng to‘lov chekini (skrinshot) shu botga yuboring.";
   function welcome(r) {
     let s;
     if ((r.holat === "faol" || r.holat === "sinov") && r.end)
