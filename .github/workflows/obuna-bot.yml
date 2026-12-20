@@ -1,0 +1,43 @@
+name: Obuna bot
+
+on:
+  schedule:
+    - cron: '*/5 * * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: obuna-bot
+  cancel-in-progress: false
+
+jobs:
+  run:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Ma'lumotni yuklash
+        run: |
+          mkdir -p /tmp/botdata
+          if git ls-remote --exit-code --heads origin bot-data >/dev/null 2>&1; then
+            git fetch -q --depth 1 origin bot-data
+            git show FETCH_HEAD:data.enc > /tmp/botdata/data.enc
+          fi
+
+      - name: Botni ishga tushirish
+        env:
+          BOT_TOKEN: ${{ secrets.BOT_TOKEN }}
+          KARTA: ${{ secrets.KARTA }}
+        run: python3 obuna-bot/bot.py
+
+      - name: Ma'lumotni saqlash
+        run: |
+          if [ -f /tmp/botdata/changed ]; then
+            BLOB=$(git hash-object -w /tmp/botdata/data.enc)
+            TREE=$(printf '100644 blob %s\tdata.enc\n' "$BLOB" | git mktree)
+            COMMIT=$(git -c user.name=obuna-bot -c user.email=obuna-bot@users.noreply.github.com commit-tree "$TREE" -m "bot data")
+            git push -fq origin "$COMMIT:refs/heads/bot-data"
+          fi
