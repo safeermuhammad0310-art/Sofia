@@ -41,12 +41,37 @@ jobs:
         run: |
           printf '%s' "$BOT_TOKEN" | npx -y wrangler@4 secret put BOT_TOKEN
           printf '%s' "$KARTA" | npx -y wrangler@4 secret put KARTA
+      - name: Eski ma'lumotni ko'chirish
+        env:
+          BOT_TOKEN: ${{ secrets.SAFEERUZ_BOT }}
+        run: |
+          KVID=$(grep -A2 kv_namespaces wrangler.toml | grep -oE '[0-9a-f]{32}')
+          if npx -y wrangler@4 kv key get state --namespace-id "$KVID" --remote >/dev/null 2>&1; then echo "KV'da ma'lumot bor"; exit 0; fi
+          git fetch -q --depth 1 origin bot-data || { echo "eski ma'lumot yo'q"; exit 0; }
+          git show FETCH_HEAD:data.enc > /tmp/data.enc
+          export BOT_TOKEN=$(python3 -c "import os,re;r=re.sub(r'\s+','',os.environ['BOT_TOKEN']);print(re.search(r'\d{6,}:[A-Za-z0-9_-]{30,}',r).group(0))")
+          if openssl enc -d -aes-256-cbc -pbkdf2 -pass env:BOT_TOKEN -in /tmp/data.enc -out /tmp/state.json 2>/dev/null; then
+            python3 -c "import json;d=json.load(open('/tmp/state.json'));d.pop('offset',None);json.dump(d,open('/tmp/state.json','w'));print('admin:',bool(d.get('admin')),'kanal:',bool(d.get('channel')),'odamlar:',len(d.get('users',{})))"
+            npx -y wrangler@4 kv key put state --path /tmp/state.json --namespace-id "$KVID" --remote
+          else echo "eski ma'lumotni ochib bo'lmadi"; fi
       - name: Telegram'ga ulash
+        env:
+          BOT_TOKEN: ${{ secrets.SAFEERUZ_BOT }}
         run: |
           URL=$(grep -oE 'https://[a-zA-Z0-9.-]+\.workers\.dev' deploy.log | head -1)
           echo "Worker: $URL"
-          sleep 5
-          curl -s "$URL/setup"; echo
+          python3 - "$URL" << 'PY'
+          import hashlib, json, os, re, sys, urllib.request
+          raw = re.sub(r"\s+", "", os.environ["BOT_TOKEN"])
+          tok = re.search(r"\d{6,}:[A-Za-z0-9_-]{30,}", raw).group(0)
+          sec = hashlib.sha256(("obuna:" + tok).encode()).hexdigest()[:48]
+          body = json.dumps({"url": sys.argv[1] + "/tg", "secret_token": sec, "max_connections": 1,
+                             "allowed_updates": ["message", "callback_query", "my_chat_member"]}).encode()
+          r = urllib.request.urlopen(urllib.request.Request("https://api.telegram.org/bot" + tok + "/setWebhook", body, {"Content-Type": "application/json"}))
+          print(r.read().decode())
+          info = urllib.request.urlopen("https://api.telegram.org/bot" + tok + "/getWebhookInfo").read().decode()
+          print(re.sub(r"bot\d+:[A-Za-z0-9_-]+", "bot***", info))
+          PY
       - name: Eski GitHub botini o'chirish
         env:
           GH_TOKEN: ${{ github.token }}
