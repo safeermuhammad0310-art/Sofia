@@ -81,7 +81,9 @@ async function Bot(env, token) {
   const ADMIN = () => st.admin, CH = () => st.channel;
 
   const YORDAM = "🛠 <b>Admin buyruqlari</b>\n\n" +
-    "/hisobot — kim to‘ladi, kim sinovda, kim qarzdor, shu oylik tushum\n" +
+    "/hisobot — qisqa hisobot: sonlar, muddati yaqinlar, to‘lamaganlar, tushum\n" +
+    "/faol — barcha faol obunachilar ro‘yxati\n" +
+    "/sinov — bepul sinovdagilar ro‘yxati\n" +
     "/korish — obunachi ko‘radigan xabarlar va karta raqami\n" +
     "/qosh ID 2027-01-15 — eski obunachini qo‘shish (shu sanagacha to‘lagan)\n" +
     "/chiqar ID — obunachini kanaldan chiqarish\n\n" +
@@ -145,28 +147,36 @@ async function Bot(env, token) {
     }
     await send(ADMIN(), "✅ Tasdiqlandi: " + esc(r.name) + " — " + fmt(r.end) + " gacha");
   }
-  function hisobot() {
-    const t = now(), faol = [], yaqin = [], qarz = [], sinov = [];
-    for (const r of Object.values(st.users)) {
+  function guruhlar() {
+    const t = now(), g = { faol: [], yaqin: [], qarz: [], sinov: [] };
+    for (const [id, r] of Object.entries(st.users)) {
       if (!r.end) continue;
       const line = "• " + esc(r.name) + (r.username ? " @" + esc(r.username) : "") + " — " + fmt(r.end);
-      if (r.holat === "sinov") sinov.push(line);
+      if (r.holat === "sinov") g.sinov.push(line);
       else if (r.holat === "faol") {
-        if (r.end < t) qarz.push(line);
-        else { faol.push(line); if (r.end - t <= ESLATMA_KUN * DAY) yaqin.push(line); }
+        if (r.end < t) g.qarz.push(line);
+        else { g.faol.push(line); if (r.end - t <= ESLATMA_KUN * DAY) g.yaqin.push(line); }
       }
     }
+    return g;
+  }
+  function hisobot() {
+    const t = now(), g = guruhlar();
     const oy = st.payments.filter((p) => ym(p.t) === ym(t));
     const j = (x) => x.join("\n") || "—";
-    return "📊 <b>Hisobot</b>\n\n✅ Faol (" + faol.length + "):\n" + j(faol) +
-      "\n\n🎁 Bepul sinovda (" + sinov.length + "):\n" + j(sinov) +
-      "\n\n⏰ Muddati yaqin (" + yaqin.length + "):\n" + j(yaqin) +
-      "\n\n🔴 To‘lamagan (" + qarz.length + "):\n" + j(qarz) +
-      "\n\n💰 Shu oy: " + oy.length + " ta to‘lov = <b>" + som(oy.reduce((a, p) => a + p.sum, 0)) + "</b>";
+    return "📊 <b>Hisobot</b>\n\n" +
+      "✅ Faol obunachilar: <b>" + g.faol.length + "</b>\n" +
+      "🎁 Bepul sinovda: <b>" + g.sinov.length + "</b>\n" +
+      "💰 Shu oy: " + oy.length + " ta to‘lov = <b>" + som(oy.reduce((a, p) => a + p.sum, 0)) + "</b>\n\n" +
+      "⏰ <b>Muddati yaqin (" + g.yaqin.length + "):</b>\n" + j(g.yaqin) +
+      "\n\n🔴 <b>To‘lamagan (" + g.qarz.length + "):</b>\n" + j(g.qarz) +
+      "\n\nTo‘liq ro‘yxatlar: /faol · /sinov";
   }
   async function onAdmin(m, t) {
     const a = t.split(/\s+/).filter(Boolean), chat = m.chat.id;
     if (a[0] === "/hisobot") return send(chat, hisobot());
+    if (a[0] === "/faol") { const g = guruhlar(); return send(chat, "✅ <b>Faol obunachilar (" + g.faol.length + "):</b>\n" + (g.faol.join("\n") || "—")); }
+    if (a[0] === "/sinov") { const g = guruhlar(); return send(chat, "🎁 <b>Bepul sinovda (" + g.sinov.length + "):</b>\n" + (g.sinov.join("\n") || "—")); }
     if (a[0] === "/korish") {
       await send(chat, "👀 Obunachi botga kirganda shuni ko‘radi:");
       await send(chat, "👋 Assalomu alaykum!\n\nYopiq kanalni <b>" + SINOV_KUN + " kun bepul</b> sinab ko‘ring. Keyin obuna: <b>" + som(NARX) + " / oy</b>.");
