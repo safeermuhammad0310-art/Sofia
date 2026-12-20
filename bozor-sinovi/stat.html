@@ -112,6 +112,7 @@ async function load(){
 function bind(){const b=document.getElementById('ref');if(b)b.onclick=()=>{b.textContent='…';load()}}
 
 const DAY=864e5;
+const T=v=>typeof v==='number'?v:(Date.parse(v)||0);
 function startOf(d){const x=new Date(d);x.setHours(0,0,0,0);return x.getTime()}
 function inRange(ts){if(RANGE==='all')return true;const now=Date.now();if(RANGE==='1')return ts>=startOf(now);return ts>=startOf(now)-(+RANGE-1)*DAY}
 
@@ -123,9 +124,9 @@ function barsHTML(list,{max,limit=6,unit='',cls='',fmt}={}){
 }
 
 function render(warn){
- const O=DATA.o.map(r=>({id:r[0],ts:+r[1],pid:r[2],n:+r[3],soha:r[4],biz:r[5],dev:r[6],src:r[7],st:r[8],step:+r[9]||0,min:+r[10]||0,ball:r[11]===''?null:+r[11],unvon:r[12],g:+r[16]||0,m:+r[17]||0,b:+r[18]||0,ism:r[19]||'',tg:r[20]||''})).filter(x=>x.soha!=='Sinov'&&inRange(x.ts));
+ const O=DATA.o.map(r=>({id:r[0],ts:T(r[1]),pid:r[2],n:+r[3],soha:r[4],biz:r[5],dev:r[6],src:r[7],st:r[8],step:+r[9]||0,min:+r[10]||0,ball:r[11]===''?null:+r[11],unvon:r[12],g:+r[16]||0,m:+r[17]||0,b:+r[18]||0,ism:r[19]||'',tg:r[20]||''})).filter(x=>x.soha!=='Sinov'&&inRange(x.ts));
  const ids=new Set(O.map(x=>x.id));
- const Q=DATA.q.map(r=>({ts:+r[0],id:r[1],step:+r[2],s:r[3],v:r[4],tool:r[5],sec:+r[6]||0,bad:+r[7]||0})).filter(x=>ids.has(x.id));
+ const Q=DATA.q.map(r=>({ts:T(r[0]),id:r[1],step:+r[2],s:r[3],v:r[4],tool:r[5],sec:+r[6]||0,bad:+r[7]||0})).filter(x=>ids.has(x.id));
  const games=O.length,players=new Set(O.map(x=>x.pid)).size;
  const done=O.filter(x=>x.st==='Tugatdi'),doneP=games?done.length/games:0;
  const avgMin=done.length?done.reduce((a,x)=>a+x.min,0)/done.length:0;
