@@ -2275,7 +2275,7 @@ sit("Qishda kunora 3–4 soatdan elektr o‘chyapti. Aynan shu soatlarda buyurtm
 sit("Ramazon oyi boshlandi. Kunduzgi savdo 40% tushdi, iftordan keyin esa hamma bir vaqtda keladi va navbat paydo bo‘ladi.",
  g("Ish vaqtini kechga suraman, iftorga oldindan buyurtma qabul qilib, iftordan keyingi 2 soatga qo‘shimcha xodim qo‘yaman","Talab vaqtini boshqarish","Kunduzgi bo‘sh soatlarda xarajat kamaydi, kechki cho‘qqida esa hech kim navbatda kutib qolmadi. Oy oxirida savdo hatto oshdi.",[8,25,10]),
  md("Kunduzi chegirma e'lon qilib, savdoni tenglashtirishga harakat qilaman","Chegirma tuzog‘i","Chegirma kunduzgi savdoni biroz oshirdi, lekin asosiy muammo, ya'ni kechki navbat yechilmadi.",[-2,10,0]),
- bd("Hech narsani o‘zgartirmayman, bir oydan keyin baribir hammasi joyiga tushadi","Mavsumiylik","Kechki navbatlar sababli mijozlar raqiblarga ketdi. Bir oylik eng serdaromad payt boy berildi.",[-3,-15,-5])),
+ bd("Odatdagi ish tartibini saqlayman: bir oydan keyin baribir hammasi joyiga tushadi","Mavsumiylik","Kechki navbatlar sababli mijozlar raqiblarga ketdi. Bir oylik eng serdaromad payt boy berildi.",[-3,-15,-5])),
 sit("Soliq inspektori tekshiruvga keldi va onlayn kassadan o‘tmagan bir nechta savdoni topdi. Mahalliy Telegram kanalda bu haqda xabar chiqdi.",
  g("Jarimani to‘layman, hamma savdoni kassadan o‘tkazaman va mijozlarga chek bilan birga keshbek beraman","Shaffoflik + xizmatni tiklash","Jarima og‘ir bo‘ldi, lekin chek bilan keshbek mijozlarga “bu yer endi qonuniy” degan signal berdi. Xabar tez unutildi.",[-6,10,15]),
  md("Jarimani to‘layman va hech narsa demayman, xabar o‘z-o‘zidan unutiladi","Ishonch","Muammo yopildi, lekin kanal o‘quvchilari sizni “chek bermaydigan joy” deb eslab qoldi.",[-5,-5,-5]),
@@ -3921,7 +3921,7 @@ function play(){
  const n=S.seq[S.step];
  const isC=/^(Oqibat|Ogohlantirish):/.test(n.s);const txt=strip(fill(n.s,S.b));
  app.innerHTML=head()+`<div class="card${isC?' warn':''}">${isC?`<span class="alert">⚠ ${n.s.startsWith('Ogoh')?'Ogohlantirish':'Oqibat'}</span>`:''}<h2>${txt}</h2>
- <div class="opts">${(S.cur=n.o.length>=4?n.o.slice():n.o.concat([ALT[Math.floor(Math.random()*ALT.length)]]),shuffle([...S.cur.keys()])).map(i=>`<button class="opt" data-i="${i}">${fill(S.cur[i][0],S.b)}</button>`).join('')}</div></div>`;
+ <div class="opts">${(S.cur=n.o.slice(),shuffle([...S.cur.keys()])).map(i=>`<button class="opt" data-i="${i}">${fill(S.cur[i][0],S.b)}</button>`).join('')}</div></div>`;
  document.getElementById('quit').onclick=home;
  if(document.activeElement&&document.activeElement.blur)document.activeElement.blur();
  city();bindSnd();
@@ -3956,7 +3956,9 @@ function nextP(warn){if(S.step>=N-1)return'';const nx=S.seq[S.step+1];if(!nx)ret
  if(warn)return `<p class="conseq">⚠ <b>${first(nx.s)}</b></p>`;
  return ''}
 function choose(i){
- const n=S.seq[S.step],[t,fx,v,tool,w]=S.cur[i];
+ const n=S.seq[S.step],[t,fx0,v,tool,w]=S.cur[i];
+ /* hech narsa o'zgarmaydigan javob ham bepul emas: vaqt o'tdi, raqib oldinga ketdi */
+ const fx=fx0[0]||fx0[1]||fx0[2]?fx0:(v==='good'?[1,5,3]:[0,-5,-3]);
  const prev=S.st.slice();
  S.st=[S.st[0]+fx[0],Math.max(0,S.st[1]+fx[1]),Math.min(100,Math.max(0,S.st[2]+fx[2]))];
  {const net=fx[0]*2+fx[1]/5+fx[2]/2;S.streak=net>3?(S.streak||0)+1:0}
@@ -4081,7 +4083,7 @@ home();
 }
 </script>
 <script>
-const BUILD='c9';
+const BUILD='d1';
 (function(){try{const s=document.createElement('script');s.type='module';s.src='city.js?v='+BUILD;document.body.appendChild(s);
 fetch(location.pathname+'?chk='+Date.now(),{cache:'no-store'}).then(r=>r.text()).then(h=>{const m=h.match(/const BUILD='(\w+)'/);
  if(m&&m[1]!==BUILD){let k='bs_rl_'+m[1];if(!sessionStorage.getItem(k)){sessionStorage.setItem(k,1);location.replace(location.pathname+'?v='+m[1]+location.hash)}}}).catch(()=>{})}catch(e){}})();
