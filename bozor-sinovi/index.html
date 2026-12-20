@@ -3797,7 +3797,8 @@ const AN=(()=>{
  return{
   start(){ng++;try{localStorage.setItem('bs_ng',ng)}catch(e){}
    S.g=pid+'-'+Date.now().toString(36);S.t0=Date.now();
-   send({e:'start',g:S.g,n:ng,soha:S.c.name,biznes:S.b.name,dev,src})},
+   let ism='',tg='';try{const u=window.Telegram&&Telegram.WebApp&&Telegram.WebApp.initDataUnsafe&&Telegram.WebApp.initDataUnsafe.user;if(u){ism=[u.first_name,u.last_name].filter(Boolean).join(' ');tg=u.username||''}}catch(e){}
+   send({e:'start',g:S.g,n:ng,soha:S.c.name,biznes:S.b.name,dev,src:(ism||tg)&&src==='Noma’lum'?'Telegram bot':src,ism,tg})},
   q(n,v,tool,t){if(!S||!S.g)return;send({e:'q',g:S.g,soha:S.c.name,biznes:S.b.name,step:S.step+1,s:n.slice(0,300),t:t.slice(0,300),v,tool:tool||'',fikr:Math.round((Date.now()-(S.ts||S.t0))/1000),sec:sec(),st:S.st})},
   end(ball,unvon){if(!S||!S.g)return;S.done=1;send({e:'end',g:S.g,ball,unvon,sec:sec(),st:S.st})},
   quit(){if(!S||!S.g||S.done)return;S.done=1;send({e:'quit',g:S.g,step:S.step,sec:sec()})}
@@ -3859,7 +3860,7 @@ function home(){
  <p class="small" style="margin:18px 0 0">${CATS.length} ta soha · ${CATS.reduce((a,c)=>a+c.biz.length,0)} ta biznes</p><div class="biz">${CATS.map((c,i)=>`<button class="bizbtn" data-c="${i}" style="--i:${i}"><span class="ico">${ICONS[c.k]}</span><span><b>${c.name}</b><span class="small">${c.biz.length} ta biznes · ${c.sub}</span></span></button>`).join('')}</div>
 
  <div class="rules"><div><b>30 mln so‘m</b>boshlang‘ich pul</div><div><b>10 vaziyat</b>har birida 3 ta yo‘l</div><div><b>Ball</b>pul, mijoz va ishonchdan</div></div>
- <p class="small" style="margin-top:18px">Barcha vaziyatlar va raqamlar o‘ylab topilgan, ular o‘quv maqsadida. O‘yin statistikasi anonim yig‘iladi.</p>`;
+ <p class="small" style="margin-top:18px">Barcha vaziyatlar va raqamlar o‘ylab topilgan, ular o‘quv maqsadida. O‘yin natijalari statistika uchun saqlanadi.</p>`;
  app.querySelectorAll('[data-c]').forEach(b=>b.onclick=()=>pickBiz(+b.dataset.c));
  window.scrollTo({top:0});
 }
@@ -4035,7 +4036,7 @@ home();
 }
 </script>
 <script>
-const BUILD='c5';
+const BUILD='c6';
 (function(){try{const s=document.createElement('script');s.type='module';s.src='city.js?v='+BUILD;document.body.appendChild(s);
 fetch(location.pathname+'?chk='+Date.now(),{cache:'no-store'}).then(r=>r.text()).then(h=>{const m=h.match(/const BUILD='(\w+)'/);
  if(m&&m[1]!==BUILD){let k='bs_rl_'+m[1];if(!sessionStorage.getItem(k)){sessionStorage.setItem(k,1);location.replace(location.pathname+'?v='+m[1]+location.hash)}}}).catch(()=>{})}catch(e){}})();

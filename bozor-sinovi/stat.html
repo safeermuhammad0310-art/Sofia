@@ -123,7 +123,7 @@ function barsHTML(list,{max,limit=6,unit='',cls='',fmt}={}){
 }
 
 function render(warn){
- const O=DATA.o.map(r=>({id:r[0],ts:+r[1],pid:r[2],n:+r[3],soha:r[4],biz:r[5],dev:r[6],src:r[7],st:r[8],step:+r[9]||0,min:+r[10]||0,ball:r[11]===''?null:+r[11],unvon:r[12],g:+r[16]||0,m:+r[17]||0,b:+r[18]||0})).filter(x=>x.soha!=='Sinov'&&inRange(x.ts));
+ const O=DATA.o.map(r=>({id:r[0],ts:+r[1],pid:r[2],n:+r[3],soha:r[4],biz:r[5],dev:r[6],src:r[7],st:r[8],step:+r[9]||0,min:+r[10]||0,ball:r[11]===''?null:+r[11],unvon:r[12],g:+r[16]||0,m:+r[17]||0,b:+r[18]||0,ism:r[19]||'',tg:r[20]||''})).filter(x=>x.soha!=='Sinov'&&inRange(x.ts));
  const ids=new Set(O.map(x=>x.id));
  const Q=DATA.q.map(r=>({ts:+r[0],id:r[1],step:+r[2],s:r[3],v:r[4],tool:r[5],sec:+r[6]||0,bad:+r[7]||0})).filter(x=>ids.has(x.id));
  const games=O.length,players=new Set(O.map(x=>x.pid)).size;
@@ -205,8 +205,8 @@ function render(warn){
  </div>
  <div style="height:12px"></div>
 
- <div class="card"><h2>So‘nggi o‘yinlar</h2><p class="hint">Har bir o‘yinchi anonim kod bilan</p>
-  <div class="list">${recent.slice(0,SHOW.games).map(x=>`<div class="row"><span class="dot" style="background:${stCol(x.st)}"></span><span class="t">${esc(x.biz)}<small>${when(x.ts)} · ${esc(stTxt(x))} · ${esc(x.dev)} · #${esc(String(x.pid).slice(0,4))}${x.n>1?' ('+x.n+'-o‘yini)':''}</small></span><span class="s">${x.ball!=null?x.ball:'—'}<small>${x.ball!=null?'ball':''}</small></span></div>`).join('')}</div>
+ <div class="card"><h2>So‘nggi o‘yinlar</h2><p class="hint">Telegram bot orqali kirganlar ismi bilan, qolganlar anonim kod bilan</p>
+  <div class="list">${recent.slice(0,SHOW.games).map(x=>`<div class="row"><span class="dot" style="background:${stCol(x.st)}"></span><span class="t">${esc(x.biz)}<small>${when(x.ts)} · ${esc(stTxt(x))} · ${esc(x.dev)} · ${x.ism||x.tg?esc([x.ism,x.tg].filter(Boolean).join(' ')):'#'+esc(String(x.pid).slice(0,4))}${x.n>1?' ('+x.n+'-o‘yini)':''}</small></span><span class="s">${x.ball!=null?x.ball:'—'}<small>${x.ball!=null?'ball':''}</small></span></div>`).join('')}</div>
   ${recent.length>SHOW.games?`<button class="more" data-more="games">Yana ko‘rsatish</button>`:''}</div>
  `}
  <p class="foot">Ma’lumotlar Google jadvalingizdan olinadi · faqat siz ko‘rasiz</p>`;
