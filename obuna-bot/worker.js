@@ -67,7 +67,17 @@ async function Bot(env, token) {
   const before = JSON.stringify(st);
   const KARTA = String(env.KARTA || "").trim() || "[karta raqami kiritilmagan]";
   const call = (m, d) => tg(token, m, d);
-  const send = (chat, text, extra) => chat == null ? null : call("sendMessage", Object.assign({ chat_id: chat, text, parse_mode: "HTML" }, extra || {}));
+  async function send(chat, text, extra) {
+    if (chat == null) return null;
+    let res = null, rest = String(text);
+    while (rest.length > 3900) {
+      const cut = rest.lastIndexOf("\n", 3900) > 0 ? rest.lastIndexOf("\n", 3900) : 3900;
+      await call("sendMessage", { chat_id: chat, text: rest.slice(0, cut), parse_mode: "HTML" });
+      rest = rest.slice(cut);
+    }
+    res = await call("sendMessage", Object.assign({ chat_id: chat, text: rest, parse_mode: "HTML" }, extra || {}));
+    return res;
+  }
   const ADMIN = () => st.admin, CH = () => st.channel;
 
   const YORDAM = "🛠 <b>Admin buyruqlari</b>\n\n" +
@@ -227,19 +237,21 @@ async function Bot(env, token) {
   async function check() {
     if (!CH()) return;
     const t = now(), rep = [];
+    let ish = 0;
     for (const [uid, r] of Object.entries(st.users)) {
+      if (ish >= 10) break; // qolganlari keyingi soatda (bepul rejadagi cheklov)
       if (!r.end || (r.holat !== "sinov" && r.holat !== "faol")) continue;
       const remindAt = r.holat === "sinov" ? DAY : ESLATMA_KUN * DAY;
       const grace = r.holat === "sinov" ? 0 : IMKON_KUN * DAY;
       if (r.end - t <= remindAt && r.end > t && !r.reminded) {
         await send(uid, "⏰ " + (r.holat === "sinov" ? "Bepul sinovingiz" : "Obunangiz") + " <b>" + fmt(r.end) + "</b> da tugaydi.\n\n" + tolov());
-        r.reminded = true;
+        r.reminded = true; ish++;
         rep.push("⏰ Eslatildi: " + esc(r.name));
       }
       if (t - r.end > grace) {
         const was = r.holat;
         await kick(uid);
-        r.holat = "chiqarildi";
+        r.holat = "chiqarildi"; ish++;
         await send(uid, (was === "sinov" ? "Bepul sinov tugadi" : "Obunangiz muddati tugadi") +
           " va kanaldan chiqarildingiz. Qaytish uchun to‘lov qilib, chekni shu botga yuboring.\n\n" + tolov());
         rep.push("🚪 Chiqarildi: " + esc(r.name));
