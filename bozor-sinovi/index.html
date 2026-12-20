@@ -3853,6 +3853,8 @@ const sndBtn=()=>`<button class="ghost sm snd" id="snd" aria-label="Ovoz">${SND.
 function bindSnd(){const b=document.getElementById('snd');if(b)b.onclick=()=>{SND.on=!SND.on;try{localStorage.setItem('bs_snd',SND.on?'1':'0')}catch(e){}b.outerHTML=sndBtn();bindSnd();if(SND.on)play$('tap')}}
 const top=(l,r)=>`<div class="top"><span class="brand">${l}</span>${r}</div>`;
 
+let ADM=[];
+function admTap(){const n=Date.now();ADM=ADM.filter(t=>n-t<3000);ADM.push(n);if(ADM.length>=5){ADM=[];location.href='stat.html'}}
 function home(){
  AN.quit();S=null;app.classList.remove('g');
  app.innerHTML=top('@safeeruz','<span class="small">Marketing o‘yini</span>')+`<h1>Bozor <span>sinovi</span></h1>
@@ -3862,6 +3864,7 @@ function home(){
  <div class="rules"><div><b>30 mln so‘m</b>boshlang‘ich pul</div><div><b>10 vaziyat</b>har birida 3 ta yo‘l</div><div><b>Ball</b>pul, mijoz va ishonchdan</div></div>
  <p class="small" style="margin-top:18px">Barcha vaziyatlar va raqamlar o‘ylab topilgan, ular o‘quv maqsadida. O‘yin natijalari statistika uchun saqlanadi.</p>`;
  app.querySelectorAll('[data-c]').forEach(b=>b.onclick=()=>pickBiz(+b.dataset.c));
+ {const br=app.querySelector('.brand');if(br){br.style.cursor='default';br.onclick=admTap}}
  window.scrollTo({top:0});
 }
 
@@ -4036,7 +4039,7 @@ home();
 }
 </script>
 <script>
-const BUILD='c6';
+const BUILD='c7';
 (function(){try{const s=document.createElement('script');s.type='module';s.src='city.js?v='+BUILD;document.body.appendChild(s);
 fetch(location.pathname+'?chk='+Date.now(),{cache:'no-store'}).then(r=>r.text()).then(h=>{const m=h.match(/const BUILD='(\w+)'/);
  if(m&&m[1]!==BUILD){let k='bs_rl_'+m[1];if(!sessionStorage.getItem(k)){sessionStorage.setItem(k,1);location.replace(location.pathname+'?v='+m[1]+location.hash)}}}).catch(()=>{})}catch(e){}})();

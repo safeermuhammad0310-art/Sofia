@@ -53,7 +53,7 @@ h1 span{background:linear-gradient(transparent 58%,var(--y) 58%)}
 .cols .c{flex:1;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;height:100%;position:relative}
 .cols .c span{display:block;width:100%;max-width:22px;background:var(--ink);border-radius:4px 4px 0 0;min-height:0}
 .cols .c.z span{background:var(--line);height:2px!important;border-radius:1px}
-.cols .c b{position:absolute;font-size:11px;font-weight:700;transform:translateY(-16px)}
+.cols .c b{position:absolute;font-size:11px;font-weight:700;margin-bottom:2px}
 .cax{display:flex;gap:3px;margin-top:4px;border-top:1px solid var(--line);padding-top:4px}
 .cax span{flex:1;text-align:center;font-size:10px;color:var(--mut)}
 .funnel .bar .nm{font-variant-numeric:tabular-nums}
@@ -75,6 +75,7 @@ h1 span{background:linear-gradient(transparent 58%,var(--y) 58%)}
 .more{margin-top:8px;border:0;background:none;color:var(--ink);font-weight:700;font-size:13px;text-decoration:underline;padding:4px 0}
 .gate{text-align:center;padding:60px 10px}
 .gate p{color:var(--mut)}
+.kin{width:100%;max-width:320px;border:2px solid var(--ink);border-radius:10px;padding:10px 12px;font:16px Rubik,system-ui,sans-serif;background:#fff;color:var(--ink)}
 .load{display:flex;flex-direction:column;gap:10px}
 .sk{height:92px;border-radius:14px;background:linear-gradient(90deg,#ece5d6,#f7f2e7,#ece5d6);background-size:200% 100%;animation:sh 1.2s infinite}
 @keyframes sh{to{background-position:-200% 0}}
@@ -96,9 +97,11 @@ let DATA=null,RANGE=localStorage.getItem('bs_rng')||'7',SHOW={games:8,sit:5};
 const esc=s=>String(s==null?'':s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const nf=v=>Math.round(v).toLocaleString('ru-RU').replace(/\s/g,' ');
 const pct=v=>Math.round(v*100)+'%';
-const topBar=()=>`<div class="top"><span class="brand">@safeeruz</span><button class="ref" id="ref">Yangilash</button></div><h1>Bozor <span>sinovi</span></h1>`;
+const topBar=()=>`<div class="top"><a class="brand" href="./" style="text-decoration:none">← O‘yin</a><button class="ref" id="ref">Yangilash</button></div><h1>Bozor <span>sinovi</span></h1>`;
 
-function gate(){app.innerHTML=topBar()+`<div class="gate"><p>Bu sahifa faqat o‘yin egasi uchun.<br>Maxfiy havola orqali oching.</p></div>`;bind()}
+function gate(){app.innerHTML=topBar()+`<div class="gate"><p>Bu sahifa faqat o‘yin egasi uchun.<br>Maxfiy kalitni kiriting:</p><input id="kin" class="kin" type="text" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="Kalit"><button class="ref" id="kok" style="margin-top:12px;padding:10px 18px">Ochish</button></div>`;bind();
+ const go=()=>{const v=(document.getElementById('kin').value||'').trim().replace(/^.*k=/,'');if(!v)return;KEY=v;try{localStorage.setItem('bs_admin',KEY)}catch(e){}load()};
+ document.getElementById('kok').onclick=go;document.getElementById('kin').onkeydown=e=>{if(e.key==='Enter')go()}}
 function loading(){app.innerHTML=topBar()+`<p class="sub">Ma’lumot yuklanmoqda…</p><div class="load"><div class="sk"></div><div class="sk"></div><div class="sk"></div></div>`;bind()}
 
 async function load(){
