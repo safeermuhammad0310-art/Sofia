@@ -3993,40 +3993,53 @@ function toolsHTML(){
  const strong=uniq(S.log.filter(x=>net(x)>3)),learn=uniq(S.log.filter(x=>net(x)<=3)).filter(t=>!strong.includes(t));
  const chips=(a,c)=>a.map((t,i)=>`<span class="tchip ${c}" style="animation-delay:${1.5+i*0.07}s">${t}</span>`).join('');
  return `<div class="tools">${strong.length?`<p class="th">Kuchli ishlatgan instrumentlaringiz</p><div class="tchips">${chips(strong,'ok')}</div>`:''}${learn.length?`<p class="th">O‘rganib olish kerak bo‘lganlari</p><div class="tchips">${chips(learn,'lr')}</div>`:''}</div>`}
-async function makeStory(sc,t){
- const btn=document.getElementById('story');if(btn){btn.textContent='Rasm tayyorlanmoqda…';btn.disabled=true}
+async function makeStory(sc,R){
+ const btn=document.getElementById('story');const bt0=btn?btn.innerHTML:'';if(btn){btn.textContent='Karta tayyorlanmoqda…';btn.disabled=true}
  try{
- await (document.fonts?document.fonts.load('900 80px Rubik'):Promise.resolve());
+ await (document.fonts?Promise.all([document.fonts.load('900 80px Rubik'),document.fonts.load('500 40px Rubik')]):Promise.resolve());
+ /* Instagram story: 1080x1920. Yuqori 250px va pastki 340px Instagram tugmalari uchun bo'sh qoldiriladi */
  const W=1080,H=1920,c=document.createElement('canvas');c.width=W;c.height=H;const g=c.getContext('2d');
- g.fillStyle='#F4EFE4';g.fillRect(0,0,W,H);
+ const Y='#FFD233',K='#111',M='#6b655a',BG='#F4EFE4';
  const rr=(x,y,w,h,r)=>{g.beginPath();g.moveTo(x+r,y);g.arcTo(x+w,y,x+w,y+h,r);g.arcTo(x+w,y+h,x,y+h,r);g.arcTo(x,y+h,x,y,r);g.arcTo(x,y,x+w,y,r);g.closePath()};
  const F=(w,sz)=>g.font=`${w} ${sz}px Rubik, Arial, sans-serif`;
- // sarlavha
- g.fillStyle='#111';rr(90,150,330,78,14);g.fill();g.fillStyle='#FFD233';F(900,42);g.textBaseline='middle';g.fillText('@safeeruz',118,191);
- g.fillStyle='#111';F(900,112);g.textBaseline='alphabetic';g.fillText('Bozor',90,350);
- g.fillStyle='#FFD233';g.fillRect(84,418,400,40);g.fillStyle='#111';g.fillText('sinovi',90,455);
- // 3D bino
- const img=window.City&&City.snapshot?await City.snapshot(900,760):null;
- rr(90,510,900,760,40);g.save();g.clip();const gr=g.createLinearGradient(0,510,0,1270);gr.addColorStop(0,'#9ccdeb');gr.addColorStop(.7,'#f6eedb');g.fillStyle=gr;g.fillRect(90,510,900,760);
- if(img){const im=new Image();await new Promise(r=>{im.onload=r;im.onerror=r;im.src=img});g.drawImage(im,90,510,900,760)}g.restore();
- g.lineWidth=8;g.strokeStyle='#111';rr(90,510,900,760,40);g.stroke();
- g.fillStyle='#111';rr(122,542,Math.min(820,60+S.b.name.length*26),70,35);g.fill();g.fillStyle='#FFD233';F(900,38);g.textBaseline='middle';g.fillText(S.b.name,152,578);
- // ball
- g.textAlign='center';g.textBaseline='alphabetic';g.fillStyle='#6b655a';F(500,44);g.fillText('Mening natijam',W/2,1370);
- g.fillStyle='#111';F(900,210);g.fillText(String(sc),W/2,1560);
- F(900,58);const tw=g.measureText(t).width+80;g.save();g.translate(W/2,1640);g.rotate(-0.03);g.fillStyle='#FFD233';rr(-tw/2,-52,tw,100,18);g.fill();g.lineWidth=7;g.strokeStyle='#111';g.stroke();g.fillStyle='#111';g.textBaseline='middle';g.fillText(t,0,0);g.restore();
- // ko'rsatkichlar
- const [p,m,o]=S.st;F(600,36);g.fillStyle='#111';g.textBaseline='alphabetic';g.fillText(`Pul ${fmt(p)} mln  ·  Mijozlar ${fmt(m)}  ·  Ishonch ${o}`,W/2,1765);
- g.fillStyle='#6b655a';F(500,34);g.fillText('Siz ham sinab ko‘ring: Telegram kanali va Instagram @safeeruz',W/2,1840);
+ const card=(x,y,w,h,r,fill,sh=14)=>{g.fillStyle=K;rr(x+sh,y+sh,w,h,r);g.fill();g.fillStyle=fill;rr(x,y,w,h,r);g.fill();g.lineWidth=7;g.strokeStyle=K;rr(x,y,w,h,r);g.stroke()};
+ const wrap=(txt,maxW)=>{const ws=txt.split(' ');const L=[];let cur='';for(const w of ws){const t=cur?cur+' '+w:w;if(g.measureText(t).width>maxW&&cur){L.push(cur);cur=w}else cur=t}if(cur)L.push(cur);return L};
+ // fon: krem + nozik nuqtalar
+ g.fillStyle=BG;g.fillRect(0,0,W,H);g.fillStyle='rgba(17,17,17,.06)';for(let y=20;y<H;y+=44)for(let x=(y/44%2)*22+20;x<W;x+=44){g.beginPath();g.arc(x,y,3,0,7);g.fill()}
+ // sarlavha (y 270..380)
+ g.textBaseline='middle';g.fillStyle=K;rr(90,272,300,70,14);g.fill();g.fillStyle=Y;F(900,38);g.fillText('@safeeruz',118,308);
+ g.textAlign='right';g.fillStyle=K;F(900,64);g.fillText('Bozor',W-300,308);g.fillStyle=Y;g.fillRect(W-292,322,204,26);g.fillStyle=K;g.fillText('sinovi',W-90,308);g.textAlign='left';
+ // 3D xona (y 380..920)
+ const img=window.City&&City.snapshot?await City.snapshot(900,540):null;
+ card(90,380,900,540,36,'#efe6d3');
+ g.save();rr(90,380,900,540,36);g.clip();const gr=g.createLinearGradient(0,380,0,920);gr.addColorStop(0,'#5c544b');gr.addColorStop(1,'#2e2a25');g.fillStyle=gr;g.fillRect(90,380,900,540);
+ if(img){const im=new Image();await new Promise(r=>{im.onload=r;im.onerror=r;im.src=img});g.drawImage(im,90,380,900,540)}g.restore();
+ g.lineWidth=7;g.strokeStyle=K;rr(90,380,900,540,36);g.stroke();
+ F(900,36);const bn=S.b.name,bw=Math.min(820,g.measureText(bn).width+56);g.fillStyle=K;rr(120,410,bw,64,32);g.fill();g.fillStyle=Y;g.fillText(bn,148,443);
+ F(700,28);const lk='▶ t.me/Bozorsinovibot/Bozorsinovi',lw=g.measureText(lk).width+44;g.fillStyle=Y;rr(960-lw,862,lw,54,27);g.fill();g.lineWidth=4;g.strokeStyle=K;rr(960-lw,862,lw,54,27);g.stroke();g.fillStyle=K;g.fillText(lk,960-lw+22,890);
+ // natija kartasi (y 960..1410)
+ card(90,960,900,450,36,'#fff');
+ g.textAlign='center';g.fillStyle=M;F(500,36);g.fillText('Mening natijam',W/2,1006);
+ g.textBaseline='alphabetic';g.textAlign='left';F(900,180);const sw=g.measureText(String(sc)).width;F(700,44);const bw2=g.measureText('ball').width;const sx=(W-sw-14-bw2)/2;
+ F(900,180);g.fillStyle=K;g.fillText(String(sc),sx,1180);F(700,44);g.fillStyle=M;g.fillText('ball',sx+sw+14,1180);g.textAlign='center';
+ // unvon shtampi
+ g.textBaseline='middle';F(900,58);const tt=R[2]+' '+R[0],tw=Math.min(860,g.measureText(tt).width+80);
+ g.save();g.translate(W/2,1252);g.rotate(-0.025);g.fillStyle=K;rr(-tw/2+8,-46+8,tw,92,18);g.fill();g.fillStyle=Y;rr(-tw/2,-46,tw,92,18);g.fill();g.lineWidth=6;g.strokeStyle=K;rr(-tw/2,-46,tw,92,18);g.stroke();g.fillStyle=K;g.fillText(tt,0,2);g.restore();
+ // tavsif
+ F(500,36);g.fillStyle='#3a3630';const dl=wrap(R[1],780).slice(0,2);dl.forEach((l,i)=>g.fillText(l,W/2,1346+i*42));
+ // ko'rsatkichlar (y 1440..1530) — Instagram pastki zonasidan (1580) yuqorida
+ const [p,m,o]=S.st,ch=[['Pul',fmt(p)+' mln'],['Mijoz',fmt(m)],['Ishonch',String(o)]];
+ ch.forEach(([l,v],i)=>{const x=90+i*306,w=288;card(x,1440,w,96,22,'#fff',8);g.fillStyle=M;F(500,28);g.textAlign='left';g.fillText(l,x+22,1488);g.fillStyle=K;F(900,40);g.textAlign='right';g.fillText(v,x+w-22,1488)});
  g.textAlign='left';
  const url=c.toDataURL('image/png');
  const blob=await (await fetch(url)).blob(),file=new File([blob],'bozor-sinovi-natija.png',{type:'image/png'});
- const ov=document.createElement('div');ov.className='ov';ov.innerHTML=`<div class="ovb"><img src="${url}" alt="Natija rasmi"><p class="small" style="margin:8px 0">Rasmni bosib turing va saqlang, keyin story'ga joylang.</p><div class="row" style="margin-top:6px">${navigator.canShare&&navigator.canShare({files:[file]})?'<button class="next" id="shr" style="margin:0">Ulashish</button>':`<a class="next" style="margin:0;text-align:center;text-decoration:none;display:block" download="bozor-sinovi-natija.png" href="${url}">Yuklab olish</a>`}<button class="ghost" id="ovx">Yopish</button></div></div>`;
+ const canShare=navigator.canShare&&navigator.canShare({files:[file]});
+ const ov=document.createElement('div');ov.className='ov';ov.innerHTML=`<div class="ovb"><img src="${url}" alt="Natija kartasi"><p class="small" style="margin:8px 0">${canShare?'“Ulashish”ni bosing va Instagram story’ni tanlang.':'Rasmni bosib turing va “Saqlash”ni tanlang, keyin story’ga joylang.'}</p><div class="row" style="margin-top:6px">${canShare?'<button class="next" id="shr" style="margin:0">Ulashish</button>':`<a class="next" style="margin:0;text-align:center;text-decoration:none;display:block" download="bozor-sinovi-natija.png" href="${url}">Yuklab olish</a>`}<button class="ghost" id="ovx">Yopish</button></div></div>`;
  document.body.appendChild(ov);
  ov.querySelector('#ovx').onclick=()=>ov.remove();ov.onclick=e=>{if(e.target===ov)ov.remove()};
- const sh=ov.querySelector('#shr');if(sh)sh.onclick=()=>navigator.share({files:[file],text:'Bozor sinovi: mening natijam'}).catch(()=>{});
+ const sh=ov.querySelector('#shr');if(sh)sh.onclick=()=>navigator.share({files:[file]}).catch(()=>{});
  }catch(e){console.warn(e)}
- if(btn){btn.textContent='Natijani rasm qilib olish';btn.disabled=false}
+ if(btn){btn.innerHTML=bt0;btn.disabled=false}
 }
 /* Unvon: ball darajasi + o'yin uslubi (pul / mijoz / ishonch) */
 const RANKS={
@@ -4063,27 +4076,25 @@ function end(){
  AN.end(sc,t);
  const share=`Men "Bozor sinovi" o‘yinida ${S.b.name.toLowerCase()} biznesini boshqardim: ${sc} ball, "${t}". Siz ham sinab ko‘ring, @safeeruz`;
  app.innerHTML=top(S.b.name,'<span class="small">Natija</span>')+'<div class="cityw big"><div class="city big" id="city"></div>'+statsHTML()+'</div>'+`<div class="card res"><p class="small" style="margin:0">Sizning balingiz</p><div class="score" id="sc">0</div><div class="title">${R[2]} ${t}</div><p class="rdesc">${R[1]}</p>
- <button class="next story" id="story">Natijani rasm qilib olish</button>
+ <button class="next story" id="story">📸 Story uchun natija kartasi</button>
  ${toolsHTML()}
  <details class="dlog"><summary>Mening ${N} ta qarorim</summary><ul class="log">${S.log.map((x,li)=>{const net=x.fx[0]*2+x.fx[1]/5+x.fx[2]/2;const c=net>3?'good':net<-3?'bad':'mid';return `<li><span class="dot" style="background:var(--${c})">${net>3?'+':net<-3?'−':'~'}</span><span style="font-size:14px">${x.t}</span></li>`}).join('')}</ul></details>
- <div class="row"><button class="ghost" id="again">Qayta o‘ynash</button><button class="ghost" id="cp">Natijani nusxalash</button></div>
+ <button class="ghost" id="again" style="width:100%;margin-top:12px">Shu biznesni qayta o‘ynash</button>
  <button class="next" id="qnext">Yangi biznes bilan o‘ynash</button><button class="ghost" id="home" style="width:100%;margin-top:8px">Biznesni o‘zim tanlayman</button>
  <a class="ig" href="https://www.instagram.com/safeeruz/">Ko‘proq instrumentlar: Instagram @safeeruz</a></div>`;
  city();setTimeout(()=>play$('end'),300);
  countUp(document.getElementById('sc'),sc);if(sc>=60)setTimeout(()=>coinBurst(document.getElementById('sc'),16),1200);
- document.getElementById('story').onclick=()=>makeStory(sc,t);
+ document.getElementById('story').onclick=()=>makeStory(sc,R);
  document.getElementById('again').onclick=()=>start(S.ci,S.bi);
  document.getElementById('home').onclick=home;
  document.getElementById('qnext').onclick=()=>{play$('tap');quickStart()};
- const cp=document.getElementById('cp');
- cp.onclick=async()=>{try{await navigator.clipboard.writeText(share);cp.textContent='Nusxalandi'}catch(e){cp.textContent='Nusxalab bo‘lmadi'}};
  window.scrollTo({top:0,behavior:'smooth'});
 }
 home();
 }
 </script>
 <script>
-const BUILD='d1';
+const BUILD='d2';
 (function(){try{const s=document.createElement('script');s.type='module';s.src='city.js?v='+BUILD;document.body.appendChild(s);
 fetch(location.pathname+'?chk='+Date.now(),{cache:'no-store'}).then(r=>r.text()).then(h=>{const m=h.match(/const BUILD='(\w+)'/);
  if(m&&m[1]!==BUILD){let k='bs_rl_'+m[1];if(!sessionStorage.getItem(k)){sessionStorage.setItem(k,1);location.replace(location.pathname+'?v='+m[1]+location.hash)}}}).catch(()=>{})}catch(e){}})();
