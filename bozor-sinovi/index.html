@@ -35,7 +35,7 @@ button:focus-visible{outline:3px solid var(--y);outline-offset:3px}
 </style>
 </head>
 <body>
-<!-- OBUNA DARVOZASI: o'yin faqat obunachilar uchun (tekshiruv: obuna-bot Cloudflare worker /auth) -->
+<!-- OBUNA DARVOZASI: obunachilarga to'liq o'yin, qolganlarga 3 vaziyatlik bepul demo (tekshiruv: obuna-bot Cloudflare worker /auth). play() boshida window.__demo tekshiriladi. -->
 <div id="gate" style="position:fixed;inset:0;z-index:99999;background:#F4EFE4;display:flex;align-items:center;justify-content:center;padding:24px;font-family:Rubik,Arial,sans-serif;text-align:center;color:#111"><div id="gatebox" style="max-width:380px"><p style="font-weight:700;font-size:18px">Tekshirilmoqda…</p></div></div>
 <script>
 (function(){
@@ -49,8 +49,23 @@ button:focus-visible{outline:3px solid var(--y);outline-offset:3px}
   b.innerHTML='<div style="font-size:54px">🔒</div><h2 style="margin:8px 0 6px;font-weight:900;font-size:24px">Bozor sinovi — yopiq klub o‘yini</h2><p style="color:#6b655a;font-size:16px;line-height:1.45;margin:0">O‘yin faqat yopiq kanal obunachilari uchun.<br><b style="color:#111">3 kun bepul</b> sinab ko‘ring!</p>'+(reason==='no_tg'?'<p style="color:#6b655a;font-size:14px;line-height:1.4;margin:12px 0 0">Obunachimisiz? O‘yinni bot ichidagi 🎮 tugmasi orqali oching.</p>':'');
   b.appendChild(btn('🎁 3 kun bepul boshlash',link))}
  function xato(){b.innerHTML='<p style="font-weight:700;font-size:17px">Ulanishda xatolik bo‘ldi.</p>';var r=btn('Qayta urinish','#');r.onclick=function(e){e.preventDefault();location.reload()};b.appendChild(r)}
+ var DEMO=3;
+ function nf(v){return String(Math.round(v)).replace(/\B(?=(\d{3})+(?!\d))/g,' ')}
+ window.__demoLock=function(S){
+  var bot=(window.__demo&&window.__demo.bot)||'Safeeruz_bot',link='https://t.me/'+bot+'?start=oyin',nm=(S&&S.b&&S.b.name)||'Biznesingiz';
+  var st=(S&&S.st)||[0,0,0];
+  b.innerHTML='<div style="font-size:50px">🔒</div><h2 style="margin:6px 0 8px;font-weight:900;font-size:23px;line-height:1.2">'+nm+' o‘smoqda!</h2>'+
+   '<div style="display:flex;gap:8px;justify-content:center;margin:0 0 12px;flex-wrap:wrap">'+
+   '<span style="background:#fff;border:2.5px solid #111;border-radius:12px;padding:6px 10px;font-weight:900">💰 '+nf(st[0])+' mln</span>'+
+   '<span style="background:#fff;border:2.5px solid #111;border-radius:12px;padding:6px 10px;font-weight:900">👥 '+nf(st[1])+' mijoz</span>'+
+   '<span style="background:#fff;border:2.5px solid #111;border-radius:12px;padding:6px 10px;font-weight:900">⭐ '+nf(st[2])+'%</span></div>'+
+   '<p style="color:#6b655a;font-size:16px;line-height:1.45;margin:0">Bepul '+DEMO+' ta vaziyat tugadi. Qolgan <b style="color:#111">'+(10-DEMO)+' ta vaziyat</b> va yakuniy natijangiz — yopiq klubda.</p>';
+  b.appendChild(btn('🎁 3 kun bepul davom etish',link));
+  g.style.display='flex';window.scrollTo(0,0);
+ };
+ function demo(d){window.__demo={limit:DEMO,bot:d&&d.bot};g.style.display='none'}
  fetch(API+'/auth',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({initData:init})})
-  .then(function(r){return r.json()}).then(function(d){if(d.ok)g.remove();else yopiq(d.bot,d.reason)}).catch(xato);
+  .then(function(r){return r.json()}).then(function(d){if(d.ok)g.remove();else demo(d)}).catch(function(){demo(null)});
 })();
 </script>
 <style>
@@ -3945,6 +3960,7 @@ const head=()=>top(S.b.name,'<span class="tr">'+sndBtn()+'<button class="ghost s
 function city(prev){const el=document.getElementById('city');if(!el)return;const a=[el,{k:S.c.k,name:S.b.name,st:S.st.slice(),prev}];if(window.City){const an=City.show(...a);if(an){setTimeout(()=>{play$(an);buzz(an)},700)}}else window.__cityQ=a}
 
 function play(){
+ if(window.__demo&&S.step>=window.__demo.limit){if(window.__demoLock)window.__demoLock(S);return}
  app.classList.add('g');S.ts=Date.now();
  const n=S.seq[S.step];
  const isC=/^(Oqibat|Ogohlantirish):/.test(n.s);const txt=strip(fill(n.s,S.b));
