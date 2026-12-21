@@ -35,6 +35,24 @@ button:focus-visible{outline:3px solid var(--y);outline-offset:3px}
 </style>
 </head>
 <body>
+<!-- OBUNA DARVOZASI: o'yin faqat obunachilar uchun (tekshiruv: obuna-bot Cloudflare worker /auth) -->
+<div id="gate" style="position:fixed;inset:0;z-index:99999;background:#F4EFE4;display:flex;align-items:center;justify-content:center;padding:24px;font-family:Rubik,Arial,sans-serif;text-align:center;color:#111"><div id="gatebox" style="max-width:380px"><p style="font-weight:700;font-size:18px">Tekshirilmoqda…</p></div></div>
+<script>
+(function(){
+ var API='https://obuna-bot.safeeruz-fdfcca.workers.dev';
+ var g=document.getElementById('gate'),b=document.getElementById('gatebox');
+ var tg=window.Telegram&&Telegram.WebApp,init=tg&&tg.initData||'';
+ try{if(init){tg.ready();tg.expand()}}catch(e){}
+ function btn(txt,href){var a=document.createElement('a');a.textContent=txt;a.href=href;a.style.cssText='display:inline-block;margin-top:14px;background:#FFD233;color:#111;font-weight:900;padding:14px 22px;border-radius:999px;border:3px solid #111;text-decoration:none;font-size:17px';
+  a.onclick=function(e){if(init&&tg.openTelegramLink&&/^https:\/\/t\.me\//.test(href)){e.preventDefault();tg.openTelegramLink(href)}};return a}
+ function yopiq(bot,reason){var link='https://t.me/'+(bot||'')+'?start=oyin';
+  b.innerHTML='<div style="font-size:54px">🔒</div><h2 style="margin:8px 0 6px;font-weight:900;font-size:24px">Bozor sinovi — yopiq klub o‘yini</h2><p style="color:#6b655a;font-size:16px;line-height:1.45;margin:0">O‘yin faqat yopiq kanal obunachilari uchun.<br><b style="color:#111">3 kun bepul</b> sinab ko‘ring!</p>'+(reason==='no_tg'?'<p style="color:#6b655a;font-size:14px;line-height:1.4;margin:12px 0 0">Obunachimisiz? O‘yinni bot ichidagi 🎮 tugmasi orqali oching.</p>':'');
+  b.appendChild(btn('🎁 3 kun bepul boshlash',link))}
+ function xato(){b.innerHTML='<p style="font-weight:700;font-size:17px">Ulanishda xatolik bo‘ldi.</p>';var r=btn('Qayta urinish','#');r.onclick=function(e){e.preventDefault();location.reload()};b.appendChild(r)}
+ fetch(API+'/auth',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({initData:init})})
+  .then(function(r){return r.json()}).then(function(d){if(d.ok)g.remove();else yopiq(d.bot,d.reason)}).catch(xato);
+})();
+</script>
 <style>
 .wrap{max-width:640px;margin:0 auto;padding:clamp(18px,4vw,40px) 16px 48px}
 .top{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:18px}

@@ -1,6 +1,9 @@
 // Obuna boti — Cloudflare Worker versiyasi (darhol javob beradi).
 // Kerakli sozlamalar: BOT_TOKEN va KARTA (Secret), DB (KV namespace), Cron: har soatda.
 const NARX = 200000, SINOV_KUN = 3, KUN = 30, ESLATMA_KUN = 3, IMKON_KUN = 2, DAY = 86400;
+const GAME_URL = "https://safeermuhammad0310-art.github.io/Sofia/bozor-sinovi/";
+const GAME_ORIGIN = "https://safeermuhammad0310-art.github.io";
+const CORS = { "Access-Control-Allow-Origin": GAME_ORIGIN, "Access-Control-Allow-Methods": "GET, POST, OPTIONS", "Access-Control-Allow-Headers": "content-type", "content-type": "application/json; charset=utf-8" };
 
 export default {
   async fetch(req, env) {
@@ -15,6 +18,19 @@ export default {
         allowed_updates: ["message", "callback_query", "my_chat_member"],
       });
       return new Response(JSON.stringify(r), { headers: { "content-type": "application/json; charset=utf-8" } });
+    }
+    if (url.pathname === "/auth" || url.pathname === "/bot") {
+      if (req.method === "OPTIONS") return new Response(null, { headers: CORS });
+      const st = (await env.DB.get("state", "json")) || { users: {} };
+      let bot = await env.DB.get("botname");
+      if (!bot) { const me = await tg(token, "getMe", {}); bot = me.ok ? me.result.username : ""; if (bot) await env.DB.put("botname", bot); }
+      if (url.pathname === "/bot") return new Response(JSON.stringify({ bot }), { headers: CORS });
+      let body = {}; try { body = await req.json(); } catch (e) {}
+      const user = await checkInitData(String(body.initData || ""), token);
+      if (!user) return new Response(JSON.stringify({ ok: false, reason: "no_tg", bot }), { headers: CORS });
+      const r = st.users && st.users[String(user.id)];
+      const ok = user.id === st.admin || (r && (r.holat === "faol" || r.holat === "sinov"));
+      return new Response(JSON.stringify({ ok, reason: ok ? "" : "not_sub", bot }), { headers: CORS });
     }
     if (url.pathname === "/tg" && req.method === "POST") {
       if (req.headers.get("X-Telegram-Bot-Api-Secret-Token") !== secret) return new Response("forbidden", { status: 403 });
@@ -35,6 +51,23 @@ export default {
   },
 };
 
+async function hmac(key, msg) {
+  const k = await crypto.subtle.importKey("raw", typeof key === "string" ? new TextEncoder().encode(key) : key, { name: "HMAC", hash: "SHA-256" }, false, ["sign"]);
+  return new Uint8Array(await crypto.subtle.sign("HMAC", k, new TextEncoder().encode(msg)));
+}
+// Telegram Mini App initData ni tekshirish (faqat shu bot tugmasi orqali ochilganda o'tadi)
+async function checkInitData(initData, token) {
+  if (!initData) return null;
+  const p = new URLSearchParams(initData);
+  const hash = p.get("hash"); if (!hash) return null;
+  p.delete("hash");
+  const dcs = [...p.entries()].map(([k, v]) => k + "=" + v).sort().join("\n");
+  const secret = await hmac("WebAppData", token);
+  const calc = [...(await hmac(secret, dcs))].map((x) => x.toString(16).padStart(2, "0")).join("");
+  if (calc !== hash) return null;
+  if (Date.now() / 1000 - Number(p.get("auth_date") || 0) > 7 * DAY) return null;
+  try { return JSON.parse(p.get("user")); } catch (e) { return null; }
+}
 function cleanToken(raw) {
   const s = String(raw || "").replace(/\s+/g, "");
   const m = s.match(/\d{6,}:[A-Za-z0-9_-]{30,}/);
@@ -116,6 +149,14 @@ async function Bot(env, token) {
     else s = "Yopiq kanalga obuna: <b>" + som(NARX) + " / oy</b>\n\n";
     return "👋 Assalomu alaykum!\n\n" + s + tolov();
   }
+  const OYIN = { inline_keyboard: [[{ text: "🎮 Bozor sinovi o‘yini", web_app: { url: GAME_URL } }]] };
+  const oyinYubor = (uid) => send(uid, "🎮 <b>Bozor sinovi</b> — biznesni boshqarib ko‘ring. O‘yin faqat obunachilar uchun ochiq:", { reply_markup: OYIN });
+  async function menyuTugma() {
+    if (st.oyinMenyu === GAME_URL) return;
+    await call("setChatMenuButton", { menu_button: { type: "web_app", text: "🎮 O‘yin", web_app: { url: GAME_URL } } });
+    await call("setMyCommands", { commands: [{ command: "start", description: "Boshlash / obuna holati" }, { command: "oyin", description: "Bozor sinovi o‘yini" }] });
+    st.oyinMenyu = GAME_URL;
+  }
   const trialOffer = (uid) => send(uid, "👋 Assalomu alaykum!\n\nYopiq kanalni <b>" + SINOV_KUN + " kun bepul</b> sinab ko‘ring. Keyin obuna: <b>" + som(NARX) + " / oy</b>.",
     { reply_markup: { inline_keyboard: [[{ text: "🎁 " + SINOV_KUN + " kun bepul boshlash", callback_data: "sinov:" + uid }]] } });
 
@@ -128,6 +169,7 @@ async function Bot(env, token) {
     Object.assign(r, { holat: "sinov", end: now() + SINOV_KUN * DAY, reminded: false });
     await send(u.id, "🎁 Bepul sinov boshlandi!\n\nKanalga kirish havolangiz (faqat siz uchun):\n" + l.result.invite_link +
       "\n\nSinov <b>" + fmt(r.end) + "</b> gacha. Tugashidan oldin eslataman.");
+    await oyinYubor(u.id);
     await send(ADMIN(), "🎁 Sinov boshladi: " + who(u) + " — " + fmt(r.end) + " gacha");
   }
   async function approve(uid) {
@@ -144,6 +186,7 @@ async function Bot(env, token) {
       if (!l.ok) return send(ADMIN(), "⚠️ Havola yaratilmadi: " + esc(l.description));
       await send(uid, "✅ To‘lov qabul qilindi!\n\nKanalga kirish havolangiz (faqat siz uchun):\n" + l.result.invite_link + "\n\nObuna <b>" + fmt(r.end) + "</b> gacha.");
     }
+    await oyinYubor(uid);
     await send(ADMIN(), "✅ Tasdiqlandi: " + esc(r.name) + " — " + fmt(r.end) + " gacha");
   }
   function guruhlar() {
@@ -199,6 +242,7 @@ async function Bot(env, token) {
     const a = t.split(/\s+/).filter(Boolean), chat = m.chat.id;
     if (a[0] === "/hisobot") return send(chat, hisobot());
     if (a[0] === "/royxat") return royxatMenyu();
+    if (a[0] === "/oyin") return oyinYubor(chat);
     if (a[0] === "/faol") { const g = guruhlar(); return send(chat, "✅ <b>Faol obunachilar (" + g.faol.length + "):</b>\n" + (g.faol.join("\n") || "—")); }
     if (a[0] === "/sinov") { const g = guruhlar(); return send(chat, "🎁 <b>Bepul sinovda (" + g.sinov.length + "):</b>\n" + (g.sinov.join("\n") || "—")); }
     if (a[0] === "/korish") {
@@ -250,6 +294,7 @@ async function Bot(env, token) {
     }
     const m = u.message;
     if (!m || m.chat.type !== "private") return;
+    await menyuTugma();
     const uid = m.from.id, t = (m.text || "").trim();
     if (uid === ADMIN()) return onAdmin(m, t);
     if (m.photo || m.document) {
@@ -264,8 +309,9 @@ async function Bot(env, token) {
     }
     const isNew = !st.users[String(uid)];
     const r = user(m.from);
+    if ((t === "/oyin" || t === "/start oyin") && (r.holat === "faol" || r.holat === "sinov")) return oyinYubor(uid);
     if (r.holat === "yangi") await trialOffer(uid);
-    else await send(uid, welcome(r));
+    else await send(uid, welcome(r), (r.holat === "faol" || r.holat === "sinov") ? { reply_markup: OYIN } : undefined);
     if (isNew) await send(ADMIN(), "👤 Botga yangi odam kirdi: " + who(m.from) + "\nID: <code>" + uid + "</code>");
   }
 
