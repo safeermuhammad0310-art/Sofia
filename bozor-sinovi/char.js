@@ -214,7 +214,9 @@ let bubTs=[];
 function split2(x){if(x.length<=110)return[x];const m=x.length/2;let best=-1;
   for(const re of[/[.!?:] /g,/, /g,/ /g]){let r;re.lastIndex=0;while((r=re.exec(x))){if(best<0||Math.abs(r.index-m)<Math.abs(best-m))best=r.index;}if(best>x.length*.3&&best<x.length*.7)break;best=-1;}
   if(best<0)best=x.lastIndexOf(' ',Math.round(m));return[...split2(x.slice(0,best+1).trim()+' …'),...split2(x.slice(best+1).trim())];}
+const TAP={n:0,run:0,max:0,last:0};
 function say(){
+  {const ms=performance.now();TAP.run=ms-TAP.last<4000?TAP.run+1:1;TAP.last=ms;TAP.n++;if(TAP.run>TAP.max)TAP.max=TAP.run;}
   if(R&&R.type==='sniper')return;
   speak(nextGap());
 }
@@ -245,6 +247,8 @@ function ensure(){
 }
 window.__bsBabble=babble;
 window.BSChar={
+  tapStats(){return{tap:TAP.n,tapMax:TAP.max}},
+  resetTaps(){TAP.n=TAP.run=TAP.max=TAP.last=0},
   stageOf(s){const v=s[0]*.6+s[1]*.08+s[2]*.4;if(v<26||s[0]<2)return 0;return v<42?0:v<50?1:v<60?2:v<72?3:4;},
   show(host,o){
     try{ensure();

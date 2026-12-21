@@ -84,7 +84,7 @@ h1 span{background:linear-gradient(transparent 58%,var(--y) 58%)}
 .tip.on{opacity:1}
 .foot{color:var(--mut);font-size:12px;text-align:center;margin-top:16px}
 @media (prefers-reduced-motion:reduce){.sk{animation:none}}
-</style>
+.cmp th,.cmp td{padding:6px 4px;border-bottom:1px solid color-mix(in srgb,currentColor 12%,transparent);text-align:right}.cmp th:first-child,.cmp td:first-child{text-align:left}.cmp th{font-size:12px;opacity:.7;font-weight:700}</style>
 </head>
 <body>
 <div class="wrap" id="app"></div>
@@ -127,7 +127,7 @@ function barsHTML(list,{max,limit=6,unit='',cls='',fmt}={}){
 }
 
 function render(warn){
- const O=DATA.o.map(r=>({id:r[0],ts:T(r[1]),pid:r[2],n:+r[3],soha:r[4],biz:r[5],dev:r[6],src:r[7],st:r[8],step:+r[9]||0,min:+r[10]||0,ball:r[11]===''?null:+r[11],unvon:r[12],g:+r[16]||0,m:+r[17]||0,b:+r[18]||0,ism:r[19]||'',tg:r[20]||''})).filter(x=>x.soha!=='Sinov'&&inRange(x.ts));
+ const O=DATA.o.map(r=>({id:r[0],ts:T(r[1]),pid:r[2],n:+r[3],soha:r[4],biz:r[5],dev:r[6],src:r[7],st:r[8],step:+r[9]||0,min:+r[10]||0,ball:r[11]===''?null:+r[11],unvon:r[12],g:+r[16]||0,m:+r[17]||0,b:+r[18]||0,ism:r[19]||'',tg:r[20]||'',tap:+r[21]||0,tapMax:+r[22]||0})).filter(x=>x.soha!=='Sinov'&&inRange(x.ts));
  const ids=new Set(O.map(x=>x.id));
  const Q=DATA.q.map(r=>({ts:T(r[0]),id:r[1],step:+r[2],s:r[3],v:r[4],tool:r[5],sec:+r[6]||0,bad:+r[7]||0})).filter(x=>ids.has(x.id));
  const games=O.length,players=new Set(O.map(x=>x.pid)).size;
@@ -160,6 +160,11 @@ function render(warn){
  const sits=new Map();for(const x of Q){if(!x.s)continue;const t=sits.get(x.s)||{n:0,b:0,sec:0};t.n++;t.b+=x.bad;t.sec+=Math.min(x.sec,300);sits.set(x.s,t)}
  const hard=[...sits].filter(([,t])=>t.n>=2&&t.b>0).map(([k,t])=>({s:k,p:t.b/t.n,n:t.n,sec:t.sec/t.n})).sort((a,b)=>b.p-a.p||b.n-a.n);
 
+ // personajga bosish
+ const tp=O.filter(x=>x.tap>0),ntp=O.filter(x=>!x.tap);
+ const grp=a=>{const d=a.filter(x=>x.st==='Tugatdi'),b=d.filter(x=>x.ball!=null);return{n:a.length,done:a.length?d.length/a.length:0,ball:b.length?b.reduce((s,x)=>s+x.ball,0)/b.length:null,min:d.length?d.reduce((s,x)=>s+x.min,0)/d.length:null}};
+ const GT=grp(tp),GN=grp(ntp),tapAvg=tp.length?tp.reduce((s,x)=>s+x.tap,0)/tp.length:0,tapRec=Math.max(0,...O.map(x=>x.tapMax));
+ const tapVerdict=GT.n<5||GN.n<5?'Xulosa uchun hali ma’lumot kam: har guruhda kamida 5 ta o‘yin kerak.':GT.done>=GN.done+.05?'<b style="color:var(--good)">Foydaga ishlayapti:</b> personajga bosganlar o‘yinni oxirigacha ko‘proq o‘ynayapti.':GT.done<=GN.done-.05?'<b style="color:var(--bad)">Chalg‘itishi mumkin:</b> bosganlar o‘yinni oxirigacha kamroq o‘ynayapti.':'Sezilarli farq yo‘q: personaj o‘yinga xalal bermayapti.';
  const rngs=[['1','Bugun'],['7','7 kun'],['30','30 kun'],['all','Hammasi']];
  const upd=new Date(DATA.t);
  const recent=O.slice().sort((a,b)=>b.ts-a.ts);
@@ -200,6 +205,19 @@ function render(warn){
  <div class="card funnel"><h2>Qayergacha yetib borishyapti</h2><p class="hint">${worstDrop?`Ko‘pchilik <b>${worstDrop[0]===0?'birinchi vaziyatdayoq':worstDrop[0]+'-vaziyatdan keyin'}</b> chiqib ketyapti (${worstDrop[1]} kishi)`:'Hamma oxirigacha o‘ynadi'}</p>
   ${barsHTML(funnel,{max:games,limit:10})}</div>
 
+ <div class="card"><h2>Personajga bosish</h2><p class="hint">O‘yinchilar personaj gaplarini qanchalik bosyapti</p>
+  <div class="kpis" style="margin:0 0 10px">
+   <div class="kpi"><small>Bosilgan o‘yinlar</small><b>${games?pct(tp.length/games):'—'}</b><i>${tp.length} ta o‘yinda</i></div>
+   <div class="kpi"><small>O‘rtacha bosish</small><b>${tp.length?Math.round(tapAvg):'—'}</b><i>bosganlar orasida</i></div>
+   <div class="kpi"><small>Ketma-ket rekord</small><b>${tapRec||'—'}</b><i>marta to‘xtamay</i></div>
+  </div>
+  <table class="cmp" style="width:100%;border-collapse:collapse;font-size:14px"><tr><th></th><th>Bosganlar</th><th>Bosmaganlar</th></tr>
+   <tr><td>O‘yinlar</td><td>${GT.n}</td><td>${GN.n}</td></tr>
+   <tr><td>Oxirigacha o‘ynadi</td><td>${GT.n?pct(GT.done):'—'}</td><td>${GN.n?pct(GN.done):'—'}</td></tr>
+   <tr><td>O‘rtacha ball</td><td>${GT.ball!=null?Math.round(GT.ball):'—'}</td><td>${GN.ball!=null?Math.round(GN.ball):'—'}</td></tr>
+   <tr><td>O‘yin vaqti, daq</td><td>${GT.min!=null?GT.min.toFixed(1).replace('.',','):'—'}</td><td>${GN.min!=null?GN.min.toFixed(1).replace('.',','):'—'}</td></tr></table>
+  <p class="hint" style="margin:10px 0 0">${tapVerdict}</p></div>
+
  <div class="card"><h2>Sohalar</h2><p class="hint">Qaysi sohani ko‘proq tanlashyapti</p>${barsHTML(count(O,x=>x.soha),{limit:10})}</div>
  <div class="card"><h2>Bizneslar</h2><p class="hint">Eng ko‘p o‘ynalganlari</p>${barsHTML(count(O,x=>x.biz),{limit:8})}</div>
 
@@ -210,7 +228,7 @@ function render(warn){
  <div style="height:12px"></div>
 
  <div class="card"><h2>So‘nggi o‘yinlar</h2><p class="hint">Telegram bot orqali kirganlar ismi bilan, qolganlar anonim kod bilan</p>
-  <div class="list">${recent.slice(0,SHOW.games).map(x=>`<div class="row"><span class="dot" style="background:${stCol(x.st)}"></span><span class="t">${esc(x.biz)}<small>${when(x.ts)} · ${esc(stTxt(x))} · ${esc(x.dev)} · ${x.ism||x.tg?esc([x.ism,x.tg].filter(Boolean).join(' ')):'#'+esc(String(x.pid).slice(0,4))}${x.n>1?' ('+x.n+'-o‘yini)':''}</small></span><span class="s">${x.ball!=null?x.ball:'—'}<small>${x.ball!=null?'ball':''}</small></span></div>`).join('')}</div>
+  <div class="list">${recent.slice(0,SHOW.games).map(x=>`<div class="row"><span class="dot" style="background:${stCol(x.st)}"></span><span class="t">${esc(x.biz)}<small>${when(x.ts)} · ${esc(stTxt(x))} · ${esc(x.dev)}${x.tap?' · 👆'+x.tap+(x.tapMax>1?' (ketma-ket '+x.tapMax+')':''):''} · ${x.ism||x.tg?esc([x.ism,x.tg].filter(Boolean).join(' ')):'#'+esc(String(x.pid).slice(0,4))}${x.n>1?' ('+x.n+'-o‘yini)':''}</small></span><span class="s">${x.ball!=null?x.ball:'—'}<small>${x.ball!=null?'ball':''}</small></span></div>`).join('')}</div>
   ${recent.length>SHOW.games?`<button class="more" data-more="games">Yana ko‘rsatish</button>`:''}</div>
  `}
  <p class="foot">Ma’lumotlar Google jadvalingizdan olinadi · faqat siz ko‘rasiz</p>`;
