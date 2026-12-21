@@ -250,19 +250,26 @@ async function Bot(env, token) {
       await send(chat, "👋 Assalomu alaykum!\n\nYopiq kanalni <b>" + SINOV_KUN + " kun bepul</b> sinab ko‘ring. Keyin obuna: <b>" + som(NARX) + " / oy</b>.");
       return send(chat, "Sinov tugashidan oldin esa shu xabar boradi:\n\n⏰ Bepul sinovingiz tugaydi.\n\n" + tolov());
     }
-    if (a[0] === "/qosh" && a.length >= 3) {
-      const mm = a[2].match(/^(\d{4})-(\d{2})-(\d{2})$/);
-      if (!mm) return send(chat, "Sana shunday yoziladi: 2027-01-15");
-      const end = Math.floor(Date.UTC(+mm[1], +mm[2] - 1, +mm[3], 18, 59) / 1000);
-      const r = st.users[a[1]] || { name: a.slice(3).join(" ") || "—", username: "" };
+    if (a[0] === "/qosh") {
+      // Bemalol yozilgan bo'lsa ham tushunadi: "/qosh ID: 123456789 (2027-01-10)" yoki "10.01.2027"
+      const rest = t.slice(5);
+      const idm = rest.match(/\d{5,}/);
+      let y, mo, d;
+      const d1 = rest.match(/(\d{4})[-./](\d{1,2})[-./](\d{1,2})/), d2 = rest.match(/(\d{1,2})[-./](\d{1,2})[-./](\d{4})/);
+      if (d1) [y, mo, d] = [+d1[1], +d1[2], +d1[3]]; else if (d2) [y, mo, d] = [+d2[3], +d2[2], +d2[1]];
+      if (!idm || !y) return send(chat, "Shunday yozing:\n<code>/qosh 123456789 2027-01-15</code>\n\n(ID raqami va qachongacha to‘laganining sanasi)");
+      const id = idm[0], end = Math.floor(Date.UTC(y, mo - 1, d, 18, 59) / 1000);
+      const r = st.users[id] || { name: "—", username: "" };
       Object.assign(r, { holat: "faol", end, reminded: false });
-      st.users[a[1]] = r;
-      return send(chat, "✅ Qo‘shildi: ID " + a[1] + ", " + fmt(end) + " gacha");
+      st.users[id] = r;
+      return send(chat, "✅ Qo‘shildi: " + esc(r.name) + " (ID " + id + "), obunasi <b>" + fmt(end) + "</b> gacha");
     }
-    if (a[0] === "/chiqar" && a[1]) {
-      await kick(a[1]);
-      if (st.users[a[1]]) st.users[a[1]].holat = "chiqarildi";
-      return send(chat, "🚪 Chiqarildi: ID " + a[1]);
+    if (a[0] === "/chiqar") {
+      const idm = t.match(/\d{5,}/);
+      if (!idm) return send(chat, "Shunday yozing:\n<code>/chiqar 123456789</code>");
+      await kick(idm[0]);
+      if (st.users[idm[0]]) st.users[idm[0]].holat = "chiqarildi";
+      return send(chat, "🚪 Chiqarildi: ID " + idm[0]);
     }
     return send(chat, YORDAM, { reply_markup: KLAVIATURA });
   }
