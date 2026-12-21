@@ -216,7 +216,11 @@ function split2(x){if(x.length<=110)return[x];const m=x.length/2;let best=-1;
   if(best<0)best=x.lastIndexOf(' ',Math.round(m));return[...split2(x.slice(0,best+1).trim()+' …'),...split2(x.slice(best+1).trim())];}
 function say(){
   if(R&&R.type==='sniper')return;
-  const txt=nextGap(),sn=/^Tovuq boqing/.test(txt),parts=[txt];
+  speak(nextGap());
+}
+function speak(txt){
+  if(R&&R.type==='sniper')return;
+  const sn=/^Tovuq boqing/.test(txt),parts=[txt];
   bubTs.forEach(clearTimeout);bubTs=[];clearTimeout(bubT);
   let at=0;
   parts.forEach((p,i)=>{const n=p.length,show=sn?4.6:Math.min(10,Math.max(3.5,2.2+n*.055)),td=Math.min(3.6,Math.max(1.2,n*.055));
@@ -252,6 +256,7 @@ window.BSChar={
       if(to>ST)R={type:'up',from:ST,n:to-ST,t0:now,f:{}};
       else if(to<ST)R={type:'down',to,t0:now,f:{}};
       else if(o.react)R={type:o.react,t0:now,f:{}};
+      if(o.say){const w=o.say;setTimeout(()=>{if(box&&box.isConnected)speak(w)},450);}
       if(!running){running=true;last=0;requestAnimationFrame(frame);}
     }catch(e){console.warn('personaj',e);}
   },

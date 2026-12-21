@@ -34,7 +34,7 @@ button:focus-visible{outline:3px solid var(--y);outline-offset:3px}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 .fb .note{margin:8px 0 0;font-size:14px;font-weight:700;color:#6b5a3d}.fb .late{margin:10px 0 0;padding:8px 10px;border-radius:10px;background:#fde8e5;font-size:14px}.fb .late p{margin:4px 0 0}.fb .late b{color:#b3261e}
 </style>
-<script src="char.js?v=e6"></script>
+<script src="char.js?v=e7"></script>
 <style>.alert.ev{background:var(--y);color:#111;border-color:#111}.card.evc{box-shadow:5px 5px 0 var(--y),5px 5px 0 2px var(--sh)}.gpick{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:14px}.gbtn{border:3px solid var(--ink);border-radius:18px;background:var(--card);color:var(--ink);padding:10px 8px 12px;box-shadow:4px 4px 0 var(--sh);font:inherit;cursor:pointer}.gbtn svg{width:100%;height:auto;max-height:40vh;display:block}.gbtn b{display:block;font-size:18px;margin-top:6px}.gbtn:active{transform:translate(2px,2px);box-shadow:2px 2px 0 var(--sh)}</style>
 </head>
 <body>
@@ -3978,7 +3978,7 @@ function statsHTML(){
 const head=()=>top(S.b.name,'<span class="tr">'+sndBtn()+'<button class="ghost sm" id="quit">Boshqa biznes</button></span>')+`<div class="step">${[...Array(N).keys()].map(i=>`<span class="${i<=S.step?'on':''}"></span>`).join('')}</div><div class="cityw"><div class="city" id="city"></div>${statsHTML()}</div>`;
 function gender(){try{return localStorage.getItem('bs_g')}catch(e){return null}}
 function pickGender(cb){app.classList.remove('g');app.innerHTML=top('Bozor sinovi','')+`<h2>Kim bo‘lib o‘ynaysiz?</h2><div class="gpick"><button class="gbtn" data-g="m">${window.BSChar?BSChar.preview('m'):''}<b>Erkak</b></button><button class="gbtn" data-g="f">${window.BSChar?BSChar.preview('f'):''}<b>Ayol</b></button></div>`;app.querySelectorAll('[data-g]').forEach(b=>b.onclick=()=>{play$('tap');try{localStorage.setItem('bs_g',b.dataset.g)}catch(e){}cb()});window.scrollTo({top:0})}
-function charShow(el,prev){if(!window.BSChar)return;const stage=BSChar.stageOf(S.st);let react=null;if(prev){const n=S.d[0]*2+S.d[1]/5+S.d[2]/2;react=n>3?'joy':n<-3?'cry':'annoyed'}else if(S.final)react=stage>=2?'joy':null;BSChar.show(el,{g:gender()||'m',k:S.c.k,stage,react,reset:!prev&&!S.final&&S.step===0})}
+function charShow(el,prev){if(!window.BSChar)return;const stage=BSChar.stageOf(S.st);let react=null;let say=null;if(prev){const n=S.d[0]*2+S.d[1]/5+S.d[2]/2;react=n>3?'joy':n<-3?'cry':'annoyed';if(S.hg&&gender()==='f'){react='joy';say='Yording galin!'}}else if(S.final)react=stage>=2?'joy':null;BSChar.show(el,{g:gender()||'m',k:S.c.k,stage,react,say,reset:!prev&&!S.final&&S.step===0})}
 function city(prev){const el=document.getElementById('city');if(!el)return;el.dataset.char=1;const a=[el,{k:S.c.k,name:S.b.name,st:S.st.slice(),prev}];if(window.City){const an=City.show(...a);if(an){setTimeout(()=>{play$(an);buzz(an)},700)}}else window.__cityQ=a;charShow(el,prev)}
 
 function play(){
@@ -4047,6 +4047,7 @@ function dueNow(){const out={fx:[0,0,0],items:[]};S.pend=(S.pend||[]).filter(x=>
 const scF=f=>f[0]*2+f[1]/5+f[2]/2;
 function choose(i){
  const n=S.seq[S.step],[t,fx0,v,tool,w0]=S.cur[i];
+ S.hg=!!(n.hard&&v==='good');
  const A=adj(S.cur[i],S.st);let full=A.fx,w=w0;
  let fx=full,delayed=false;
  if(v==='bad'&&full.some(x=>x>0)&&full.some(x=>x<0)&&S.step<N-2){
@@ -4213,7 +4214,7 @@ home();
 }
 </script>
 <script>
-const BUILD='e6';
+const BUILD='e7';
 (function(){try{const s=document.createElement('script');s.type='module';s.src='city.js?v='+BUILD;document.body.appendChild(s);
 fetch(location.pathname+'?chk='+Date.now(),{cache:'no-store'}).then(r=>r.text()).then(h=>{const m=h.match(/const BUILD='(\w+)'/);
  if(m&&m[1]!==BUILD){let k='bs_rl_'+m[1];if(!sessionStorage.getItem(k)){sessionStorage.setItem(k,1);location.replace(location.pathname+'?v='+m[1]+location.hash)}}}).catch(()=>{})}catch(e){}})();
