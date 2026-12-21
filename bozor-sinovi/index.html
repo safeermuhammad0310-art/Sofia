@@ -34,6 +34,8 @@ button:focus-visible{outline:3px solid var(--y);outline-offset:3px}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 .fb .note{margin:8px 0 0;font-size:14px;font-weight:700;color:#6b5a3d}.fb .late{margin:10px 0 0;padding:8px 10px;border-radius:10px;background:#fde8e5;font-size:14px}.fb .late p{margin:4px 0 0}.fb .late b{color:#b3261e}
 </style>
+<script src="char.js?v=d7"></script>
+<style>.gpick{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:14px}.gbtn{border:3px solid var(--ink);border-radius:18px;background:var(--card);color:var(--ink);padding:10px 8px 12px;box-shadow:4px 4px 0 var(--sh);font:inherit;cursor:pointer}.gbtn svg{width:100%;height:auto;max-height:40vh;display:block}.gbtn b{display:block;font-size:18px;margin-top:6px}.gbtn:active{transform:translate(2px,2px);box-shadow:2px 2px 0 var(--sh)}</style>
 </head>
 <body>
 <!-- OBUNA DARVOZASI: obunachilarga to'liq o'yin, qolganlarga 3 vaziyatlik bepul demo (tekshiruv: obuna-bot Cloudflare worker /auth). play() boshida window.__demo tekshiriladi. -->
@@ -3915,13 +3917,14 @@ function home(){
  AN.quit();S=null;app.classList.remove('g');
  app.innerHTML=top('@safeeruz','<span class="small">Marketing o‘yini</span>')+`<h1>Bozor <span>sinovi</span></h1>
  <p class="lead">Biznes tanlang va uni 10 ta vaziyatdan olib o‘ting. Har qaror binongizni o‘stiradi yoki yiqitadi.</p>
- <button class="next quick" id="quick">Tez o‘ynash<span>tasodifiy biznes bilan darhol boshlash</span></button>
+ <button class="next quick" id="quick">Tez o‘ynash<span>tasodifiy biznes bilan darhol boshlash</span></button>${gender()?`<button class="ghost sm" id="gsw" style="margin-top:10px">Personaj: ${gender()==='f'?'Ayol':'Erkak'} · almashtirish</button>`:''}
  <p class="small" style="margin:18px 0 0">yoki sohani o‘zingiz tanlang · ${CATS.length} ta soha · ${CATS.reduce((a,c)=>a+c.biz.length,0)} ta biznes</p><div class="biz">${CATS.map((c,i)=>`<button class="bizbtn" data-c="${i}" style="--i:${i}"><span class="ico">${ICONS[c.k]}</span><span><b>${c.name}</b><span class="small">${c.biz.length} ta biznes · ${c.sub}</span></span></button>`).join('')}</div>
 
  <div class="rules"><div><b>30 mln so‘m</b>boshlang‘ich pul</div><div><b>10 vaziyat</b>har birida 3 ta yo‘l</div><div><b>Ball</b>pul, mijoz va ishonchdan</div></div>
  <p class="small" style="margin-top:18px">Barcha vaziyatlar va raqamlar o‘ylab topilgan, ular o‘quv maqsadida. O‘yin natijalari statistika uchun saqlanadi.</p>`;
  app.querySelectorAll('[data-c]').forEach(b=>b.onclick=()=>pickBiz(+b.dataset.c));
  document.getElementById('quick').onclick=()=>{play$('tap');quickStart()};
+ {const gs=document.getElementById('gsw');if(gs)gs.onclick=()=>{try{localStorage.setItem('bs_g',gender()==='f'?'m':'f')}catch(e){}home()}}
  {const br=app.querySelector('.brand');if(br){br.style.cursor='default';br.onclick=admTap}}
  window.scrollTo({top:0});
 }
@@ -3941,6 +3944,7 @@ function pickBiz(ci){
 }
 
 function start(ci,bi){
+ if(!gender()&&window.BSChar){pickGender(()=>start(ci,bi));return}
  const c=CATS[ci],b=c.biz[bi];
  let seen={};try{seen=JSON.parse(localStorage.getItem('bs_seen')||'{}')}catch(e){}
  const pref=a=>{const s=shuffle(a);return s.filter(x=>!seen[x.s]).concat(s.filter(x=>seen[x.s]))};
@@ -3969,7 +3973,10 @@ function statsHTML(){
  <div class="st"><small>Ishonch</small><b>${o}</b>${ch(dq)}<div class="bar"><span style="width:${o}%"></span></div></div></div>`;
 }
 const head=()=>top(S.b.name,'<span class="tr">'+sndBtn()+'<button class="ghost sm" id="quit">Boshqa biznes</button></span>')+`<div class="step">${[...Array(N).keys()].map(i=>`<span class="${i<=S.step?'on':''}"></span>`).join('')}</div><div class="cityw"><div class="city" id="city"></div>${statsHTML()}</div>`;
-function city(prev){const el=document.getElementById('city');if(!el)return;const a=[el,{k:S.c.k,name:S.b.name,st:S.st.slice(),prev}];if(window.City){const an=City.show(...a);if(an){setTimeout(()=>{play$(an);buzz(an)},700)}}else window.__cityQ=a}
+function gender(){try{return localStorage.getItem('bs_g')}catch(e){return null}}
+function pickGender(cb){app.classList.remove('g');app.innerHTML=top('Bozor sinovi','')+`<h2>Kim bo‘lib o‘ynaysiz?</h2><div class="gpick"><button class="gbtn" data-g="m">${window.BSChar?BSChar.preview('m'):''}<b>Erkak</b></button><button class="gbtn" data-g="f">${window.BSChar?BSChar.preview('f'):''}<b>Ayol</b></button></div>`;app.querySelectorAll('[data-g]').forEach(b=>b.onclick=()=>{play$('tap');try{localStorage.setItem('bs_g',b.dataset.g)}catch(e){}cb()});window.scrollTo({top:0})}
+function charShow(el,prev){if(!window.BSChar)return;const stage=BSChar.stageOf(S.st);let react=null;if(prev){const n=S.d[0]*2+S.d[1]/5+S.d[2]/2;react=n>3?'joy':n<-3?'cry':'annoyed'}else if(S.final)react=stage>=2?'joy':null;BSChar.show(el,{g:gender()||'m',k:S.c.k,stage,react,reset:!prev&&!S.final&&S.step===0})}
+function city(prev){const el=document.getElementById('city');if(!el)return;el.dataset.char=1;const a=[el,{k:S.c.k,name:S.b.name,st:S.st.slice(),prev}];if(window.City){const an=City.show(...a);if(an){setTimeout(()=>{play$(an);buzz(an)},700)}}else window.__cityQ=a;charShow(el,prev)}
 
 function play(){
  if(window.__demo&&S.step>=window.__demo.limit){if(window.__demoLock)window.__demoLock(S);return}
@@ -4189,7 +4196,7 @@ function end(){
  <button class="ghost" id="again" style="width:100%;margin-top:12px">Shu biznesni qayta o‘ynash</button>
  <button class="next" id="qnext">Yangi biznes bilan o‘ynash</button><button class="ghost" id="home" style="width:100%;margin-top:8px">Biznesni o‘zim tanlayman</button>
  <a class="ig" href="https://www.instagram.com/safeeruz/">Ko‘proq instrumentlar: Instagram @safeeruz</a></div>`;
- city();setTimeout(()=>play$('end'),300);
+ S.final=1;city();setTimeout(()=>play$('end'),300);
  countUp(document.getElementById('sc'),sc);if(sc>=60)setTimeout(()=>coinBurst(document.getElementById('sc'),16),1200);
  document.getElementById('story').onclick=()=>makeStory(sc,R,PCT);
  {const mm=document.getElementById('mmore');if(mm)mm.onclick=()=>{app.querySelectorAll('.mc.more').forEach(e=>e.classList.remove('more'));mm.remove()}}
@@ -4202,7 +4209,7 @@ home();
 }
 </script>
 <script>
-const BUILD='d6';
+const BUILD='d7';
 (function(){try{const s=document.createElement('script');s.type='module';s.src='city.js?v='+BUILD;document.body.appendChild(s);
 fetch(location.pathname+'?chk='+Date.now(),{cache:'no-store'}).then(r=>r.text()).then(h=>{const m=h.match(/const BUILD='(\w+)'/);
  if(m&&m[1]!==BUILD){let k='bs_rl_'+m[1];if(!sessionStorage.getItem(k)){sessionStorage.setItem(k,1);location.replace(location.pathname+'?v='+m[1]+location.hash)}}}).catch(()=>{})}catch(e){}})();

@@ -476,8 +476,9 @@ function fit(t = 0) {
   for (const x of [X0 - T - 0.1, X0 + fw]) for (const y of [-0.35, WH]) for (const z of [Z0 - T - 0.1, Z0 + fd]) { _v.set(x, y, z).applyMatrix4(cam.matrixWorldInverse); x1 = Math.min(x1, _v.x); x2 = Math.max(x2, _v.x); y1 = Math.min(y1, _v.y); y2 = Math.max(y2, _v.y); }
   const stats = !!(host.parentElement && host.parentElement.querySelector('.stats'));
   const pb = stats ? 0.17 : 0.05, pt = 0.07, px = 0.04;
-  const cw = x2 - x1, ch = y2 - y1, fh = Math.max(ch / (1 - pb - pt), cw / (1 - 2 * px) / aspect), fwid = fh * aspect;
-  const bot = y1 - pb * fh - (fh * (1 - pb - pt) - ch) / 2, lft = (x1 + x2) / 2 - fwid / 2;
+  const pr = host.dataset && host.dataset.char ? 0.3 : px; // o'ng tomon personaj uchun bo'sh qoladi
+  const cw = x2 - x1, ch = y2 - y1, fh = Math.max(ch / (1 - pb - pt), cw / (1 - px - pr) / aspect), fwid = fh * aspect;
+  const bot = y1 - pb * fh - (fh * (1 - pb - pt) - ch) / 2, lft = (x1 + x2) / 2 - fwid * (px + 1 - pr) / 2;
   { const hs = Math.max(7, Math.max(fw, fd) * 0.8); const sc = sun.shadow.camera; if (sc.right !== hs) { Object.assign(sc, { left: -hs, right: hs, top: hs, bottom: -hs }); sc.updateProjectionMatrix(); }
     sun.position.set(cx + 5, 10, cz + 6); sun.target.position.set(cx, 0, cz); sun.target.updateMatrixWorld(); }
   cam.left = lft; cam.right = lft + fwid; cam.bottom = bot; cam.top = bot + fh; cam.updateProjectionMatrix();
@@ -589,7 +590,7 @@ window.City = {
   show(el, o) {
     try {
       if (!R) init();
-      host = el; el.innerHTML = ''; el.appendChild(R.domElement); el.style.setProperty('--sky', '1');
+      host = el; const keepC = el.querySelector('.bschar'); el.innerHTML = ''; el.appendChild(R.domElement); if (keepC) el.appendChild(keepC); el.style.setProperty('--sky', '1');
       label = document.createElement('span'); label.className = 'lvl'; el.appendChild(label);
       const prevL = o.prev ? lvlOf(o.prev) : null, prevB = o.prev ? brokenOf(o.prev) : null, L = lvlOf(o.st), B = brokenOf(o.st);
       const changed = !cur || cur.k !== o.k || cur.name !== o.name;
