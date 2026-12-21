@@ -182,6 +182,7 @@ a.ig{display:block;margin-top:14px;font-weight:700;color:var(--ink)}
 .g .conseq{font-size:13px;padding:7px 10px;margin-top:8px;line-height:1.35}
 .g .next{margin-top:12px;padding:12px;font-size:15.5px;min-height:44px;border-radius:12px}
 .g .res .score{font-size:clamp(46px,13vw,64px)}.g .res .title{font-size:18px;margin:6px 0}
+.pct{margin:8px auto 2px;display:inline-block;background:color-mix(in srgb,var(--y) 35%,var(--card));border:0;border-radius:8px;padding:4px 10px;font-size:13.5px;animation:rise .45s 1.9s both}
 .rdesc{margin:2px auto 4px;max-width:34ch;font-size:14.5px;line-height:1.4;color:var(--mut);animation:rise .45s 1.6s both}
 .g~.author{padding-top:0}
 .miss{margin-top:16px;text-align:left}
@@ -4048,8 +4049,8 @@ function choose(i){
  const prev=S.st.slice();
  S.st=[S.st[0]+fx[0],Math.max(0,S.st[1]+fx[1]),Math.min(100,Math.max(0,S.st[2]+fx[2]))];
  {const net=fx[0]*2+fx[1]/5+fx[2]/2;S.streak=net>3?(S.streak||0)+1:0}
- S.d=fx;{const sc_=o=>scF(adj(o,prev).fx);let best=S.cur[0];for(const o of S.cur)if(sc_(o)>sc_(best))best=o;const mine=S.cur[i];
- S.log.push({s:strip(fill(n.s,S.b)),v,tool,w:w0,fx:full,t:fill(t,S.b),gap:sc_(best)-sc_(mine),bt:best===mine?'':fill(best[0],S.b),bw:best[4]||'',btool:best[3]||''})}
+ S.d=fx;{const sc_=o=>scF(adj(o,prev).fx);let best=S.cur[0],worst=S.cur[0];for(const o of S.cur){if(sc_(o)>sc_(best))best=o;if(sc_(o)<sc_(worst))worst=o}const mine=S.cur[i];
+ S.log.push({s:strip(fill(n.s,S.b)),v,tool,w:w0,fx:full,t:fill(t,S.b),gap:sc_(best)-sc_(mine),q:sc_(best)>sc_(worst)?(sc_(mine)-sc_(worst))/(sc_(best)-sc_(worst)):1,bt:best===mine?'':fill(best[0],S.b),bw:best[4]||'',btool:best[3]||''})}
  {const net=fx[0]*2+fx[1]/5+fx[2]/2;AN.q(strip(fill(n.s,S.b)),v||(net>3?'good':net<-3?'bad':'mid'),tool,fill(t,S.b))}
  let warn='';
  if(S.step<N-1){
@@ -4090,7 +4091,7 @@ function toolsHTML(){
  const strong=uniq(S.log.filter(x=>net(x)>3)),learn=uniq(S.log.filter(x=>net(x)<=3)).filter(t=>!strong.includes(t));
  const chips=(a,c)=>a.map((t,i)=>`<span class="tchip ${c}" style="animation-delay:${1.5+i*0.07}s">${t}</span>`).join('');
  return `<div class="tools">${strong.length?`<p class="th">Kuchli ishlatgan instrumentlaringiz</p><div class="tchips">${chips(strong,'ok')}</div>`:''}${learn.length?`<p class="th">O‘rganib olish kerak bo‘lganlari</p><div class="tchips">${chips(learn,'lr')}</div>`:''}</div>`}
-async function makeStory(sc,R){
+async function makeStory(sc,R,PCT){
  const btn=document.getElementById('story');const bt0=btn?btn.innerHTML:'';if(btn){btn.textContent='Karta tayyorlanmoqda…';btn.disabled=true}
  try{
  await (document.fonts?Promise.all([document.fonts.load('900 80px Rubik'),document.fonts.load('500 40px Rubik')]):Promise.resolve());
@@ -4116,7 +4117,7 @@ async function makeStory(sc,R){
  F(700,28);const lk='▶ t.me/Bozorsinovibot/Bozorsinovi',lw=g.measureText(lk).width+44;g.fillStyle=Y;rr(960-lw,862,lw,54,27);g.fill();g.lineWidth=4;g.strokeStyle=K;rr(960-lw,862,lw,54,27);g.stroke();g.fillStyle=K;g.fillText(lk,960-lw+22,890);
  // natija kartasi (y 960..1410)
  card(90,960,900,450,36,'#fff');
- g.textAlign='center';g.fillStyle=M;F(500,36);g.fillText('Mening natijam',W/2,1006);
+ g.textAlign='center';g.fillStyle=M;F(500,34);g.fillText(PCT>=50?`O‘yinchilarning ${PCT}% idan yaxshi`:'Mening natijam',W/2,1006);
  g.textBaseline='alphabetic';g.textAlign='left';F(900,180);const sw=g.measureText(String(sc)).width;F(700,44);const bw2=g.measureText('ball').width;const sx=(W-sw-14-bw2)/2;
  F(900,180);g.fillStyle=K;g.fillText(String(sc),sx,1180);F(700,44);g.fillStyle=M;g.fillText('ball',sx+sw+14,1180);g.textAlign='center';
  // unvon shtampi
@@ -4157,7 +4158,7 @@ const RANKS={
       ishonch:[["Ishonchsiz brend","Mijozlar bir marta keldi, ikkinchi marta qaytmadi.","🌫"],["Va’dalar ustasi","Ko‘p va’da berildi, kam bajarildi. Bozor buni kechirmaydi.","🎈"]],
       teng:[["Bankrot yoqasida","Biznes tebranib turibdi. Yaxshi xabar: bu faqat o‘yin, qayta urinib ko‘ring.","🔥"],["Bozor shogirdi","Bozor bugun sizga dars berdi. Ertaga siz unga dars berasiz.","📚"]]}};
 function rank(sc,p,m,o){
- const band=sc>=85?'top':sc>=60?'good':sc>=35?'mid':'low';
+ const band=sc>=95?'top':sc>=75?'good':sc>=55?'mid':'low';
  const pn=(p-30)/30,mn=(m-60)/140,on=(o-50)/40;
  const v={pul:pn,mijoz:mn,ishonch:on},keys=Object.keys(v).sort((a,b)=>v[b]-v[a]);
  const hi=keys[0],lo=keys[2];
@@ -4166,14 +4167,21 @@ function rank(sc,p,m,o){
  else k=v[hi]-v[lo]>0.3?(band==='low'?lo:hi):'teng';
  const arr=RANKS[band][k];return arr[Math.floor(Math.random()*arr.length)];
 }
+/* Boshqa o'yinchilar bilan solishtirish: haqiqiy o'yinlar natijalari (statistika jadvalidan) */
+const REF=[60,65,65,75,75,75,75,80,80,85,85,85,85,88,90,90,95,95,95,100,100];
+function pctBetter(sc){let lo=0,eq=0;for(const r of REF){if(r<sc)lo++;else if(r===sc)eq++}return Math.round(100*(lo+eq/2)/REF.length)}
+function pctLine(p){return p>=50?`O‘yinchilarning <b>${p}%</b> idan yaxshi o‘ynadingiz`:p>=20?`O‘yinchilarning <b>${100-p}%</b> i sizdan yaxshiroq o‘ynadi`:`Ko‘pchilik sizdan yaxshi o‘ynadi. Qayta urinib ko‘ring!`}
 function end(){
  if(S.pend&&S.pend.length){for(const x of S.pend){S.st=[S.st[0]+x.fx[0],Math.max(0,S.st[1]+x.fx[1]),Math.min(100,Math.max(0,S.st[2]+x.fx[2]))]}S.pend=[]}
- const [p,m,o]=S.st,sc=Math.max(0,Math.round(p*0.6+m*0.08+o*0.4));
+ const [p,m,o]=S.st;
+ /* Ball = qarorlar sifati: har vaziyatda eng kuchli yo'lga qanchalik yaqin bo'ldingiz (0–100) */
+ const qs=S.log.filter(x=>typeof x.q==='number'),sc=qs.length?Math.round(100*qs.reduce((a,x)=>a+x.q,0)/qs.length):0;
+ const PCT=pctBetter(sc);
  const R=rank(sc,p,m,o),t=R[0];
  const good=S.log.filter(x=>x.v==='good').length;
  AN.end(sc,t);
  const share=`Men "Bozor sinovi" o‘yinida ${S.b.name.toLowerCase()} biznesini boshqardim: ${sc} ball, "${t}". Siz ham sinab ko‘ring, @safeeruz`;
- app.innerHTML=top(S.b.name,'<span class="small">Natija</span>')+'<div class="cityw big"><div class="city big" id="city"></div>'+statsHTML()+'</div>'+`<div class="card res"><p class="small" style="margin:0">Sizning balingiz</p><div class="score" id="sc">0</div><div class="title">${R[2]} ${t}</div><p class="rdesc">${R[1]}</p>
+ app.innerHTML=top(S.b.name,'<span class="small">Natija</span>')+'<div class="cityw big"><div class="city big" id="city"></div>'+statsHTML()+'</div>'+`<div class="card res"><p class="small" style="margin:0">Sizning balingiz</p><div class="score" id="sc">0</div><div class="title">${R[2]} ${t}</div><p class="rdesc">${R[1]}</p><p class="pct">${pctLine(PCT)}</p>
  <button class="next story" id="story">📸 Story uchun natija kartasi</button>
  ${missHTML()}
  ${toolsHTML()}
@@ -4183,7 +4191,7 @@ function end(){
  <a class="ig" href="https://www.instagram.com/safeeruz/">Ko‘proq instrumentlar: Instagram @safeeruz</a></div>`;
  city();setTimeout(()=>play$('end'),300);
  countUp(document.getElementById('sc'),sc);if(sc>=60)setTimeout(()=>coinBurst(document.getElementById('sc'),16),1200);
- document.getElementById('story').onclick=()=>makeStory(sc,R);
+ document.getElementById('story').onclick=()=>makeStory(sc,R,PCT);
  {const mm=document.getElementById('mmore');if(mm)mm.onclick=()=>{app.querySelectorAll('.mc.more').forEach(e=>e.classList.remove('more'));mm.remove()}}
  document.getElementById('again').onclick=()=>start(S.ci,S.bi);
  document.getElementById('home').onclick=home;
@@ -4194,7 +4202,7 @@ home();
 }
 </script>
 <script>
-const BUILD='d5';
+const BUILD='d6';
 (function(){try{const s=document.createElement('script');s.type='module';s.src='city.js?v='+BUILD;document.body.appendChild(s);
 fetch(location.pathname+'?chk='+Date.now(),{cache:'no-store'}).then(r=>r.text()).then(h=>{const m=h.match(/const BUILD='(\w+)'/);
  if(m&&m[1]!==BUILD){let k='bs_rl_'+m[1];if(!sessionStorage.getItem(k)){sessionStorage.setItem(k,1);location.replace(location.pathname+'?v='+m[1]+location.hash)}}}).catch(()=>{})}catch(e){}})();
