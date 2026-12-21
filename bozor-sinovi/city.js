@@ -536,9 +536,26 @@ function frame2(dt, t) {
     const ph = t * 1.3 + ud.ph;
     ud.head.rotation.y = Math.sin(ph * 0.6) * 0.35;
     if (ud.walk) {
-      const w = ud.walk; w.t += dt; const r = 0.75, a = w.t * 0.55; p.position.set(w.x0 + Math.cos(a) * r, 0, w.z0 + Math.sin(a) * r * 0.55); p.rotation.y = -a + Math.PI;
-      const s = Math.sin(w.t * 6.5); ud.legs[0][0].rotation.x = s * 0.5; ud.legs[1][0].rotation.x = -s * 0.5; ud.legs[0][1].rotation.x = Math.max(0, -s) * 0.6; ud.legs[1][1].rotation.x = Math.max(0, s) * 0.6; ud.arms[0].rotation.x = -s * 0.4; ud.arms[1].rotation.x = s * 0.4; p.position.y = Math.abs(Math.cos(w.t * 6.5)) * 0.03;
-    } else if (ud.pose === 'stand') { ud.arms[0].rotation.x = Math.sin(ph) * 0.08; ud.arms[1].rotation.x = -Math.sin(ph * 0.8) * 0.12 - 0.1; }
+      // tasodifiy nuqtalar orasida yuradi, to'xtab atrofga qaraydi, keyin yangi joyga ketadi
+      const w = ud.walk;
+      if (w.px === undefined) { w.px = w.x0; w.pz = w.z0; w.h = w.a + Math.PI; w.wait = 0.5 + (w.t % 1.7); w.tx = null; w.sp = 0.42 + (w.t % 0.9) * 0.12; w.cyc = 0; }
+      let moving = false;
+      if (w.wait > 0) { w.wait -= dt; if (w.wait <= 0) { let tries = 0, nx, nz; do { const an = Math.random() * Math.PI * 2, rr = 0.35 + Math.random() * 0.65; nx = w.x0 + Math.cos(an) * rr * 1.1; nz = w.z0 + Math.sin(an) * rr * 0.6; tries++; } while (Math.hypot(nx - w.px, nz - w.pz) < 0.45 && tries < 6); w.tx = nx; w.tz = nz; } }
+      else if (w.tx !== null) {
+        const dx = w.tx - w.px, dz = w.tz - w.pz, d = Math.hypot(dx, dz);
+        const want = Math.atan2(dx, dz) + Math.PI; let dh = want - w.h; dh = Math.atan2(Math.sin(dh), Math.cos(dh));
+        w.h += dh * Math.min(1, dt * 5);
+        if (Math.abs(dh) < 0.6) { const st = Math.min(d, w.sp * dt * (d < 0.25 ? 0.6 + d * 1.6 : 1)); w.px += dx / d * st; w.pz += dz / d * st; moving = true; }
+        if (d < 0.04) { w.tx = null; w.wait = 1.2 + Math.random() * 3.2; }
+      }
+      w.cyc += moving ? dt * 6.2 : 0;
+      p.position.set(w.px, moving ? Math.abs(Math.cos(w.cyc)) * 0.025 : 0, w.pz); p.rotation.y = w.h;
+      const k = moving ? 1 : 0, s = Math.sin(w.cyc) * k;
+      const lerp = (o, v) => { o.rotation.x += (v - o.rotation.x) * Math.min(1, dt * 10); };
+      lerp(ud.legs[0][0], s * 0.45); lerp(ud.legs[1][0], -s * 0.45); lerp(ud.legs[0][1], Math.max(0, -s) * 0.55); lerp(ud.legs[1][1], Math.max(0, s) * 0.55);
+      lerp(ud.arms[0], moving ? -s * 0.35 : Math.sin(ph) * 0.06); lerp(ud.arms[1], moving ? s * 0.35 : -0.1);
+      if (!moving) ud.head.rotation.y = Math.sin(ph * 0.45) * 0.6;
+    } else if (ud.pose === 'stand') { if (ud.ry0 === undefined) ud.ry0 = p.rotation.y; p.rotation.y = ud.ry0 + Math.sin(ph * 0.23) * 0.35 + Math.sin(ph * 0.071) * 0.25; p.position.y = 0; ud.arms[0].rotation.x = Math.sin(ph * 0.9) * 0.1 + (Math.sin(ph * 0.31) > 0.7 ? -0.5 : 0); ud.arms[1].rotation.x = -Math.sin(ph * 0.8) * 0.12 - 0.1; }
     else { ud.arms[1].rotation.x = -0.6 + Math.max(0, Math.sin(ph * 0.7)) * -0.6; }
   }
   // titrash
