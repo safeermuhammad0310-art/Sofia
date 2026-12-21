@@ -205,7 +205,7 @@ function render(warn){
  <div class="card funnel"><h2>Qayergacha yetib borishyapti</h2><p class="hint">${worstDrop?`Ko‘pchilik <b>${worstDrop[0]===0?'birinchi vaziyatdayoq':worstDrop[0]+'-vaziyatdan keyin'}</b> chiqib ketyapti (${worstDrop[1]} kishi)`:'Hamma oxirigacha o‘ynadi'}</p>
   ${barsHTML(funnel,{max:games,limit:10})}</div>
 
- <div class="card"><h2>Personajga bosish</h2><p class="hint">O‘yinchilar personaj gaplarini qanchalik bosyapti</p>
+ ${DATA.o.some(r=>r.length>21)?`<div class="card"><h2>Personajga bosish</h2><p class="hint">O‘yinchilar personaj gaplarini qanchalik bosyapti</p>
   <div class="kpis" style="margin:0 0 10px">
    <div class="kpi"><small>Bosilgan o‘yinlar</small><b>${games?pct(tp.length/games):'—'}</b><i>${tp.length} ta o‘yinda</i></div>
    <div class="kpi"><small>O‘rtacha bosish</small><b>${tp.length?Math.round(tapAvg):'—'}</b><i>bosganlar orasida</i></div>
@@ -216,7 +216,7 @@ function render(warn){
    <tr><td>Oxirigacha o‘ynadi</td><td>${GT.n?pct(GT.done):'—'}</td><td>${GN.n?pct(GN.done):'—'}</td></tr>
    <tr><td>O‘rtacha ball</td><td>${GT.ball!=null?Math.round(GT.ball):'—'}</td><td>${GN.ball!=null?Math.round(GN.ball):'—'}</td></tr>
    <tr><td>O‘yin vaqti, daq</td><td>${GT.min!=null?GT.min.toFixed(1).replace('.',','):'—'}</td><td>${GN.min!=null?GN.min.toFixed(1).replace('.',','):'—'}</td></tr></table>
-  <p class="hint" style="margin:10px 0 0">${tapVerdict}</p></div>
+  <p class="hint" style="margin:10px 0 0">${tapVerdict}</p></div>`:''}
 
  <div class="card"><h2>Sohalar</h2><p class="hint">Qaysi sohani ko‘proq tanlashyapti</p>${barsHTML(count(O,x=>x.soha),{limit:10})}</div>
  <div class="card"><h2>Bizneslar</h2><p class="hint">Eng ko‘p o‘ynalganlari</p>${barsHTML(count(O,x=>x.biz),{limit:8})}</div>
