@@ -207,17 +207,26 @@ function sfx(k){const c=ac();if(!c||!sndOn())return;const t=c.currentTime;
   if(k==='lock'){tone(2200,2200,0,.07,.06);tone(2200,2200,.12,.07,.06);tone(2600,2600,.24,.12,.07);}
   if(k==='gasp'){tone(1400,2800,0,.18,.07,'triangle');}
 }
-const GAP=["Kallani ishlat!","O‘qish garak adi","O‘y, neda o‘y?","Nagapso‘z, kalla qotdimi?","Obeddan keyin galasizmi yo?","Mani ishlarim shica-caca","Yo‘q, bi kim san, kim man, kim?","Zakovatchimisiz yo o‘ylanavarasiz?","Rufat og‘ongman, xonqodan salamandra potinkasi bo!","Brat, man o‘zi problemam yetib duribdidon, xudoyi qo‘ying, garakmidi?","Bosqilivarmang har yerni","Bir narsa qara, tushundizmi o‘zi?","Bir zamat reels go‘rib qaytasizmi yo?","Tovuq boqing, limon aking...","Siyosata aralashma","Qo‘ngishini bolasi sizdan yaxshi o‘ynar adi","O‘qisayiz bo‘mimi?","Bugun obeda novi yediz?","Bugun gech bo‘ldi, ertang indi","Shatdi o‘xshijakmi?","Yoshulli, Suckerberg Instagramni 1 millard $ a sotib olgan, siznikinnin kallasi bo‘ganda App Store'dan muta skachat atib olar adi 😂","Bir savoldon: yerni quyosh yoritadon bo‘sa, nachun koinot qop-qorong‘i?","Agar hammamiz bir-birimizni kartamiza 2 ming so‘mnan tashasaq, O‘zbekistonda kambag‘al qomas adi ✊🏼"];
+const GAP=["Kallani ishlat!","O‘qish garak adi","O‘y, neda o‘y?","Nagapso‘z, kalla qotdimi?","Obeddan keyin galasizmi yo?","Mani ishlarim shica-caca","Yo‘q, bi kim san, kim man, kim?","Zakovatchimisiz yo o‘ylanavarasiz?","Rufat og‘ongman, xonqodan salamandra potinkasi bo!","Brat, man o‘zi problemam yetib duribdidon, xudoyi qo‘ying, garakmidi?","Bosqilivarmang har yerni","Bir narsa qara, tushundizmi o‘zi?","Bir zamat reels go‘rib qaytasizmi yo?","Tovuq boqing, limon aking...","Siyosata aralashma","Qo‘ngishini bolasi sizdan yaxshi o‘ynar adi","O‘qisayiz bo‘mimi?","Bugun obeda novi yediz?","Bugun gech bo‘ldi, ertang indi","Shatdi o‘xshijakmi?","Yoshulli, Suckerberg Instagramni 1 millard $ a sotib olgan, siznikinnin kallasi bo‘ganda App Store'dan muta skachat atib olar adi 😂","Bir savoldon: yerni quyosh yoritadon bo‘sa, nachun koinot qop-qorong‘i?","Agar hammamiz bir-birimizni kartamiza 2 ming so‘mnan tashasaq, O‘zbekistonda kambag‘al qomas adi ✊🏼","Yoshulli, siz o‘tirgan xonada faqat konditsioner ishlidi o‘xshidi hang 🤣","Lekin sizni tanlagan javoblarizdan motivatsiya oldim, siza o‘xshab qolmasliq uchun indi har gun o‘zimni ustimda ishliman 😂","Wow, kallani ishlashina qara, IQ darajangiz Mr Beanniki bilan bir xil 😅","Siza sabr tiliman, bi miya bilan qishdan omon-sog‘ chiqib olgaysiz 🥲","Ha, bosing bosing, o‘yin garak siza!","Kreditiz bomi yo bashara o‘zi shunninmi 😂","Hayotimda hammasi rasvo, lekin yaqin jo‘ram 8 mlna Redmi olgani ko‘nglima taskin baradi!","Blin, qisinishma yetmagannin yonbosh qo‘ngishim aeroportda yoshulli bo‘bdi 😭","Instagramdagi qizlani komentina tolka arkakla negativ yozadi, to‘batdim: «opong akang bomi, uyalmisanmi, jahannamda yonasan» bilo. Hali mani o‘zim yozganlarim, qoganla yozganini aytminam qo‘yavarin 🥲","“O‘zi ajrashib do‘g‘ri atibsan” dab ajrashgan ar-xotin blogerlani har ikkisina koment yozish uchun na kora odam bo‘lish garak 🥲","Inabi Safeer Muhammad dagan o‘zi 2002-yil patsan akan, chiqib panyatka baravaradi Instagramda 🤦🏻‍♂️"];
 let bag=[],lastG='',bub=null,bubT=0,bdg=null,bdgT=0;
 function nextGap(){if(!bag.length){bag=GAP.slice().sort(()=>Math.random()-.5);if(bag[0]===lastG)bag.push(bag.shift());}return lastG=bag.shift();}
+let bubTs=[];
+function split2(x){if(x.length<=110)return[x];const m=x.length/2;let best=-1;
+  for(const re of[/[.!?:] /g,/, /g,/ /g]){let r;re.lastIndex=0;while((r=re.exec(x))){if(best<0||Math.abs(r.index-m)<Math.abs(best-m))best=r.index;}if(best>x.length*.3&&best<x.length*.7)break;best=-1;}
+  if(best<0)best=x.lastIndexOf(' ',Math.round(m));return[...split2(x.slice(0,best+1).trim()+' …'),...split2(x.slice(best+1).trim())];}
 function say(){
   if(R&&R.type==='sniper')return;
-  const txt=nextGap(),n=txt.length,sn=/^Tovuq boqing/.test(txt);
-  bub.textContent=txt;bub.className='bsbub'+(n>80?' xl':n>40?' l':'');void bub.offsetWidth;bub.classList.add('on');
-  const show=sn?4.6:Math.min(8,Math.max(3.5,2.2+n*.06)),td=Math.min(3.6,Math.max(1.2,n*.055));
-  clearTimeout(bubT);bubT=setTimeout(()=>bub.classList.remove('on'),show*1000);
-  if(sn){R={type:'sniper',t0:now,f:{}};babble(1.05,false);}
-  else{if(!R||R.type==='talk')R={type:'talk',t0:now,f:{},td};babble(td,/\?\s*$/.test(txt));}
+  const txt=nextGap(),sn=/^Tovuq boqing/.test(txt),parts=split2(txt);
+  bubTs.forEach(clearTimeout);bubTs=[];clearTimeout(bubT);
+  let at=0;
+  parts.forEach((p,i)=>{const n=p.length,show=sn?4.6:Math.min(8,Math.max(3.5,2.2+n*.06)),td=Math.min(3.6,Math.max(1.2,n*.055));
+    bubTs.push(setTimeout(()=>{
+      bub.textContent=p;bub.className='bsbub'+(n>80?' xl':n>40?' l':'');void bub.offsetWidth;bub.classList.add('on');
+      if(sn){R={type:'sniper',t0:now,f:{}};babble(1.05,false);}
+      else{if(!R||R.type==='talk')R={type:'talk',t0:now,f:{},td};babble(td,/\?\s*\S*$/.test(p)&&/\?/.test(p));}
+      if(i===parts.length-1)bubT=setTimeout(()=>bub.classList.remove('on'),show*1000);
+    },at*1000));
+    at+=show;});
   try{navigator.vibrate&&navigator.vibrate(10)}catch(e){}
 }
 function badge(){if(!bdg)return;bdg.textContent=(ST+1)+'/5';bdg.classList.remove('on');void bdg.offsetWidth;bdg.classList.add('on');clearTimeout(bdgT);bdgT=setTimeout(()=>bdg.classList.remove('on'),1800);}
