@@ -32,6 +32,7 @@ body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Rubik,system-
 button{font:inherit;color:inherit;cursor:pointer}
 button:focus-visible{outline:3px solid var(--y);outline-offset:3px}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+.fb .note{margin:8px 0 0;font-size:14px;font-weight:700;color:#6b5a3d}.fb .late{margin:10px 0 0;padding:8px 10px;border-radius:10px;background:#fde8e5;font-size:14px}.fb .late p{margin:4px 0 0}.fb .late b{color:#b3261e}
 </style>
 </head>
 <body>
@@ -250,6 +251,7 @@ a.ig{display:block;margin-top:14px;font-weight:700;color:var(--ink)}
 </style>
 
 <script src="rewrites.js?v=d3"></script>
+<script src="hard.js?v=h1"></script>
 <script src="newsit.js?v=d3"></script>
 <script src="biz2.js?v=d3"></script>
 <script>
@@ -2181,6 +2183,7 @@ const PASSIVE=["Hozircha shoshilmayman: bir oy ma'lumot yig‘ib, raqamlarga qar
 const CHEAP=["Narxni 15% tushirib, mijozlar oqimini ko‘paytiraman va hajm hisobiga yutaman","Narxni bozor o‘rtachasidan pastroq qilib, raqobatda ustunlik olaman","Vaqtincha narxni tushirib, avval mijoz bazasini yig‘aman, keyin oshiraman"];
 const hsh=s=>{let h=0;for(const c of s)h=(h*31+c.charCodeAt(0))|0;return Math.abs(h)};
 function dress(s){
+ const hd=window.HARD&&HARD[hsh(s.s)];if(hd&&!s.hard){s.o=hd.map(x=>x.slice());s.hard=1;for(const o of s.o){o.dressed=1;o.rw=1}return}
  const rw=window.REWR&&REWR[hsh(s.s)];if(rw)for(const i in rw){const o=s.o[+i];if(o&&!o.rw&&!o.dressed){o[0]=rw[i];o.rw=1}}
  const used=new Set(),gl=Math.max(0,...s.o.filter(x=>x[2]==='good').map(x=>x[0].length));
  for(const o of s.o){
@@ -3944,7 +3947,7 @@ function start(ci,bi){
  const seq=[first].concat(shuffle(own.filter(x=>x!==first).concat(sec,gen)));
  try{for(const x of seq)seen[x.s]=1;localStorage.setItem('bs_seen',JSON.stringify(seen))}catch(e){}
  try{const pl=JSON.parse(localStorage.getItem('bs_played')||'{}');pl[b.name]=1;localStorage.setItem('bs_played',JSON.stringify(pl))}catch(e){}
- S={ci,bi,c,b,seq,step:0,st:[30,0,50],d:[0,0,0],log:[],usedC:new Set(),cr:{},usedG:new Set()};
+ S={pend:[],ci,bi,c,b,seq,step:0,st:[30,0,50],d:[0,0,0],log:[],usedC:new Set(),cr:{},usedG:new Set()};
  AN.start();
  play();
 }
@@ -3999,27 +4002,59 @@ function nextP(warn){if(S.step>=N-1)return'';const nx=S.seq[S.step+1];if(!nx)ret
  const crisis=/^Ogohlantirish:/.test(nx.s);
  if(warn)return `<p class="conseq">⚠ <b>${first(nx.s)}</b></p>`;
  return ''}
+/* ---------- MURAKKABLIK: holatga bog'liq natija va kechikkan oqibat ----------
+ adj(): bir xil javob o'yinchining hozirgi puli/ishonchiga qarab boshqacha natija beradi.
+ Kechikkan oqibat: "bad" javobning salbiy ta'siri darhol emas, 2 qadamdan keyin keladi
+ (avvaliga natija yaxshidek ko'rinadi). */
+function adj(o,st){
+ let [p,m,q]=o[1].slice();const notes=[];
+ if(!p&&!m&&!q){[p,m,q]=o[2]==='good'?[1,5,3]:[0,-5,-3]}
+ const [P,,Q]=st;
+ if(p<=-3&&P<15){ /* byudjet kichik: katta xarajat og'ir tushadi */
+  if(P+p<3){p=Math.max(p,-Math.max(0,P-1));m=m>0?Math.round(m*0.3):m-6;q=q>0?Math.round(q*0.3):q-5;notes.push('💸 Kassada pul yetmadi: ish chala qoldi, natija yarimta chiqdi.')}
+  else{m=m>0?Math.round(m*0.6):m;q=q>0?Math.round(q*0.6):q;notes.push('💸 Byudjet kichik edi: bu xarajat og‘ir tushdi, natija kutilganidan past.')}
+ }
+ if(P>=45&&p>=0&&Math.abs(m)<=8&&Math.abs(q)<=6){m-=8;q-=3;notes.push('⏳ Kassada pul bor edi, lekin ishlatilmadi: raqiblar oldinga o‘tdi.')}
+ if(p>0&&m<0){
+  if(Q>=65){m=Math.round(m*0.4);notes.push('🛡 Ishonch yuqori edi: mijozlarning ko‘pi qoldi.')}
+  else if(Q<45){m=Math.round(m*1.7);q-=5;notes.push('⚠️ Ishonch past edi: mijozlar buni kechirmadi.')}
+ }
+ if(m>=20&&Q<45){m=Math.round(m*0.5);notes.push('🤨 Brendga ishonch past: odamlar kelishga shoshilmadi.')}
+ if(q>0&&Q<45){q=Math.round(q*1.5)}
+ if(q>=10&&Q>=85){q=Math.round(q*0.5)}
+ return {fx:[p,m,q],notes};
+}
+function dueNow(){const out={fx:[0,0,0],items:[]};S.pend=(S.pend||[]).filter(x=>{if(x.at<=S.step){out.fx=out.fx.map((v,i)=>v+x.fx[i]);out.items.push(x);return false}return true});return out}
+const scF=f=>f[0]*2+f[1]/5+f[2]/2;
 function choose(i){
- const n=S.seq[S.step],[t,fx0,v,tool,w]=S.cur[i];
- /* hech narsa o'zgarmaydigan javob ham bepul emas: vaqt o'tdi, raqib oldinga ketdi */
- const fx=fx0[0]||fx0[1]||fx0[2]?fx0:(v==='good'?[1,5,3]:[0,-5,-3]);
+ const n=S.seq[S.step],[t,fx0,v,tool,w0]=S.cur[i];
+ const A=adj(S.cur[i],S.st);let full=A.fx,w=w0;
+ let fx=full,delayed=false;
+ if(v==='bad'&&full.some(x=>x>0)&&full.some(x=>x<0)&&S.step<N-2){
+  fx=full.map(x=>Math.max(0,x));delayed=true;
+  (S.pend=S.pend||[]).push({at:S.step+2,fx:full.map(x=>Math.min(0,Math.round(x*1.3))),t:fill(t,S.b),w:w0});
+  w='Dastlabki natija yaxshi ko‘rinyapti. Ko‘ramiz, bu qaror keyin nima berar ekan…';
+ }
+ const D=dueNow();
+ if(D.items.length){fx=fx.map((x,k)=>x+D.fx[k])}
  const prev=S.st.slice();
  S.st=[S.st[0]+fx[0],Math.max(0,S.st[1]+fx[1]),Math.min(100,Math.max(0,S.st[2]+fx[2]))];
  {const net=fx[0]*2+fx[1]/5+fx[2]/2;S.streak=net>3?(S.streak||0)+1:0}
- S.d=fx;{const sc_=o=>o[1][0]*2+o[1][1]/5+o[1][2]/2;let best=S.cur[0];for(const o of S.cur)if(sc_(o)>sc_(best))best=o;const mine=S.cur[i];
- S.log.push({s:strip(fill(n.s,S.b)),v,tool,w,fx,t:fill(t,S.b),gap:sc_(best)-sc_(mine),bt:best===mine?'':fill(best[0],S.b),bw:best[4]||'',btool:best[3]||''})}
+ S.d=fx;{const sc_=o=>scF(adj(o,prev).fx);let best=S.cur[0];for(const o of S.cur)if(sc_(o)>sc_(best))best=o;const mine=S.cur[i];
+ S.log.push({s:strip(fill(n.s,S.b)),v,tool,w:w0,fx:full,t:fill(t,S.b),gap:sc_(best)-sc_(mine),bt:best===mine?'':fill(best[0],S.b),bw:best[4]||'',btool:best[3]||''})}
  {const net=fx[0]*2+fx[1]/5+fx[2]/2;AN.q(strip(fill(n.s,S.b)),v||(net>3?'good':net<-3?'bad':'mid'),tool,fill(t,S.b))}
  let warn='';
  if(S.step<N-1){
   let ins=null;const prevIns=S.seq[S.step]&&S.seq[S.step].ins,cap=(S.nIns||0)>=3||prevIns;
-  if(!cap&&(v==='bad'&&Math.random()<0.75||(v==='mid'&&Math.random()<0.25))){const k=CLS(tool);const opts=CONSEQ[k].filter(x=>!S.usedC.has(x));if(opts.length){ins=opts[Math.floor(Math.random()*opts.length)];S.usedC.add(ins);warn='Bu qaror yangi vaziyatni keltirib chiqardi. Keyingi qadamda uning davomi bilan ishlaysiz.'}}
+  if(!cap&&!delayed&&(v==='bad'&&Math.random()<0.75||(v==='mid'&&Math.random()<0.25))){const k=CLS(tool);const opts=CONSEQ[k].filter(x=>!S.usedC.has(x));if(opts.length){ins=opts[Math.floor(Math.random()*opts.length)];S.usedC.add(ins);warn='Bu qaror yangi vaziyatni keltirib chiqardi. Keyingi qadamda uning davomi bilan ishlaysiz.'}}
   if(!cap&&!ins&&v==='good'&&!S.usedG.size&&Math.random()<0.3){const gs=GROW.filter(x=>!S.usedG.has(x));if(gs.length){ins=gs[Math.floor(Math.random()*gs.length)];S.usedG.add(ins);warn='Bu qaror yangi vaziyatni keltirib chiqardi. Keyingi qadamda uning davomi bilan ishlaysiz.'}}
   if(!ins&&S.st[0]<5&&!S.cr.pul){ins=CRISIS.pul;S.cr.pul=1;warn='Pulingiz juda kam qoldi. Keyingi qadamda bu muammoga duch kelasiz.'}
   if(!ins&&S.st[2]<20&&!S.cr.ish){ins=CRISIS.ishonch;S.cr.ish=1;warn='Ishonch juda past tushdi. Keyingi qadamda buning oqibatini ko‘rasiz.'}
   if(ins){ins=Object.assign({},ins,{ins:1});S.nIns=(S.nIns||0)+1;S.seq.splice(S.step+1,0,ins);S.seq.length=N}
  }
  const last=S.step===N-1;
- app.innerHTML=head()+`<div class="card"><div class="fb" style="margin-top:0"><p style="margin:0">${w}</p>${outFx(fx)}${S.streak>=2?`<span class="streak">🔥 ${S.streak} ta qaror ketma-ket o‘sish</span>`:''}<p style="margin:8px 0 0">${meaning(fx,n.s+t)}</p>${nextP(warn)}</div>
+ const extra=(A.notes.length?`<p class="note">${A.notes.join('<br>')}</p>`:'')+D.items.map(x=>`<div class="late"><b>⏳ Oldingi qaroringiz oqibati</b><p>«${x.t}»</p><p>${x.w}</p></div>`).join('');
+ app.innerHTML=head()+`<div class="card"><div class="fb" style="margin-top:0"><p style="margin:0">${w}</p>${extra}${outFx(fx)}${S.streak>=2?`<span class="streak">🔥 ${S.streak} ta qaror ketma-ket o‘sish</span>`:''}<p style="margin:8px 0 0">${meaning(fx,n.s+t)}</p>${nextP(warn)}</div>
  <button class="next" id="nx">${last?'Natijani ko‘rish':'Keyingi vaziyat'}</button></div>`;
  document.getElementById('quit').onclick=home;
  document.getElementById('nx').onclick=()=>{play$('tap');S.d=[0,0,0];if(last)end();else{S.step++;play()}};
@@ -4124,6 +4159,7 @@ function rank(sc,p,m,o){
  const arr=RANKS[band][k];return arr[Math.floor(Math.random()*arr.length)];
 }
 function end(){
+ if(S.pend&&S.pend.length){for(const x of S.pend){S.st=[S.st[0]+x.fx[0],Math.max(0,S.st[1]+x.fx[1]),Math.min(100,Math.max(0,S.st[2]+x.fx[2]))]}S.pend=[]}
  const [p,m,o]=S.st,sc=Math.max(0,Math.round(p*0.6+m*0.08+o*0.4));
  const R=rank(sc,p,m,o),t=R[0];
  const good=S.log.filter(x=>x.v==='good').length;
