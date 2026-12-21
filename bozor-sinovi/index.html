@@ -35,7 +35,7 @@ button:focus-visible{outline:3px solid var(--y);outline-offset:3px}
 .fb .note{margin:8px 0 0;font-size:14px;font-weight:700;color:#6b5a3d}.fb .late{margin:10px 0 0;padding:8px 10px;border-radius:10px;background:#fde8e5;font-size:14px}.fb .late p{margin:4px 0 0}.fb .late b{color:#b3261e}
 </style>
 <script src="char.js?v=d9"></script>
-<style>.gpick{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:14px}.gbtn{border:3px solid var(--ink);border-radius:18px;background:var(--card);color:var(--ink);padding:10px 8px 12px;box-shadow:4px 4px 0 var(--sh);font:inherit;cursor:pointer}.gbtn svg{width:100%;height:auto;max-height:40vh;display:block}.gbtn b{display:block;font-size:18px;margin-top:6px}.gbtn:active{transform:translate(2px,2px);box-shadow:2px 2px 0 var(--sh)}</style>
+<style>.alert.ev{background:var(--y);color:#111;border-color:#111}.card.evc{box-shadow:5px 5px 0 var(--y),5px 5px 0 2px var(--sh)}.gpick{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:14px}.gbtn{border:3px solid var(--ink);border-radius:18px;background:var(--card);color:var(--ink);padding:10px 8px 12px;box-shadow:4px 4px 0 var(--sh);font:inherit;cursor:pointer}.gbtn svg{width:100%;height:auto;max-height:40vh;display:block}.gbtn b{display:block;font-size:18px;margin-top:6px}.gbtn:active{transform:translate(2px,2px);box-shadow:2px 2px 0 var(--sh)}</style>
 </head>
 <body>
 <!-- OBUNA DARVOZASI: obunachilarga to'liq o'yin, qolganlarga 3 vaziyatlik bepul demo (tekshiruv: obuna-bot Cloudflare worker /auth). play() boshida window.__demo tekshiriladi. -->
@@ -262,6 +262,9 @@ a.ig{display:block;margin-top:14px;font-weight:700;color:var(--ink)}
 <script src="hardnew4.js?v=n1"></script>
 <script src="newsit.js?v=d3"></script>
 <script src="biz2.js?v=d3"></script>
+<script src="biz3a.js?v=e1"></script>
+<script src="biz3b.js?v=e1"></script>
+<script src="events.js?v=e1"></script>
 <script>
 {
 const ICONS={
@@ -3983,7 +3986,7 @@ function play(){
  app.classList.add('g');S.ts=Date.now();
  const n=S.seq[S.step];
  const isC=/^(Oqibat|Ogohlantirish):/.test(n.s);const txt=strip(fill(n.s,S.b));
- app.innerHTML=head()+`<div class="card${isC?' warn':''}">${isC?`<span class="alert">⚠ ${n.s.startsWith('Ogoh')?'Ogohlantirish':'Oqibat'}</span>`:''}<h2>${txt}</h2>
+ app.innerHTML=head()+`<div class="card${isC?' warn':''}${n.ev?' evc':''}">${isC?`<span class="alert">⚠ ${n.s.startsWith('Ogoh')?'Ogohlantirish':'Oqibat'}</span>`:''}${n.ev?'<span class="alert ev">⚡ Kutilmagan hodisa</span>':''}<h2>${txt}</h2>
  <div class="opts">${(S.cur=n.o.slice(),shuffle([...S.cur.keys()])).map(i=>`<button class="opt" data-i="${i}">${fill(S.cur[i][0],S.b)}</button>`).join('')}</div></div>`;
  document.getElementById('quit').onclick=home;
  if(document.activeElement&&document.activeElement.blur)document.activeElement.blur();
@@ -4064,6 +4067,7 @@ function choose(i){
   let ins=null;const prevIns=S.seq[S.step]&&S.seq[S.step].ins,cap=(S.nIns||0)>=3||prevIns;
   if(!cap&&!delayed&&(v==='bad'&&Math.random()<0.75||(v==='mid'&&Math.random()<0.25))){const k=CLS(tool);const opts=CONSEQ[k].filter(x=>!S.usedC.has(x));if(opts.length){ins=opts[Math.floor(Math.random()*opts.length)];S.usedC.add(ins);warn='Bu qaror yangi vaziyatni keltirib chiqardi. Keyingi qadamda uning davomi bilan ishlaysiz.'}}
   if(!cap&&!ins&&v==='good'&&!S.usedG.size&&Math.random()<0.3){const gs=GROW.filter(x=>!S.usedG.has(x));if(gs.length){ins=gs[Math.floor(Math.random()*gs.length)];S.usedG.add(ins);warn='Bu qaror yangi vaziyatni keltirib chiqardi. Keyingi qadamda uning davomi bilan ishlaysiz.'}}
+  if(!ins&&!cap&&window.EVENTS&&S.step>=1&&S.step<=N-3&&(S.nEv||0)<2&&Math.random()<(S.nEv?0.25:0.5)){const used=S.usedE||(S.usedE=new Set());const ok=EVENTS.filter(e=>!used.has(e.id)&&(!e.k||e.k.includes(S.c.k))&&e.w(S.st[0],S.st[1],S.st[2],S.step));if(ok.length){ins=ok[Math.floor(Math.random()*ok.length)];used.add(ins.id);S.nEv=(S.nEv||0)+1}}
   if(!ins&&S.st[0]<5&&!S.cr.pul){ins=CRISIS.pul;S.cr.pul=1;warn='Pulingiz juda kam qoldi. Keyingi qadamda bu muammoga duch kelasiz.'}
   if(!ins&&S.st[2]<20&&!S.cr.ish){ins=CRISIS.ishonch;S.cr.ish=1;warn='Ishonch juda past tushdi. Keyingi qadamda buning oqibatini ko‘rasiz.'}
   if(ins){ins=Object.assign({},ins,{ins:1});S.nIns=(S.nIns||0)+1;S.seq.splice(S.step+1,0,ins);S.seq.length=N}
@@ -4209,7 +4213,7 @@ home();
 }
 </script>
 <script>
-const BUILD='d9';
+const BUILD='e1';
 (function(){try{const s=document.createElement('script');s.type='module';s.src='city.js?v='+BUILD;document.body.appendChild(s);
 fetch(location.pathname+'?chk='+Date.now(),{cache:'no-store'}).then(r=>r.text()).then(h=>{const m=h.match(/const BUILD='(\w+)'/);
  if(m&&m[1]!==BUILD){let k='bs_rl_'+m[1];if(!sessionStorage.getItem(k)){sessionStorage.setItem(k,1);location.replace(location.pathname+'?v='+m[1]+location.hash)}}}).catch(()=>{})}catch(e){}})();
