@@ -254,6 +254,7 @@ a.ig{display:block;margin-top:14px;font-weight:700;color:var(--ink)}
 <script src="hard.js?v=h1"></script>
 <script src="hardnew.js?v=n1"></script>
 <script src="hardnew2.js?v=n1"></script>
+<script src="hardnew3.js?v=n1"></script>
 <script src="newsit.js?v=d3"></script>
 <script src="biz2.js?v=d3"></script>
 <script>
@@ -3947,7 +3948,7 @@ function start(ci,bi){
  const gen=pref(P.gen).slice(0,N-own.length-sec.length);
  const first=own.find(x=>x===b.u)||own[0];
  const hnAll=((window.HARDNEW&&HARDNEW[c.k])||[]).filter(x=>!x.b||x.b.includes(b.name)).map(x=>({s:x.s,hard:1,o:x.o.map(o=>{const a=o.slice();a.dressed=1;a.rw=1;return a})}));
- const hn=pref(hnAll).slice(0,3);
+ const hn=pref(hnAll).slice(0,4);
  const rest=own.filter(x=>x!==first).concat(sec,gen);
  const seq=[first].concat(shuffle(rest.slice(0,Math.max(0,rest.length-hn.length)).concat(hn)));
  try{for(const x of seq)seen[x.s]=1;localStorage.setItem('bs_seen',JSON.stringify(seen))}catch(e){}
