@@ -4033,7 +4033,7 @@ function choose(i){
  if(v==='bad'&&full.some(x=>x>0)&&full.some(x=>x<0)&&S.step<N-2){
   fx=full.map(x=>Math.max(0,x));delayed=true;
   (S.pend=S.pend||[]).push({at:S.step+2,fx:full.map(x=>Math.min(0,Math.round(x*1.3))),t:fill(t,S.b),w:w0});
-  w='Dastlabki natija yaxshi ko‘rinyapti. Ko‘ramiz, bu qaror keyin nima berar ekan…';
+  w=fx[0]>0?(fx[1]>0?'Birinchi haftada kassa ham, mijozlar oqimi ham o‘sdi.':'Birinchi haftada kassadagi tushum sezilarli o‘sdi.'):fx[1]>0?'Birinchi kunlardanoq mijozlar oqimi ko‘paydi.':'Mijozlar o‘zgarishni xotirjam qabul qildi.';
  }
  const D=dueNow();
  if(D.items.length){fx=fx.map((x,k)=>x+D.fx[k])}
