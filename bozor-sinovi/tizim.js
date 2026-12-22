@@ -73,7 +73,7 @@ const XAR={
  s:{ic:'xom',t:'Xomashyo sifati',c:0,L:[['Arzon','Xarajat kam, oyiga 2 ishonch ketadi',.72,0,-2],['O‘rtacha','Hech narsa o‘zgarmaydi',1,0,0],['A’lo','Xarajat 30% ko‘p, oyiga 1 ishonch qo‘shiladi',1.3,0,1]]},
  m:{ic:'oylik',t:'Oyliklar',c:0,L:[['Kam','20% tejaysiz, xodimlar har oy norozi bo‘ladi',.8,0,-2],['O‘rtacha','Bozordagi narx',1,0,0],['Ko‘p','25% ko‘p to‘laysiz, xodimlar rozi bo‘ladi',1.25,0,2]]}};
 /* xodim aybi: jarima yoki suhbat bilan hal qilinadi */
-const AYB=['uch marta kechikib keldi','mijozga qo‘pol gapirdi','kassada xato qildi','ishda telefon o‘ynab o‘tirdi','buyurtmani unutib qo‘ydi','navbatni tashlab, tushlikka ketdi'];
+const AYB=['bir oyda 3 marta kechikib keldi','bu oy 2 ta mijozga qo‘pol gapirdi','kassada ikki marta xato qildi','mijoz kutib turganda telefon o‘ynab o‘tirdi','3 ta buyurtmani unutib qo‘ydi','navbatni tashlab, tushlikka ketdi'];
 /* fe'liga qarab gaplari: [rozi, xotirjam, norozi], TR tartibida */
 const GAP=[
  ['Yana nimani o‘rgatasiz?','Yangi narsa o‘rgansam deyman.','Bu yerda o‘rganadigan narsa qolmadi.'],

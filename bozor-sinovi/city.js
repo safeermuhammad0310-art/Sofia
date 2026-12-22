@@ -8,6 +8,9 @@ const RV = NAME === 'City2';
 const scoreOf = s => s[0] * 0.6 + s[1] * 0.08 + s[2] * 0.4;
 const lvlOf = s => { const v = scoreOf(s); return v < 44 ? 0 : v < 56 ? 1 : v < 68 ? 2 : v < 82 ? 3 : 4; };
 const brokenOf = s => scoreOf(s) < 26 || s[0] < 2;
+/* bino darajasi bor joyda xona kichrayib ketmaydi */
+let BN = 0;
+const eL = s => BN ? Math.min(3, Math.max(lvlOf(s), Math.min(2, BN))) : lvlOf(s), eB = s => BN ? false : brokenOf(s);
 const LVLN = ['Kichkina boshlanish', 'Kichik biznes', 'Tanilgan joy', 'Katta biznes', 'Shahar brendi'];
 
 /* xona o'lchami: orqa-chap burchak qotib turadi, xona o'ngga va oldinga kengayadi */
@@ -351,14 +354,112 @@ const BUILD = {
 /* ---------- xona qurish ---------- */
 let R, scene, cam, sun, hemi, clock2, host, label, toast;
 let room = null, cur = null, running = false, ptLights = [];
+let hz = WH, hzT = WH, ydT = 0;
 let fin = [0, 0], finT = [0, 0], finDelay = 0, fz = { w: SIZE[0][0], d: SIZE[0][1] }, fzDelay = 0, szDelay = 0, sz = { w: SIZE[0][0], d: SIZE[0][1] }, szT = { ...sz }, bk = 0, bkT = 0, shake = 0, fx = [];
 
-function buildRoom(k, name) {
+/* ---------- BINO: qavatlar va ta'mir uslublari. n = bino darajasi: 0 oddiy xona, har daraja +1 qavat (5 tagacha) va yangi ta'mir, 5 dan keyin tom bog'i ---------- */
+const FH = WH + 0.3;
+const PAL = [null,
+  { n: 'Zamonaviy', fl: ['herr'], wl: ['modern', '#ebe4d8', '#55776a'], ac: 0x55776a, gold: 0xc9a46a, up: 0x5f7f72 },
+  { n: 'Klassik', fl: ['marble', '#f1e9dc', '#c4b091', '#d8c6a6'], wl: ['bois', '#f0e4cd', '#c39a4c'], ac: 0xb98a4a, gold: 0xd0a850, up: 0x9a5f45 },
+  { n: 'Hashamatli', fl: ['marble', '#f4f2ed', '#b0b0a8', '#2f5a4a'], wl: ['bois', '#2f5a4a', '#e0b860'], ac: 0x1f4236, gold: 0xe0b34e, up: 0x2f6b55 },
+  { n: 'Saroy', fl: ['marble', '#f8f3ea', '#c8a879', '#7a2430'], wl: ['bois', '#7a2430', '#f0c870'], ac: 0x5a1822, gold: 0xecc060, up: 0x9a2f3c },
+  { n: 'Qora oltin', fl: ['marble', '#2b2b30', '#c9a24a', '#c9a24a'], wl: ['bois', '#34343c', '#e6c068'], ac: 0x1c1c20, gold: 0xecc060, up: 0xb8893a },
+  { n: 'Moviy saroy', fl: ['marble', '#f3f4f7', '#94a8c4', '#24406e'], wl: ['bois', '#24406e', '#ecc878'], ac: 0x182c4e, gold: 0xecc060, up: 0x3a5f9a },
+  { n: 'Zumrad', fl: ['marble', '#f2f6f2', '#8fb8a4', '#0f6b58'], wl: ['bois', '#0f6b58', '#f0d080'], ac: 0x0a4a3d, gold: 0xf0c868, up: 0x1f8a70 },
+  { n: 'Oq marvarid', fl: ['marble', '#fbfaf7', '#d8d2c6', '#d8b45c'], wl: ['bois', '#faf6ee', '#dcb454'], ac: 0xcaa24a, gold: 0xe8bc50, up: 0xb9a07a },
+  { n: 'Binafsha', fl: ['marble', '#f5f1f7', '#b7a3c4', '#523068'], wl: ['bois', '#523068', '#f0cc78'], ac: 0x38204a, gold: 0xf0c868, up: 0x7d5599 },
+  { n: 'Bronza', fl: ['marble', '#3a2a22', '#b9824e', '#c98d52'], wl: ['bois', '#4a3227', '#d99a5a'], ac: 0x2b1d16, gold: 0xd8985a, up: 0xa05a34 }];
+const palOf = n => n < 1 ? null : n <= 10 ? PAL[n] : PAL[3 + (n - 3) % 8];
+const flo = n => Math.min(2, 1 + n);
+/* bino o'lchami darajaga qarab kengayadi, hovli 2-darajadan */
+const BSZ = [null, [6.0, 3.6], [7.4, 4.0], [8.4, 4.5], [9.4, 4.8], [10.4, 5.2]], bsz = n => BSZ[Math.min(5, n)], YD = n => n < 2 ? 0 : 2.3;
+const ZON = [null, ['zal'], ['zal', 'ofis'], ['zal', 'vip'], ['ofis', 'vip'], ['vip', 'boss'], ['zal', 'boss'], ['ofis', 'boss']], zon = n => ZON[n <= 7 ? n : 3 + (n - 3) % 5];
+const LUXF = {
+  herr: () => (c, w, h) => { c.fillStyle = '#8f6b48'; c.fillRect(0, 0, w, h); const a = 64, b = 256; c.save(); for (let y = -b; y < h + b; y += a * 2) for (let i = -1; i < w / b + 1; i++) for (const s of [0, 1]) { const x = i * b * 2 + (s ? b : 0); c.save(); c.translate(x, y); c.transform(1, s ? -0.5 : 0.5, 0, 1, 0, s ? b / 2 : 0); const t = ((i * 37 + y * 3 + s * 19) % 26) - 13; c.fillStyle = `rgb(${178 + t},${136 + t},${94 + t * .8})`; c.fillRect(2, 2, b - 4, a * 2 - 5); c.restore(); } c.restore(); },
+  marble: (base, vein, edge) => (c, w, h) => { const n = 2, s = w / n; for (let i = 0; i < n; i++) for (let j = 0; j < n; j++) { c.save(); c.beginPath(); c.rect(i * s, j * s, s, s); c.clip(); c.fillStyle = base; c.fillRect(i * s, j * s, s, s); c.strokeStyle = vein; for (let k = 0; k < 9; k++) { c.globalAlpha = .12 + rnd() * .3; c.lineWidth = 1 + rnd() * 5; let x = i * s + rnd() * s, y = j * s; c.beginPath(); c.moveTo(x, y); for (let q = 0; q < 6; q++) { x += (rnd() - .45) * 130; y += s / 6; c.lineTo(x, y); } c.stroke(); } c.globalAlpha = 1; c.strokeStyle = edge; c.lineWidth = 16; c.strokeRect(i * s + 34, j * s + 34, s - 68, s - 68); c.fillStyle = edge; for (const [a, b] of [[0, 0], [1, 0], [0, 1], [1, 1]]) { c.beginPath(); c.moveTo((i + a) * s, (j + b) * s - 46); c.lineTo((i + a) * s + 46, (j + b) * s); c.lineTo((i + a) * s, (j + b) * s + 46); c.lineTo((i + a) * s - 46, (j + b) * s); c.fill(); } c.restore(); } },
+};
+const LUXW = {
+  modern: (base, ac) => (c, w, h) => { c.fillStyle = base; c.fillRect(0, 0, w, h); c.fillStyle = ac; c.fillRect(0, h * .66, w, h * .34); for (let x = 0; x < w; x += 32) { c.fillStyle = 'rgba(0,0,0,.16)'; c.fillRect(x, h * .66, 7, h * .34); } c.fillStyle = '#ffe2a8'; c.fillRect(0, h * .645, w, 14); },
+  bois: (base, gold) => (c, w, h) => { c.fillStyle = base; c.fillRect(0, 0, w, h); const bx = (x, y, a, b) => { c.fillStyle = 'rgba(255,255,255,.07)'; c.fillRect(x, y, a, b); c.strokeStyle = 'rgba(0,0,0,.28)'; c.lineWidth = 18; c.strokeRect(x + 5, y + 7, a, b); c.strokeStyle = gold; c.lineWidth = 13; c.strokeRect(x, y, a, b); c.lineWidth = 4; c.strokeRect(x + 26, y + 26, a - 52, b - 52); }; for (let i = 0; i < 2; i++) { const x = i * w / 2 + 46, a = w / 2 - 92; bx(x, 120, a, h * .5); bx(x, h * .72, a, h * .2); c.fillStyle = gold; c.beginPath(); c.arc(x + a / 2, 120, 24, 0, 7); c.fill(); } c.fillStyle = gold; c.fillRect(0, h * .665, w, 16); },
+};
+const GOLD = p => M(p.gold, { m: 0.75, r: 0.28 });
+function chandelier(p, s = 1) {
+  const g = new THREE.Group(), gm = GOLD(p); g.add(cy(0.012, 0.012, 0.5, gm, 0, WH - 0.25, 0, 6), sp(0.09 * s, gm, 0, WH - 0.55, 0));
+  for (const [r, y, n] of [[0.42 * s, WH - 0.72, 8], [0.24 * s, WH - 0.55, 5]]) { const t = new THREE.Mesh(new THREE.TorusGeometry(r, 0.022, 8, 32), gm); t.rotation.x = Math.PI / 2; t.position.y = y; g.add(t); for (let i = 0; i < n; i++) { const a = i / n * Math.PI * 2, b = sp(0.05 * s, M(0xfff3d8, { e: 0xffd890, ei: 1.6 }), Math.cos(a) * r, y + 0.07, Math.sin(a) * r); b.castShadow = false; g.add(b); } }
+  return g;
+}
+function column(p) { const g = G(rb(0.36, 0.14, 0.36, GOLD(p), 0, 0.07, 0, 0.02), cy(0.12, 0.13, WH - 0.36, M(0xf6f1e8, { r: 0.35 }), 0, WH / 2, 0, 20), rb(0.36, 0.14, 0.36, GOLD(p), 0, WH - 0.1, 0, 0.02)); return g; }
+function luxSofa(p, w) { const g = sofa(w, p.up); g.add(rb(w + 0.02, 0.04, 0.77, GOLD(p), 0, 0.11, 0, 0.01)); return g; }
+function luxWin(p) { const sky = boardTex('sky'), g = G(rb(1.0, 1.62, 0.07, GOLD(p), 0, 0, 0, 0.03)); const gl = new THREE.Mesh(new THREE.PlaneGeometry(0.86, 1.48), new THREE.MeshStandardMaterial({ map: sky, emissive: 0xffffff, emissiveMap: sky, emissiveIntensity: 0.75, roughness: 0.2 })); gl.position.z = 0.04; g.add(gl, rb(0.04, 1.48, 0.05, GOLD(p), 0, 0, 0.05, 0), rb(0.86, 0.04, 0.05, GOLD(p), 0, 0.25, 0.05, 0)); for (const a of [-1, 1]) g.add(rb(0.2, 1.8, 0.09, M(p.up, { r: 0.9 }), a * 0.6, 0, 0.07, 0.04)); return g; }
+function umbrella(col) { const g = G(cy(0.02, 0.02, 1.7, DARK(), 0, 0.85, 0, 8)); const t = new THREE.Mesh(new THREE.ConeGeometry(0.85, 0.4, 8), M(col, { r: 0.8 })); t.position.y = 1.75; t.castShadow = true; g.add(t); return g; }
+function trophy(p) { return G(rb(0.14, 0.05, 0.14, M(0x3a2a20), 0, 0.025, 0, 0.01), cy(0.02, 0.03, 0.08, GOLD(p), 0, 0.09, 0, 10), cy(0.075, 0.03, 0.13, GOLD(p), 0, 0.19, 0, 16)); }
+function fountain(p) { const wm = M(0x9fd3ea, { r: 0.1, t: 0.8, e: 0x3a6a80, ei: 0.3 }); return G(cy(0.62, 0.66, 0.2, M(0xf3ede2, { r: 0.5 }), 0, 0.1, 0, 32), cy(0.55, 0.55, 0.02, wm, 0, 0.2, 0, 32), cy(0.07, 0.1, 0.5, M(0xf3ede2), 0, 0.4, 0, 16), cy(0.28, 0.1, 0.1, GOLD(p), 0, 0.66, 0, 24), sp(0.09, wm, 0, 0.76, 0)); }
+/* yuqori qavatlar jihozi: add(narsa, eni ulushi, bo'yi ulushi, burilish, minimal eni) */
+const QAVAT = {
+  ofis(add, p, w) { [[0.2, 0.7], [0.52, 0.7], [0.84, 0.7]].forEach(([x, z], i) => { const g = G(desk(1.15, 0.6, 0xcfae80), at(laptop(), 0.1, 0, 0.05, Math.PI), at(chair(p.up), 0, 0, -0.5)); add(g, x, z, 0, i > 1 ? 5.5 : 0); const m = person(i + 21, 'sit', [p.up, 0xe9e3d8, p.ac][i]); add(m, x, z, 0, i > 1 ? 5.5 : 0, [0, -0.06, -0.46]); });
+    add(cooler(), 0.95, 0.1); add(plant(0.9), 0.05, 0.4); add(frame(1.1, 0.7, 'chart', 0x3a2a20), 0.5, -1, 0, 0, [0, 1.55, 0]); add(luxWin(p), 0.16, -1, 0, 0, [0, 1.35, 0]); add(luxWin(p), 0.84, -1, 0, 0, [0, 1.35, 0]); },
+  vip(add, p) { add(rugR(2.8, 1.9, p.ac), 0.45, 0.66); add(luxSofa(p, 1.9), 0.42, 0.45); add(luxSofa(p, 1.2), 0.12, 0.72, Math.PI / 2); add(G(cy(0.5, 0.5, 0.05, M(0xf6f1e8, { r: 0.25 }), 0, 0.42, 0, 32), cy(0.06, 0.2, 0.4, GOLD(p), 0, 0.2, 0, 16), at(bottle(0x2f6b45, 0.24), 0.1, 0.44, 0), at(cup(), -0.15, 0.44, 0.1)), 0.45, 0.78);
+    add(person(32, 'sit', 0x2b2b30), 0.36, 0.48, 0, 0, [0, -0.16, 0]); add(person(35, 'sit', p.up), 0.5, 0.48, 0, 0, [0, -0.16, 0]); add(person(38, 'stand', 0xf4f1ea), 0.78, 0.72, -1.2); add(plant(1.1, p.gold), 0.93, 0.14); add(frame(1.3, 0.9, 'photo', p.gold), 0.45, -1, 0, 0, [0, 1.65, 0]); add(luxWin(p), 0.8, -1, 0, 0, [0, 1.35, 0]); add(luxWin(p), 0.1, -1, 0, 0, [0, 1.35, 0]); },
+  boss(add, p) { add(rugR(3, 2, p.ac), 0.5, 0.62); add(G(rb(1.9, 0.78, 0.8, M(0x5a3420, { r: 0.4 }), 0, 0.39, 0, 0.04), rb(2.0, 0.06, 0.9, M(0x3a2015, { r: 0.25 }), 0, 0.81, 0, 0.02), rb(1.5, 0.05, 0.02, GOLD(p), 0, 0.6, 0.41, 0), at(globe(), -0.7, 0.84, 0), at(trophy(p), 0.7, 0.84, 0)), 0.5, 0.68); add(G(rb(0.62, 0.95, 0.16, M(p.up, { r: 0.5 }), 0, 0.85, -0.24, 0.07), rb(0.6, 0.14, 0.55, M(p.up, { r: 0.5 }), 0, 0.45, 0, 0.05)), 0.5, 0.46); add(person(41, 'stand', 0x26304a), 0.5, 0.48, 0, 0, [0, 0, 0.05]);
+    for (const x of [0.14, 0.86]) add(G(rack(1.0, 1.9, 4, (g, y) => { for (let i = 0; i < 4; i++) { const t = i % 2 ? trophy(p) : prod([0x8a3b34, 0x2f5d8a, 0xd9a03a][i % 3], 0.12, 0.26); t.position.set(-0.34 + i * 0.22, y, 0.2); g.add(t); } }, 0x5a3420)), x, -1, 0, x > 0.5 ? 5 : 0, [0, 0, 0]); add(luxWin(p), 0.5, -1, 0, 0, [0, 1.4, 0]); add(chair(p.up), 0.32, 0.9, Math.PI + 0.3); add(chair(p.up), 0.68, 0.9, Math.PI - 0.3); add(plant(1.1, p.gold), 0.95, 0.8); },
+};
+function lampPost(p) { const b = sp(0.13, M(0xfff3d8, { e: 0xffd890, ei: 1.5 }), 0, 1.72, 0); b.castShadow = false; return G(cy(0.1, 0.13, 0.1, M(0x2b2b2b, { m: 0.4, r: 0.4 }), 0, 0.05, 0, 16), cy(0.03, 0.04, 1.6, M(0x2b2b2b, { m: 0.4, r: 0.4 }), 0, 0.85, 0, 10), b, cy(0.02, 0.1, 0.08, GOLD(p), 0, 1.88, 0, 12)); }
+function tree(sz = 1) { const g = G(cy(0.05 * sz, 0.08 * sz, 0.8 * sz, M(0x6b4a2f, { r: 0.9 }), 0, 0.4 * sz, 0, 10)); [[0, 1.15, 0, 0.42], [0.22, 0.95, 0.1, 0.3], [-0.22, 1.0, -0.05, 0.32], [0.04, 1.42, -0.04, 0.28]].forEach(([x, y, z, r], i) => g.add(sp(r * sz, M(i % 2 ? 0x5f9a4c : 0x4f8a45, { r: 0.8 }), x * sz, y * sz, z * sz))); return g; }
+function statue(p) { return G(cy(0.34, 0.4, 0.4, M(0xf3ede2, { r: 0.5 }), 0, 0.2, 0, 24), at(Object.assign(trophy(p), {}), 0, 0.4, 0)); }
+/* hovli: daraja oshgani sari yangi narsalar qo'shiladi */
+function buildYard(g, n, p) {
+  if (n < 2) return null; const q = new THREE.Group(), box = m => sh(new THREE.Mesh(new THREE.BoxGeometry(1, 1, 1), m)), pt = tex(512, 512, LUXF.marble('#d9d0c0', '#a99a84', '#bfae92'), [4, 1]);
+  const pave = new THREE.Mesh(new THREE.PlaneGeometry(1, 1), M(0xffffff, { map: pt, r: 0.8 })); pave.rotation.x = -Math.PI / 2; pave.receiveShadow = true;
+  const y = { slab: box(M(0xcfc4b0, { r: 0.9 })), pave, edge: box(GOLD(p)), list: [] }; q.add(y.slab, y.pave, y.edge);
+  const add = (o, fx, z, ry = 0) => { const b = new THREE.Group(); b.add(o); b.rotation.y = ry; b.userData = { fx, z }; y.list.push(b); q.add(b); };
+  add(rugR(1.2, 2.2, p.ac), 0.5, 1.12); for (const x of [0.03, 0.97]) add(lampPost(p), x, 2.0); for (const x of [0.4, 0.6]) add(bush(1.15), x, 0.35); add(person(71, 'stand'), 0.52, 1.5, 0.3);
+  if (n >= 3) { const f = fountain(p); f.scale.setScalar(1.15); add(f, 0.24, 1.15); }
+  if (n >= 4) { add(umbrella(p.up), 0.74, 0.95); add(table(0xf6f1e8), 0.74, 0.95); add(at(chair(p.up), 0, 0, 0), 0.67, 0.95, Math.PI / 2); add(at(person(73, 'sit'), 0, -0.06, 0), 0.67, 0.95, Math.PI / 2); add(chair(p.up), 0.81, 0.95, -Math.PI / 2); add(at(person(75, 'sit'), 0, -0.06, 0), 0.81, 0.95, -Math.PI / 2); }
+  if (n >= 5) { add(car(p.up), 0.91, 1.35, 0.15); add(tree(1), 0.08, 0.6); }
+  if (n >= 6) { const s = statue(p); s.children[1].scale.setScalar(3.4); add(s, 0.38, 1.6); add(tree(1.1), 0.62, 1.9); }
+  q.userData = y; g.add(q); return q;
+}
+function buildUps(g, n, p, name, C, ftex, wtex, base, pts) {
+  const F = flo(n), ups = [], K = ['zal', 'ofis', 'vip', 'boss'], cream = M(n > 1 ? 0xf7f0e2 : 0xf1e9dc, { r: 0.7 }), fm = M(0xffffff, { map: ftex, r: 0.35 }), bm = M(0xffffff, { map: wtex, r: 0.8 }), lm = M(0xffffff, { map: g.userData.lt2, r: 0.8 }), gm = GOLD(p);
+  const box = (m) => sh(new THREE.Mesh(new THREE.BoxGeometry(1, 1, 1), m));
+  const total = F - 1;
+  for (let i = 1; i <= total; i++) {
+    const roof = false, q = new THREE.Group(), parts = { slab: box(cream), trim: box(gm), trimR: box(gm), floor: new THREE.Mesh(new THREE.PlaneGeometry(1, 1), fm) }, H = roof ? 0.42 : WH; parts.floor.rotation.x = -Math.PI / 2; parts.floor.position.y = 0.004; parts.floor.receiveShadow = true;
+    parts.back = box([cream, cream, cream, cream, roof ? cream : bm, cream]); parts.left = box([roof ? cream : lm, cream, cream, cream, cream, cream]); parts.corn = box(gm); parts.cornL = box(gm); q.add(...Object.values(parts));
+    let zi = 0, zn = 1; const list = [], add = (o, fx, fz, ry = 0, min = 0, off = [0, 0, 0]) => { if (zn > 1) fx = zi ? 0.53 + 0.46 * fx : 0.47 * fx; const b = new THREE.Group(); b.add(o); o.position.x += off[0]; o.position.y += off[1]; o.position.z += off[2]; if (o.userData && o.userData.head) { o.rotation.y = 0; } b.rotation.y = ry; b.userData = { fx, fz, min: min * zn }; list.push(b); q.add(b); };
+    const Z = zon(n); zn = Z.length; Z.forEach((kind, z0) => { zi = z0; if (kind === 'zal') { const half = zn > 1; for (const o of base) { const z = o.o.clone(); z.userData = { mx: o.mx, mz: o.mz, abs: half ? 0.5 : 1 }; list.push(z); q.add(z); } if (!RV) for (const [lv, x, z, ry, pose] of pts) { if (lv > 2 || z < -1) continue; const m = at(person(60 + list.length, pose === 'walk' ? 'stand' : pose), x, pose === 'sit' ? -0.06 : 0, z, ry); m.userData = { mx: x + 0.25, mz: z + 0.2, abs: half ? 0.5 : 1 }; list.push(m); q.add(m); } } else QAVAT[kind](add, p); });
+    if (n > 1) { zn = 1; const gl = M(0xbfe0ee, { t: 0.28, r: 0.1 }), A = box(gl), B = box(gl), a = box(gm), b = box(gm); A.castShadow = B.castShadow = false; q.add(A, B, a, b); q.userData.rail = [A, B, a, b]; }
+    zn = 1; if (n > 1) { add(chandelier(p, 0.95), 0.27, 0.5); add(chandelier(p, 0.95), 0.75, 0.5); }
+    if (n > 2 && !roof) add(column(p), 0.985, 0.03);
+    q.userData = { ...q.userData, parts, list, H, roof, i, drop: 0 }; ups.push(q); g.add(q);
+  }
+  // tomdagi katta nom
+  const s = C.sign, sg = G(new THREE.Mesh(new THREE.BoxGeometry(3.0, 0.62, 0.1), [gm, gm, gm, gm, M(0xffffff, { map: signTex(name, hex(s[0]), s[1]), e: 0x000000 }), gm]), rb(0.05, 0.5, 0.05, DARK(), -1.1, -0.45, 0, 0), rb(0.05, 0.5, 0.05, DARK(), 1.1, -0.45, 0, 0)); sg.children[0].castShadow = true; g.add(sg); g.userData.topSign = sg;
+  return ups;
+}
+function layoutUps(w, d) {
+  const u = room.userData; if (!u.ups) return; const cx = X0 + w / 2, cz = Z0 + d / 2, S = (m, a, b, c, x, y, z) => { m.scale.set(a, b, c); m.position.set(x, y, z); };
+  for (const q of u.ups) {
+    const { parts: t, list, H, i, drop } = q.userData; q.position.y = i * FH + drop * 3.2; q.visible = drop < 0.999;
+    S(t.slab, w + T, 0.28, d + T, X0 - T + (w + T) / 2, -0.15, Z0 - T + (d + T) / 2); S(t.trim, w + T + 0.04, 0.07, 0.05, X0 - T + (w + T) / 2, -0.06, Z0 + d + 0.01); S(t.trimR, 0.05, 0.07, d + T + 0.04, X0 + w + 0.01, -0.06, Z0 - T + (d + T) / 2);
+    t.floor.scale.set(w, d, 1); t.floor.position.set(cx, 0.004, cz);
+    S(t.back, w + T, H, T, X0 - T + (w + T) / 2, H / 2, Z0 - T / 2); S(t.left, T, H, d, X0 - T / 2, H / 2, cz); S(t.corn, w + T, 0.08, 0.1, X0 - T + (w + T) / 2, H - 0.05, Z0 + 0.02); S(t.cornL, 0.1, 0.08, d, X0 + 0.02, H - 0.05, cz);
+    for (const o of list) { const a = o.userData; if (a.abs) { o.visible = a.mx <= X0 + w * a.abs + 0.08 && a.mz <= Z0 + d + 0.2; continue; } o.visible = w >= a.min; o.position.set(X0 + a.fx * w, 0, a.fz < 0 ? Z0 + 0.03 : Z0 + a.fz * d); }
+  }
+  for (const q of u.ups) if (q.userData.rail) { const [A, B, a, b] = q.userData.rail; S(A, w, 0.42, 0.03, cx, 0.24, Z0 + d - 0.03); S(B, 0.03, 0.42, d, X0 + w - 0.03, 0.24, cz); S(a, w + 0.04, 0.05, 0.06, cx, 0.47, Z0 + d - 0.03); S(b, 0.06, 0.05, d + 0.04, X0 + w - 0.03, 0.47, cz); }
+  if (u.yard) { const y = u.yard.userData, yd = YD(u.n); S(y.slab, w + T, 0.14, yd, X0 - T + (w + T) / 2, -0.23, Z0 + d + yd / 2); y.pave.scale.set(w + T, yd, 1); y.pave.position.set(X0 - T + (w + T) / 2, -0.155, Z0 + d + yd / 2); S(y.edge, w + T, 0.05, 0.07, X0 - T + (w + T) / 2, -0.17, Z0 + d + yd - 0.03); for (const o of y.list) { const a = o.userData; o.position.set(X0 + a.fx * w, -0.16, Z0 + d + a.z); } }
+  const top = u.ups[u.ups.length - 1]; u.topSign.position.set(cx, top.position.y + top.userData.H + 0.62, Z0 - 0.06); const ss = Math.min(1.5, w / 4.6); u.topSign.scale.set(ss, ss, 1); u.topSign.visible = top.visible;
+}
+
+function buildRoom(k, name, n = 0) {
   const C = SECT[k] || SECT.chakana; texList = [];
   const g = new THREE.Group(), items = [], spots = [];
-  const ftex = tex(1024, 1024, FLOORS[C.floor], [1, 1]);
-  const ltex = tex(1024, 1024, typeof C.left === 'string' ? WALLS[C.left] : WALLS[C.left[0]](C.left[1]), [1, 1]);
-  const btex = tex(512, 512, WALLS.plaster(C.back), [1, 1]);
+  let ftex = tex(1024, 1024, FLOORS[C.floor], [1, 1]);
+  let ltex = tex(1024, 1024, typeof C.left === 'string' ? WALLS[C.left] : WALLS[C.left[0]](C.left[1]), [1, 1]);
+  let btex = tex(512, 512, WALLS.plaster(C.back), [1, 1]);
+  let P = palOf(n); if (P && RV && n > 1) P = { ...P, wl: ['bois', hex(new THREE.Color(C.a).multiplyScalar(0.75).getHex()), P.wl[2]], ac: C.a, up: C.a };
+  if (P) { ftex = tex(1024, 1024, LUXF[P.fl[0]](...P.fl.slice(1)), [1, 1]); btex = tex(1024, 1024, LUXW[P.wl[0]](...P.wl.slice(1)), [1, 1]); ltex = tex(1024, 1024, LUXW[P.wl[0]](...P.wl.slice(1)), [1, 1]); }
   const cream = CREAM();
   const slab = rb(1, 0.3, 1, cream, 0, -0.15, 0, 0); slab.geometry = new THREE.BoxGeometry(1, 0.3, 1);
   const ctex = tex(512, 512, FLOORS.concrete, [1, 1]), ptex = tex(512, 512, WALLS.plaster('#d3ccc1'), [1, 1]);
@@ -400,6 +501,17 @@ function buildRoom(k, name) {
     if (o.position.z > -0.3 && o.position.y < 1.2) { const c = safeClone(o); c.position.z += DZC; it(4, c, { tip: u.tip, nb: u.nb, person: u.person }); }
   }
   spots.slice().forEach(sp => { if (sp[0] > 2) return; spots.push([4, sp[1] + DXC, sp[2], sp[3], sp[4]]); if (sp[2] > -0.3) spots.push([4, sp[1], sp[2] + DZC, sp[3], sp[4]]); });
+  // bino darajasi: qavatlar va hashamat
+  const lux = { P, ups: null, dyn: [] }; g.userData.lt2 = ltex;
+  if (P) {
+    const bx3 = new THREE.Box3(), base = []; for (const o of base0) { const u = o.userData; if (u.br || u.lv > 2) continue; if (RV && u.person) continue; o.updateMatrixWorld(true); bx3.setFromObject(o); base.push({ o: safeClone(o), mx: bx3.max.x, mz: bx3.max.z }); }
+    lux.ups = buildUps(g, n, P, name, C, ftex, btex, base, spots); lux.topSign = g.userData.topSign; lux.yard = buildYard(g, n, P);
+    const dy = (o, f) => { g.add(o); lux.dyn.push([o, f]); };
+    for (const y of n > 1 ? [WH - 0.05, 0.06] : [WH - 0.05]) { const a = sh(new THREE.Mesh(new THREE.BoxGeometry(1, 0.08, 0.1), GOLD(P))), b = sh(new THREE.Mesh(new THREE.BoxGeometry(0.1, 0.08, 1), GOLD(P))); dy(a, (w, d) => { a.scale.x = w; a.position.set(X0 + w / 2, y, Z0 + 0.03); }); dy(b, (w, d) => { b.scale.z = d; b.position.set(X0 + 0.03, y, Z0 + d / 2); }); }
+    if (n > 1) { const ch = chandelier(P, 1); dy(ch, (w, d) => ch.position.set(X0 + w * 0.6, 0, Z0 + d * 0.55)); }
+    if (n > 2) { const a = column(P), b = column(P); dy(a, (w, d) => a.position.set(X0 + w - 0.12, 0, Z0 + 0.14)); dy(b, (w, d) => b.position.set(X0 + 0.16, 0, Z0 + d - 0.16)); }
+    const st = rugR(1.3, 0.9, P.ac); dy(st, (w, d) => st.position.set(X0 + w * 0.5, 0.012, Z0 + d - 0.46));
+  }
   // inqiroz izlari
   const ruin = [[rubble(7), -1.8, -0.4], [trash(), -1.65, -1.45], [G(cbox(0.42, 0.3, 0.36), at(cbox(0.36, 0.26, 0.3), 0.05, 0.3, 0.02)), -3.1, -0.15], [rubble(5), -3.3, -1.2], [cbox(0.4, 0.28, 0.34), -2.3, -0.1]];
   ruin.forEach(([o, x, z]) => it(0, at(o, x, 0, z, rnd() * 2), { br: 1 }));
@@ -408,7 +520,7 @@ function buildRoom(k, name) {
   g.updateMatrixWorld(true); const _bb = new THREE.Box3();
   for (const o of items) { if (!o.parent) g.add(o); o.updateMatrixWorld(true); _bb.setFromObject(o); o.userData.mx = _bb.max.x; o.userData.mz = _bb.max.z; o.userData.base = o.scale.x || 1; o.userData.k = 0; o.userData.tk = 0; o.userData.dl = 0; o.userData.p0 = o.position.clone(); o.userData.r0 = o.rotation.clone(); o.scale.setScalar(0.0001); o.visible = false; }
   // osma chiroqlar uchun nuqtali yorug'lik
-  g.userData = { items, spots, slab, floor, floorOv, back, left, backOv, leftOv, sign, wain, wainTop, ftex, ltex, btex, ctex, ptex, crack, winGlass: g.userData.winGlass, texs: texList.slice(), lamps: items.filter(o => o.userData.lamp) };
+  g.userData = { ...lux, n, nowain: n > 0, items, spots, slab, floor, floorOv, back, left, backOv, leftOv, sign, wain, wainTop, ftex, ltex, btex, ctex, ptex, crack, winGlass: g.userData.winGlass, texs: texList.slice(), lamps: items.filter(o => o.userData.lamp) };
   g.userData.lamps.sort((a, b) => a.userData.lv - b.userData.lv);
   return g;
 }
@@ -422,6 +534,7 @@ function layoutShell(w, d) {
   u.backOv.scale.set(w, 1, 1); u.backOv.position.set(cx, WH / 2, Z0 + 0.004); u.btex.repeat.set(w / 2.5, 1);
   u.left.scale.set(1, 1, d); u.left.position.set(X0 - T / 2, WH / 2, cz);
   u.leftOv.scale.set(d, 1, 1); u.leftOv.position.set(X0 + 0.004, WH / 2, cz); u.ltex.repeat.set(d / 2.5, 1);
+  for (const [, f] of u.dyn) f(w, d); layoutUps(w, d);
   u.wain.scale.x = w; u.wain.position.x = cx; u.wainTop.scale.x = w; u.wainTop.position.x = cx;
   u.sign.position.x = cx; const ss = 0.62 + 0.38 * Math.min(1, Math.max(0, (w - SIZE[0][0]) / (ZW - SIZE[0][0]))) + 0.5 * Math.min(1, Math.max(0, (w - ZW) / (WMAX - ZW))); u.sign.scale.set(ss, ss, 1); u.sign.position.y = WH - 0.06 - 0.18 * ss;
 }
@@ -434,7 +547,7 @@ function setCrowd(n, L, broken) {
   const key = n + '|' + L + '|' + broken; if (key === crowdKey) return; crowdKey = key;
   crowd.forEach(p => room.remove(p)); crowd = [];
   if (broken || !room) return;
-  const ex = SIZE[L]; const spots = room.userData.spots.filter(s => s[0] <= L && s[1] <= X0 + ex[0] - 0.25 && s[2] <= Z0 + ex[1] - 0.2).slice(0, n);
+  const ex = BN ? bsz(BN) : SIZE[L]; const spots = room.userData.spots.filter(s => s[0] <= (BN > 3 ? 4 : BN ? 3 : L) && s[1] <= X0 + ex[0] - 0.25 && s[2] <= Z0 + ex[1] - 0.2).slice(0, n);
   spots.forEach((s, i) => {
     const [, x, z, ry, pose] = s, p = person(i + (cur ? cur.name.length : 0), pose === 'walk' ? 'stand' : pose);
     at(p, x, pose === 'sit' ? -0.06 : 0, z, ry); p.userData.walk = pose === 'walk' ? { x0: x, z0: z, a: ry, t: i * 1.3 } : null; p.userData.in = 0; p.scale.setScalar(0.0001);
@@ -443,7 +556,7 @@ function setCrowd(n, L, broken) {
 }
 
 /* ---------- sahna ---------- */
-let bgT = null, tick = 0, hurt = false; // hurt: raqib zarbasi izi, xona xira va yoriq
+let shN = 0, bgT = null, tick = 0, hurt = false; // hurt: raqib zarbasi izi, xona xira va yoriq
 function init() {
   R = new THREE.WebGLRenderer({ antialias: true, alpha: true });
   R.setPixelRatio(Math.min(RV ? 2 : 3, window.devicePixelRatio || 1));
@@ -475,31 +588,32 @@ function fit(t = 0) {
   const sz0 = R.getSize(new THREE.Vector2()); if (sz0.x !== w || sz0.y !== h) R.setSize(w, h, false);
   const az = AZ + Math.sin(t * 0.2) * 0.035, D = 20, aspect = w / h;
   // kamera xona bilan birga silliq uzoqlashadi / yaqinlashadi
-  const fw = fz.w + 0.35, fd = fz.d + 0.35;
+  const fw = fz.w + 0.35, fd = fz.d + 0.35 + ydT;
   const cx = X0 + fw / 2, cz = Z0 + fd / 2;
   cam.position.set(cx + Math.sin(az) * D * Math.cos(EL), 1.0 + D * Math.sin(EL), cz + Math.cos(az) * D * Math.cos(EL)); cam.lookAt(cx, 1.0, cz); cam.updateMatrixWorld();
   let x1 = 1e9, x2 = -1e9, y1 = 1e9, y2 = -1e9;
-  for (const x of [X0 - T - 0.1, X0 + fw]) for (const y of [-0.35, WH]) for (const z of [Z0 - T - 0.1, Z0 + fd]) { _v.set(x, y, z).applyMatrix4(cam.matrixWorldInverse); x1 = Math.min(x1, _v.x); x2 = Math.max(x2, _v.x); y1 = Math.min(y1, _v.y); y2 = Math.max(y2, _v.y); }
+  for (const x of [X0 - T - 0.1, X0 + fw]) for (const y of [-0.35, hz]) for (const z of [Z0 - T - 0.1, Z0 + fd]) { _v.set(x, y, z).applyMatrix4(cam.matrixWorldInverse); x1 = Math.min(x1, _v.x); x2 = Math.max(x2, _v.x); y1 = Math.min(y1, _v.y); y2 = Math.max(y2, _v.y); }
   const stats = !!(host.parentElement && host.parentElement.querySelector('.stats'));
   const pb = stats ? 0.17 : 0.05, pt = 0.07, px = 0.04;
   const pr = host.dataset && host.dataset.char ? 0.3 : px; // o'ng tomon personaj uchun bo'sh qoladi
   const cw = x2 - x1, ch = y2 - y1, fh = Math.max(ch / (1 - pb - pt), cw / (1 - px - pr) / aspect), fwid = fh * aspect;
   const bot = y1 - pb * fh - (fh * (1 - pb - pt) - ch) / 2, lft = (x1 + x2) / 2 - fwid * (px + 1 - pr) / 2;
-  { const hs = Math.max(7, Math.max(fw, fd) * 0.8); const sc = sun.shadow.camera; if (sc.right !== hs) { Object.assign(sc, { left: -hs, right: hs, top: hs, bottom: -hs }); sc.updateProjectionMatrix(); }
-    sun.position.set(cx + 5, 10, cz + 6); sun.target.position.set(cx, 0, cz); sun.target.updateMatrixWorld(); }
+  { const hs = Math.max(7, Math.max(fw, fd) * 0.8, hz * 0.72); const sc = sun.shadow.camera; if (sc.right !== hs) { Object.assign(sc, { left: -hs, right: hs, top: hs, bottom: -hs, far: 60 }); sc.updateProjectionMatrix(); }
+    const hy = Math.max(0, hz - WH) / 2; sun.position.set(cx + 5 + hy * 0.5, 10 + hy * 2, cz + 6 + hy * 0.6); sun.target.position.set(cx, hy, cz); sun.target.updateMatrixWorld(); }
   cam.left = lft; cam.right = lft + fwid; cam.bottom = bot; cam.top = bot + fh; cam.updateProjectionMatrix();
 }
 
 function applyState(st, anim) {
-  const L = lvlOf(st), br = brokenOf(st), o = st[2];
-  const sizeT = br ? BROKE : SIZE[L]; szT = { w: sizeT[0], d: sizeT[1] };
+  const L = eL(st), br = eB(st), o = st[2]; if (BN && brokenOf(st)) hurt = true;
+  hzT = BN ? flo(BN) * FH + 0.75 : WH; ydT = YD(BN); if (!anim && !running) hz = hzT;
+  const sizeT = br ? BROKE : BN ? bsz(BN) : SIZE[L]; szT = { w: sizeT[0], d: sizeT[1] };
   if (!anim && !running) { sz = { ...szT }; fz = { ...szT }; }
   finT = br ? [0, 0] : [L >= 1 ? 1 : 0, L >= 2 ? 1 : 0]; if (!anim) fin = finT.slice(); finDelay = anim === 'up' ? 0.5 : 0;
   bkT = br ? 1 : hurt ? 0.38 : 0; if (!anim && !running) bk = bkT;
   // har bir element uchun maqsad: ko'rinadi / yo'qoladi
   const items = room.userData.items; let nUp = 0, nDn = 0;
-  const vis = u => u.br ? br : u.lv <= (br ? 0 : L) && !(u.nb && br);
-  const ext = br ? BROKE : SIZE[L];
+  const vis = u => u.br ? br : u.lv <= (br ? 0 : BN ? BN > 3 ? 4 : 3 : L) && !(u.nb && br);
+  const ext = br ? BROKE : BN ? bsz(BN) : SIZE[L];
   for (const ob of items) {
     const u = ob.userData, v = vis(u) && (u.br || (u.mx <= X0 + ext[0] + 0.08 && u.mz <= Z0 + ext[1] + 0.25)) ? 1 : 0;
     if (v !== u.tk) { u.dl = anim ? (v ? (anim === 'up' ? 1.5 : 0.55) + (nUp++) * 0.05 : (nDn++) * 0.05) : 0; u.tk = v; }
@@ -511,23 +625,24 @@ function applyState(st, anim) {
   szDelay = anim === 'down' ? 0.45 + nDn * 0.05 : anim === 'up' ? 0.9 : 0; fzDelay = anim === 'up' ? 0.15 : anim === 'down' ? szDelay + 0.6 : 0;
   if (anim === 'down') { shake = 0.6; dust(); } if (anim === 'up') confetti();
   room.userData.trust = o;
-  room.userData.area = AREA(szT.w, szT.d); label.textContent = (br ? 'Inqiroz' : LVLN[L]) + ' · ' + room.userData.area + ' m²';
+  room.userData.area = AREA(szT.w, szT.d) * flo(BN); label.textContent = br ? 'Inqiroz · ' + room.userData.area + ' m²' : BN ? palOf(BN).n + ' · ' + room.userData.area + ' m²' : LVLN[L] + ' · ' + room.userData.area + ' m²';
 }
 
 function dust() { for (let i = 0; i < 16; i++) { const d = sp(0.2 + rnd() * 0.2, new THREE.MeshStandardMaterial({ color: 0xd8cfc0, transparent: true, opacity: 0.8, roughness: 1 }), X0 + rnd() * sz.w, 0.2, Z0 + rnd() * sz.d); d.castShadow = false; d.userData = { t: 0, life: 1.2, vx: (rnd() - 0.5) * 1.5, vy: 0.5 + rnd(), dust: 1 }; scene.add(d); fx.push(d); } }
-function confetti() { const cols = [0xffd233, 0xd8452c, 0x4f73c4, 0x2f8a5c, 0xc2648c, 0xffffff]; for (let i = 0; i < 60; i++) { const c = new THREE.Mesh(new THREE.PlaneGeometry(0.12, 0.08), new THREE.MeshBasicMaterial({ color: cols[i % 6], side: THREE.DoubleSide, transparent: true })); c.position.set(X0 + szT.w * (0.2 + rnd() * 0.6), WH + 0.3 + rnd(), Z0 + szT.d * (0.2 + rnd() * 0.6)); c.userData = { t: 0, life: 2.6, vx: (rnd() - 0.5) * 3, vy: 1.5 + rnd() * 2, vz: (rnd() - 0.5) * 2, rs: rnd() * 10 }; scene.add(c); fx.push(c); } }
+function confetti() { const cols = [0xffd233, 0xd8452c, 0x4f73c4, 0x2f8a5c, 0xc2648c, 0xffffff]; for (let i = 0; i < 60; i++) { const c = new THREE.Mesh(new THREE.PlaneGeometry(0.12, 0.08), new THREE.MeshBasicMaterial({ color: cols[i % 6], side: THREE.DoubleSide, transparent: true })); c.position.set(X0 + szT.w * (0.2 + rnd() * 0.6), hz * 0.8 + rnd(), Z0 + szT.d * (0.2 + rnd() * 0.6)); c.userData = { t: 0, life: 2.6, vx: (rnd() - 0.5) * 3, vy: 1.5 + rnd() * 2, vz: (rnd() - 0.5) * 2, rs: rnd() * 10 }; scene.add(c); fx.push(c); } }
 
 const backOut = x => { const c1 = 1.70158, c3 = c1 + 1; return 1 + c3 * Math.pow(x - 1, 3) + c1 * Math.pow(x - 1, 2); };
 function frame2(dt, t) {
   // xona o'lchami silliq o'zgaradi
   if (fzDelay > 0) fzDelay -= dt; else { const k2 = Math.min(1, dt * 1.6), tw = Math.max(sz.w, szT.w), td = Math.max(sz.d, szT.d); fz.w += (tw - fz.w) * k2; fz.d += (td - fz.d) * k2; }
   if (finDelay > 0) finDelay -= dt; else for (let i = 0; i < 2; i++) fin[i] += (finT[i] - fin[i]) * Math.min(1, dt * 1.6);
-  { const u0 = room.userData; u0.floorOv.material.opacity = fin[0]; u0.backOv.material.opacity = fin[1]; u0.leftOv.material.opacity = fin[1]; u0.wain.visible = u0.wainTop.visible = fin[1] > 0.02; u0.wain.scale.y = Math.max(0.001, fin[1]); u0.wain.position.y = 0.425 * fin[1]; u0.wainTop.position.y = 0.86 * fin[1]; }
+  { const u0 = room.userData; u0.floorOv.material.opacity = fin[0]; u0.backOv.material.opacity = fin[1]; u0.leftOv.material.opacity = fin[1]; u0.wain.visible = u0.wainTop.visible = !u0.nowain && fin[1] > 0.02; u0.wain.scale.y = Math.max(0.001, fin[1]); u0.wain.position.y = 0.425 * fin[1]; u0.wainTop.position.y = 0.86 * fin[1]; }
   if (szDelay > 0) szDelay -= dt; const sp2 = szDelay > 0 ? 0 : Math.min(1, dt * 1.1); sz.w += (szT.w - sz.w) * sp2; sz.d += (szT.d - sz.d) * sp2; layoutShell(sz.w, sz.d);
+  hz += (hzT - hz) * Math.min(1, dt * 1.8); if (room.userData.ups) for (const q of room.userData.ups) { const a = q.userData; if (a.drop > 0) { a.wait = (a.wait || 0) - dt; if (a.wait <= 0) { a.v = (a.v || 0) + dt * 7; a.drop = Math.max(0, a.drop - a.v * dt); if (a.drop === 0 && a.v > 0) { shake = 0.5; confetti(); a.v = 0; } } } }
   bk += (bkT - bk) * Math.min(1, dt * 2.5);
   const u = room.userData; u.crack.opacity = bk * 0.9;
   if (u.winGlass) u.winGlass.material.emissiveIntensity = 0.7 * (1 - bk * 0.8);
-  hemi.intensity = 0.45 - bk * 0.15; sun.intensity = 1.35 - bk * 0.55; hemi.color.setRGB(1, 0.94 - bk * 0.1, 0.86 + bk * 0.08);
+  hemi.intensity = (BN ? 0.8 : 0.45) - bk * 0.15; sun.intensity = 1.35 - bk * 0.55; hemi.color.setRGB(1, 0.94 - bk * 0.1, 0.86 + bk * 0.08);
   for (const ob of u.items) {
     const d = ob.userData; if (d.dl > 0) { d.dl -= dt; } else if (d.k !== d.tk) { const s = d.tk ? 1.6 : 2.6; d.k = d.tk ? Math.min(1, d.k + dt * s) : Math.max(0, d.k - dt * s); }
     const sc = d.tk ? backOut(d.k) : d.k; ob.visible = d.k > 0.001; if (ob.visible) ob.scale.setScalar(Math.max(0.0001, sc * d.base));
@@ -650,7 +765,7 @@ function loop() {
   running = true; requestAnimationFrame(loop);
   if (host.dataset.slow && ++tick % 3) return; // orqadagi xona kamroq chiziladi (telefon qizimasin)
   const dt = Math.min(0.05, clock2.getDelta()), t = clock2.elapsedTime;
-  frame2(dt, t); fit(t); R.render(scene, cam);
+  frame2(dt, t); fit(t); R.shadowMap.autoUpdate = !BN; if (BN && (++shN % 4 === 0 || shN < 90)) R.shadowMap.needsUpdate = true; R.render(scene, cam);
 }
 
 window[NAME] = {
@@ -664,7 +779,7 @@ window[NAME] = {
       ofc = { ...b, cv, sc, cam: new THREE.OrthographicCamera(-1, 1, 1, -1, 0.1, 100), t: 0, place: o.place }; officeLoop(); return true;
     } catch (e) { console.warn('ofis', e); ofc = null; return false; }
   },
-  officeStop,
+  officeStop, info: () => R && { ...R.info.render },
   hit() { if (room) { shake = 0.7; dust(); } },
   async snapshot(w, h) {
     if (!R || !room) return null;
@@ -682,14 +797,15 @@ window[NAME] = {
       if (RV && o.color) setRival(o.color);
       host = el; const lay = el.classList.contains('lay'); scene.background = lay ? null : bgT; const keepC = el.querySelector('.bschar'); el.innerHTML = ''; el.appendChild(R.domElement); if (keepC) el.appendChild(keepC); el.style.setProperty('--sky', '1');
       label = document.createElement('span'); label.className = 'lvl'; el.appendChild(label);
-      const prevL = o.prev ? lvlOf(o.prev) : null, prevB = o.prev ? brokenOf(o.prev) : null, L = lvlOf(o.st), B = brokenOf(o.st);
-      const changed = !cur || cur.k !== o.k || cur.name !== o.name;
+      const pn = cur && cur.name === o.name ? cur.n : null; BN = Math.max(0, o.n || 0); if (!ofc) R.setPixelRatio(Math.min(RV ? 2 : BN ? 2.2 : 3, window.devicePixelRatio || 1));
+      const prevL = o.prev ? eL(o.prev) : null, prevB = o.prev ? eB(o.prev) : null, L = eL(o.st), B = eB(o.st);
+      const changed = !cur || cur.k !== o.k || cur.name !== o.name || cur.n !== BN;
       let anim = null;
       if (!changed && o.prev && (prevL !== L || prevB !== B)) anim = (L > prevL && !B) || (prevB && !B) ? 'up' : 'down';
-      hurt = !!o.hurt; cur = { k: o.k, name: o.name };
-      if (changed) { if (room) { scene.remove(room); dispose(room); } room = buildRoom(o.k, o.name); scene.add(room); crowd = []; crowdKey = ''; }
+      hurt = !!o.hurt; cur = { k: o.k, name: o.name, n: BN };
+      if (changed) { if (room) { scene.remove(room); dispose(room); } room = buildRoom(o.k, o.name, BN); scene.add(room); crowd = []; crowdKey = ''; }
       const prevArea = room && room.userData.area; applyState(o.st, anim);
-      if (changed) { sz = { ...szT }; fz = { ...szT }; bk = bkT; layoutShell(sz.w, sz.d); frame2(0, 0); }
+      if (changed) { sz = { ...szT }; fz = { ...szT }; bk = bkT; hz = hzT; const us = room.userData.ups; if (o.grow && us) { if (BN === 1) { us[0].userData.drop = 1; us[0].userData.wait = 0.9; } else { const a = bsz(BN - 1); sz = { w: a[0], d: a[1] }; fz = { ...sz }; szDelay = 0.9; fzDelay = 0.2; setTimeout(() => { try { confetti(); } catch (e) { } }, 1600); } } layoutShell(sz.w, sz.d); frame2(0, 0); }
       fit(clock2.elapsedTime);
       if (anim) { toast = document.createElement('span'); toast.className = 'lvlmsg ' + anim; toast.textContent = (anim === 'up' ? 'Kengaydi: ' : 'Qisqardi: ') + prevArea + ' → ' + room.userData.area + ' m²'; el.appendChild(toast); }
       if (!running) { clock2.getDelta(); loop(); }
