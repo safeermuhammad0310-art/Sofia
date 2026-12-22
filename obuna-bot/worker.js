@@ -176,6 +176,7 @@ async function Bot(env, token) {
     const r = st.users[String(uid)];
     if (!r) return send(ADMIN(), "Bu ID topilmadi: " + uid);
     const t = now(), inCh = r.holat === "faol" || r.holat === "sinov";
+    eslBelgi(uid, "tol");
     const base = inCh && r.end && r.end > t ? r.end : t;
     Object.assign(r, { holat: "faol", last_pay: t, end: base + KUN * DAY, reminded: false });
     st.payments.push({ t, id: String(uid), name: r.name, sum: NARX });
@@ -189,12 +190,19 @@ async function Bot(env, token) {
     await oyinYubor(uid);
     await send(ADMIN(), "✅ Tasdiqlandi: " + esc(r.name) + " — " + fmt(r.end) + " gacha");
   }
+  // Eslatmalar jurnali: { t, id, tol: to'lagan vaqti, chiq: chiqarilgan vaqti }. Eski eslatilganlar birinchi ochilishda ko'chiriladi.
+  function eslJurnal() {
+    if (!st.esl) st.esl = Object.entries(st.users).filter(([, r]) => r.reminded).map(([id, r]) => ({ t: Math.min(now(), Math.max(0, (r.end || now()) - (r.last_pay ? ESLATMA_KUN * DAY : DAY))), id, ...(r.holat === "chiqarildi" ? { chiq: r.end || now() } : {}) }));
+    return st.esl;
+  }
+  function eslBelgi(uid, k) { const e = eslJurnal().findLast((x) => x.id === String(uid)); if (e && !e.tol) { e[k] = now(); if (k === "tol") delete e.chiq; } }
   function guruhlar() {
-    const t = now(), g = { faol: [], yaqin: [], qarz: [], sinov: [], chiq: [] };
+    const t = now(), g = { faol: [], yaqin: [], esl: [], qarz: [], sinov: [], chiq: [] };
     for (const [id, r] of Object.entries(st.users)) {
       if (r.holat === "chiqarildi") { g.chiq.push("• " + esc(r.name) + (r.username ? " @" + esc(r.username) : "") + " — ID <code>" + id + "</code>"); continue; }
       if (!r.end) continue;
       const line = "• " + esc(r.name) + (r.username ? " @" + esc(r.username) : "") + " — " + fmt(r.end);
+      if (r.reminded) g.esl.push(line + (r.holat === "sinov" ? " (sinov)" : ""));
       if (r.holat === "sinov") g.sinov.push(line);
       else if (r.holat === "faol") {
         if (r.end < t) g.qarz.push(line);
@@ -206,20 +214,26 @@ async function Bot(env, token) {
   function hisobot() {
     const t = now(), g = guruhlar();
     const oy = st.payments.filter((p) => ym(p.t) === ym(t));
+    const eo = eslJurnal().filter((e) => ym(e.t) === ym(t)), et = eo.filter((e) => e.tol).length, ec = eo.filter((e) => e.chiq && !e.tol).length;
     return "📊 <b>Hisobot</b>\n\n" +
       "✅ Faol obunachilar: <b>" + g.faol.length + "</b>\n" +
       "🎁 Bepul sinovda: <b>" + g.sinov.length + "</b>\n" +
       "⏰ Muddati yaqin: <b>" + g.yaqin.length + "</b>\n" +
+      "🔔 Eslatilganlar: <b>" + g.esl.length + "</b>\n" +
       "🔴 To‘lamagan: <b>" + g.qarz.length + "</b>\n" +
       "🚪 Chiqarilganlar: <b>" + g.chiq.length + "</b>\n\n" +
       "💰 Shu oy: " + oy.length + " ta to‘lov = <b>" + som(oy.reduce((a, p) => a + p.sum, 0)) + "</b>\n\n" +
+      "🔔 <b>Shu oy eslatildi: " + eo.length + "</b>\n" +
+      "   ✅ to‘ladi: <b>" + et + "</b>\n" +
+      "   ⏳ kutilmoqda: <b>" + (eo.length - et - ec) + "</b>\n" +
+      "   🚪 to‘lamay chiqdi: <b>" + ec + "</b>\n\n" +
       "Ismlarni ko‘rish uchun 📋 Ro‘yxatlar tugmasini bosing.";
   }
-  const ROYXAT_NOMI = { faol: "✅ Faollar", sinov: "🎁 Sinovdagilar", yaqin: "⏰ Muddati yaqinlar", qarz: "🔴 To‘lamaganlar", chiq: "🚪 Chiqarilganlar" };
+  const ROYXAT_NOMI = { faol: "✅ Faollar", sinov: "🎁 Sinovdagilar", yaqin: "⏰ Muddati yaqinlar", esl: "🔔 Eslatilganlar", qarz: "🔴 To‘lamaganlar", chiq: "🚪 Chiqarilganlar" };
   function royxatMenyu() {
     const g = guruhlar();
     const b = (k) => ({ text: ROYXAT_NOMI[k] + " (" + g[k].length + ")", callback_data: "r:" + k });
-    return send(ADMIN(), "📋 Qaysi ro‘yxatni ko‘rsatay?", { reply_markup: { inline_keyboard: [[b("faol"), b("sinov")], [b("yaqin"), b("qarz")], [b("chiq")]] } });
+    return send(ADMIN(), "📋 Qaysi ro‘yxatni ko‘rsatay?", { reply_markup: { inline_keyboard: [[b("faol"), b("sinov")], [b("yaqin"), b("esl")], [b("qarz"), b("chiq")]] } });
   }
   function royxat(k) {
     const g = guruhlar();
@@ -324,6 +338,7 @@ async function Bot(env, token) {
 
   async function check() {
     if (!CH()) return;
+    eslJurnal();
     const t = now(), rep = [];
     let ish = 0;
     for (const [uid, r] of Object.entries(st.users)) {
@@ -334,12 +349,14 @@ async function Bot(env, token) {
       if (r.end - t <= remindAt && r.end > t && !r.reminded) {
         await send(uid, "⏰ " + (r.holat === "sinov" ? "Bepul sinovingiz" : "Obunangiz") + " <b>" + fmt(r.end) + "</b> da tugaydi.\n\n" + tolov());
         r.reminded = true; ish++;
+        eslJurnal().push({ t, id: String(uid) }); st.esl = st.esl.slice(-1000);
         rep.push("⏰ Eslatildi: " + esc(r.name));
       }
       if (t - r.end > grace) {
         const was = r.holat;
         await kick(uid);
         r.holat = "chiqarildi"; ish++;
+        eslBelgi(uid, "chiq");
         await send(uid, (was === "sinov" ? "Bepul sinov tugadi" : "Obunangiz muddati tugadi") +
           " va kanaldan chiqarildingiz. Qaytish uchun to‘lov qilib, chekni shu botga yuboring.\n\n" + tolov());
         rep.push("🚪 Chiqarildi: " + esc(r.name));
