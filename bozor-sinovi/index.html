@@ -342,6 +342,7 @@ a.ig{display:block;margin-top:14px;font-weight:700;color:var(--ink)}
 <script src="vaziyat3.js?v=m1"></script>
 <script src="vaziyat4.js?v=m1"></script>
 <script src="marketing.js?v=m1"></script>
+<script src="vaziyat5.js?v=n2"></script>
 <script>
 {
 const ICONS={
@@ -4102,7 +4103,7 @@ function yearSeq(c,b,year,dry){
  const seen=jget('bs_seen',{}),P=splitPools()[c.k],fresh=a=>shuffle(a.filter(x=>!seen[x.s]));
  const uniq=a=>[...new Map(a.filter(x=>x&&x.s).map(x=>[x.s,x])).values()];
  const own=uniq([...VZ_(b),b.u,...(EXTRA[b.name]||[]),...((window.BIZ2&&BIZ2[b.name])||[]),...P.own[b.name]]),hard=hardOf(c,b);
- let L=fresh(VZ_(b)).slice(0,2).concat(fresh(MKT_).slice(0,3),fresh(hard)).slice(0,Math.min(7,5+year));const add=(a,n)=>{for(const x of a){if(L.length>=n)break;if(!L.some(y=>y.s===x.s))L.push(x)}};
+ let L=fresh(VZ_(b)).slice(0,3).concat(fresh(MKT_).slice(0,3),fresh(hard)).slice(0,Math.min(7,5+year));const add=(a,n)=>{for(const x of a){if(L.length>=n)break;if(!L.some(y=>y.s===x.s))L.push(x)}};
  const fo=fresh(own),u=year===1&&fo.includes(b.u)?b.u:null;if(u)L.splice(1,0,u);
  add(fo,N);add(fresh(MKT_),N);add(fresh(P.sec),N);add(fresh(P.gen),N);
  if(L.length<N)add([...own,...hard,...MKT_,...P.sec,...P.gen].sort((x,y)=>(seen[x.s]||0)-(seen[y.s]||0)),N);
@@ -4521,7 +4522,7 @@ home();cloudLoad();
 }
 </script>
 <script>
-const BUILD='m2';
+const BUILD='n2';
 (function(){try{const s=document.createElement('script');s.type='module';s.src='city.js?v='+BUILD;document.body.appendChild(s);
 fetch(location.pathname+'?chk='+Date.now(),{cache:'no-store'}).then(r=>r.text()).then(h=>{const m=h.match(/const BUILD='(\w+)'/);
  if(m&&m[1]!==BUILD){let k='bs_rl_'+m[1];if(!sessionStorage.getItem(k)){sessionStorage.setItem(k,1);location.replace(location.pathname+'?v='+m[1]+location.hash)}}}).catch(()=>{})}catch(e){}})();
