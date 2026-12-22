@@ -1,6 +1,10 @@
 // Bozor sinovi: biznes xonasi 3D (three.js) — izometrik diorama uslubi
 import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js';
 
+/* Sahna ikki nusxada ishlaydi: City (o'yinchi xonasi) va City2 (raqib xonasi, o'z rangida) */
+const makeCity = NAME => {
+const RV = NAME === 'City2';
+
 const scoreOf = s => s[0] * 0.6 + s[1] * 0.08 + s[2] * 0.4;
 const lvlOf = s => { const v = scoreOf(s); return v < 44 ? 0 : v < 56 ? 1 : v < 68 ? 2 : v < 82 ? 3 : 4; };
 const brokenOf = s => scoreOf(s) < 26 || s[0] < 2;
@@ -221,6 +225,7 @@ const SECT = {
   xizmat:   { a: 0x7a5fb3, floor: 'wood', left: ['plaster', '#e8e2ef'], back: '#f0ecf4', wain: 0x7a5fb3, sign: [0x3a2d5c, '#ffffff'] },
   turizm:   { a: 0x248aa3, floor: 'carpet', left: ['panel', '#e2ece9'], back: '#f3eee4', wain: 0x248aa3, sign: [0x184f5e, '#fff3d6'] },
 };
+const setRival = c => { const red = c === '#b8372b', a = red ? 0xb8372b : 0x2f62ad; for (const k in SECT) Object.assign(SECT[k], { a, wain: a, floor: SECT[k].floor === 'check' ? 'tile' : 'check', left: ['panel', red ? '#efd9d5' : '#d5dfee'], back: red ? '#f5e9e6' : '#e6ecf5', sign: [red ? 0x6e1d15 : 0x1f3f73, '#ffffff'] }); };
 const BZ = Z0 + 0.02; // orqa devor yuzasi
 const LX = X0 + 0.02; // chap devor yuzasi
 const onB = (o, x, y, off = 0) => at(o, x, y, BZ + off, 0);
@@ -438,14 +443,15 @@ function setCrowd(n, L, broken) {
 }
 
 /* ---------- sahna ---------- */
+let bgT = null, tick = 0, hurt = false; // hurt: raqib zarbasi izi, xona xira va yoriq
 function init() {
-  R = new THREE.WebGLRenderer({ antialias: true });
-  R.setPixelRatio(Math.min(3, window.devicePixelRatio || 1));
+  R = new THREE.WebGLRenderer({ antialias: true, alpha: true });
+  R.setPixelRatio(Math.min(RV ? 2 : 3, window.devicePixelRatio || 1));
   R.shadowMap.enabled = true; R.shadowMap.type = THREE.PCFSoftShadowMap;
   R.outputColorSpace = THREE.SRGBColorSpace; R.toneMapping = THREE.ACESFilmicToneMapping; R.toneMappingExposure = 1.05;
   scene = new THREE.Scene();
   const bg = document.createElement('canvas'); bg.width = 4; bg.height = 256; { const c = bg.getContext('2d'), gr = c.createLinearGradient(0, 0, 0, 256); gr.addColorStop(0, '#5a514b'); gr.addColorStop(1, '#2c2725'); c.fillStyle = gr; c.fillRect(0, 0, 4, 256); }
-  scene.background = new THREE.CanvasTexture(bg); scene.background.colorSpace = THREE.SRGBColorSpace;
+  bgT = new THREE.CanvasTexture(bg); bgT.colorSpace = THREE.SRGBColorSpace; scene.background = bgT;
   // yumshoq aks (metall va oyna uchun)
   const env = new THREE.Scene(); env.add(new THREE.Mesh(new THREE.BoxGeometry(10, 10, 10), new THREE.MeshBasicMaterial({ color: 0x6a6058, side: THREE.BackSide })));
   const lp = new THREE.Mesh(new THREE.PlaneGeometry(4, 2), new THREE.MeshBasicMaterial({ color: 0xfff1dc })); lp.position.set(0, 4.5, 0); lp.rotation.x = Math.PI / 2; env.add(lp);
@@ -453,7 +459,7 @@ function init() {
   cam = new THREE.OrthographicCamera(-5, 5, 4, -4, 0.1, 100);
   hemi = new THREE.HemisphereLight(0xfff1dc, 0x3a2c22, 0.45); scene.add(hemi);
   sun = new THREE.DirectionalLight(0xffe7c4, 1.35); sun.position.set(5, 10, 6); sun.castShadow = true;
-  sun.shadow.mapSize.set(2048, 2048); Object.assign(sun.shadow.camera, { left: -7, right: 7, top: 7, bottom: -7, near: 1, far: 30 }); sun.shadow.bias = -0.0005; sun.shadow.normalBias = 0.02; sun.shadow.radius = 5;
+  sun.shadow.mapSize.set(RV ? 1024 : 2048, RV ? 1024 : 2048); Object.assign(sun.shadow.camera, { left: -7, right: 7, top: 7, bottom: -7, near: 1, far: 30 }); sun.shadow.bias = -0.0005; sun.shadow.normalBias = 0.02; sun.shadow.radius = 5;
   scene.add(sun, sun.target);
   for (let i = 0; i < 3; i++) { const p = new THREE.PointLight(0xffb866, 0, 3.6, 1.4); scene.add(p); ptLights.push(p); }
   const gs = new THREE.Mesh(new THREE.PlaneGeometry(60, 60), new THREE.ShadowMaterial({ opacity: 0.35 })); gs.rotation.x = -Math.PI / 2; gs.position.y = -0.39; gs.receiveShadow = true; scene.add(gs);
@@ -489,7 +495,7 @@ function applyState(st, anim) {
   const sizeT = br ? BROKE : SIZE[L]; szT = { w: sizeT[0], d: sizeT[1] };
   if (!anim && !running) { sz = { ...szT }; fz = { ...szT }; }
   finT = br ? [0, 0] : [L >= 1 ? 1 : 0, L >= 2 ? 1 : 0]; if (!anim) fin = finT.slice(); finDelay = anim === 'up' ? 0.5 : 0;
-  bkT = br ? 1 : 0; if (!anim && !running) bk = bkT;
+  bkT = br ? 1 : hurt ? 0.38 : 0; if (!anim && !running) bk = bkT;
   // har bir element uchun maqsad: ko'rinadi / yo'qoladi
   const items = room.userData.items; let nUp = 0, nDn = 0;
   const vis = u => u.br ? br : u.lv <= (br ? 0 : L) && !(u.nb && br);
@@ -572,11 +578,13 @@ function frame2(dt, t) {
 function loop() {
   if (!host || !R.domElement.isConnected) { running = false; return; }
   running = true; requestAnimationFrame(loop);
+  if (host.dataset.slow && ++tick % 3) return; // orqadagi xona kamroq chiziladi (telefon qizimasin)
   const dt = Math.min(0.05, clock2.getDelta()), t = clock2.elapsedTime;
   frame2(dt, t); fit(t); R.render(scene, cam);
 }
 
-window.City = {
+window[NAME] = {
+  hit() { if (room) { shake = 0.7; dust(); } },
   async snapshot(w, h) {
     if (!R || !room) return null;
     const pr = R.getPixelRatio(), keep = host;
@@ -590,13 +598,14 @@ window.City = {
   show(el, o) {
     try {
       if (!R) init();
-      host = el; const keepC = el.querySelector('.bschar'); el.innerHTML = ''; el.appendChild(R.domElement); if (keepC) el.appendChild(keepC); el.style.setProperty('--sky', '1');
+      if (RV && o.color) setRival(o.color);
+      host = el; const lay = el.classList.contains('lay'); scene.background = lay ? null : bgT; const keepC = el.querySelector('.bschar'); el.innerHTML = ''; el.appendChild(R.domElement); if (keepC) el.appendChild(keepC); el.style.setProperty('--sky', '1');
       label = document.createElement('span'); label.className = 'lvl'; el.appendChild(label);
       const prevL = o.prev ? lvlOf(o.prev) : null, prevB = o.prev ? brokenOf(o.prev) : null, L = lvlOf(o.st), B = brokenOf(o.st);
       const changed = !cur || cur.k !== o.k || cur.name !== o.name;
       let anim = null;
       if (!changed && o.prev && (prevL !== L || prevB !== B)) anim = (L > prevL && !B) || (prevB && !B) ? 'up' : 'down';
-      cur = { k: o.k, name: o.name };
+      hurt = !!o.hurt; cur = { k: o.k, name: o.name };
       if (changed) { if (room) { scene.remove(room); dispose(room); } room = buildRoom(o.k, o.name); scene.add(room); crowd = []; crowdKey = ''; }
       const prevArea = room && room.userData.area; applyState(o.st, anim);
       if (changed) { sz = { ...szT }; fz = { ...szT }; bk = bkT; layoutShell(sz.w, sz.d); frame2(0, 0); }
@@ -607,4 +616,6 @@ window.City = {
     } catch (e) { el.style.display = 'none'; console.warn('3D sahna ishlamadi', e); }
   }
 };
-if (window.__cityQ) { const q = window.__cityQ; window.__cityQ = null; window.City.show(...q); }
+};
+makeCity('City'); makeCity('City2');
+if (window.__cityQ) { const q = window.__cityQ; window.__cityQ = null; q(); }
