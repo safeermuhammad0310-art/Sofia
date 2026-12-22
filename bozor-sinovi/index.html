@@ -4249,7 +4249,7 @@ const mini=(x,key,foot)=>`<button class="mk${x[4]?' ill':''}" data-p="${key}"><s
 function teamHTML(md){const C=S.C,pu=purse(md),n=C.staff.length,mx=seats(),L=cands().slice(0,6),o=C.inv.o||0;
  return`<div class="ofc" id="ofc"><canvas></canvas><div class="tg"></div></div>
  <p class="ofl"><b>${n}/${mx} joy</b> · oyliklar ${f1(C.staff.reduce((a,x)=>a+moSal(x),0))} mln${o<3?`<button data-buy="o" ${pu<ofCost()?'disabled':''}>+2 joy · ${ofCost()} mln</button>`:''}</p>
- <h3>Jamoangiz</h3>${n?`<div class="mks">${C.staff.map((x,i)=>mini(x,'t'+i,`<span class="kay k${mood(x)}">${['😊 Rozi','😐 Xotirjam','😠 Norozi'][mood(x)]}</span>`)).join('')}</div>`:'<p class="small" style="margin:0;font-size:14px">Hozircha xodim yo‘q. Pastdan tanlang.</p>'}
+ <h3>Jamoangiz</h3>${n?`<div class="mks">${C.staff.map((x,i)=>mini(x,'t'+i,`<span class="kay k${mood(x)}">${['😊 Rozi','🙂 Joyida','😠 Norozi'][mood(x)]}</span>`)).join('')}</div>`:'<p class="small" style="margin:0;font-size:14px">Hozircha xodim yo‘q. Pastdan tanlang.</p>'}
  <div class="hh"><h3>Ish izlayotganlar</h3><button data-buy="r" ${pu<1?'disabled':''}>Yangilash · 1 mln</button></div>${n>=mx?'<p class="full">Ofisda bo‘sh joy yo‘q. Joy qo‘shing yoki kimnidir almashtiring.</p>':''}
  <div class="mks">${L.map(x=>mini(x,'c'+x[0],`<span class="pc${pu<stCost(x)?' no':''}">${stCost(x)} mln</span>`)).join('')}</div>`}
 function bizHTML(md){const C=S.C,I=C.inv,pu=purse(md);
@@ -4703,7 +4703,7 @@ home();cloudLoad();
 }
 </script>
 <script>
-const BUILD='y1';
+const BUILD='y2';
 (function(){try{const s=document.createElement('script');s.type='module';s.src='city.js?v='+BUILD;document.body.appendChild(s);
 fetch(location.pathname+'?chk='+Date.now(),{cache:'no-store'}).then(r=>r.text()).then(h=>{const m=h.match(/const BUILD='(\w+)'/);
  if(m&&m[1]!==BUILD){let k='bs_rl_'+m[1];if(!sessionStorage.getItem(k)){sessionStorage.setItem(k,1);location.replace(location.pathname+'?v='+m[1]+location.hash)}}}).catch(()=>{})}catch(e){}})();
