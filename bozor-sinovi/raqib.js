@@ -98,14 +98,65 @@ const M=[
  b:["Rejangizni bilmoqchi bo‘lib, xodimlaringizni gapga soldi. Hech kim og‘iz ochmadi.",[0,2,4],[-2,0,-1]]},
 {id:'sodiq',v:2,iz:['mish',2],say:"Eng sodiq mijozingiz kimligini bilaman. Endi u meniki!",w:c=>c.m>=40?5:1,ok:c=>c.q>=73,
  h:["Sizni hammaga maqtab yuradigan mijozingizni topib, unga bir yillik tekin xizmat berdi. U endi raqibni maqtayapti.",[-2,-10,-6],[-3,10,4]],
- b:["Eng sodiq mijozingizni sotib olmoqchi bo‘ldi. Mijoz bu taklifni kulib rad etdi va hammaga aytib berdi.",[0,5,5],[-3,0,-4]]}];
+ b:["Eng sodiq mijozingizni sotib olmoqchi bo‘ldi. Mijoz bu taklifni kulib rad etdi va hammaga aytib berdi.",[0,5,5],[-3,0,-4]]},
+/* --- QARORINGIZGA JAVOB: qr — tanlagan javobingizdagi so'z. To'g'ri kelsa, raqib aynan shu ishingizga qarshi chora ko'radi --- */
+{id:'q_kupon',qr:/chegirma|aksiya|kupon|narxni[^.]*(tushir|pasay)/,ov:"Chegirma qildingizmi? Men undan ham ko‘p qildim!",iz:['narx',1],say:"Kuponingizni menga olib keling, ikki barobar qilib beraman!",w:c=>0,ok:c=>c.q>=70,
+ h:["Sizning chegirmangizni o‘zida ham qabul qilyapti, faqat ikki barobar qilib. Kelganlarning bir qismi shu yerdan unga burildi.",[-2,-9,0],[-4,10,1]],
+ b:["Chegirmangizni ikki barobar qilib qabul qilaman dedi. Odamlar hisoblab ko‘rib, sifat uchun sizda qoldi.",[0,3,2],[-7,1,-1]]},
+{id:'q_sovga',qr:/sovg|bepul|tekin|bonus|lotereya/,iz:['reklama',1],say:"Sovg‘angiz yaxshi ekan. Meniki esa ikkita!",w:c=>0,ok:c=>c.q>=68,
+ h:["Siz bitta sovg‘a bergan joyda u ikkita bera boshladi. Sizning sovg‘angiz endi oddiy ko‘rinib qoldi.",[0,-9,-1],[-5,11,1]],
+ b:["Ikkita sovg‘a bera boshladi. Lekin odamlar sovg‘a uchun emas, siz uchun kelayotgan ekan.",[0,3,2],[-7,1,0]]},
+{id:'q_video',qr:/video|reels|post|sahifa|instagram|kontent|storis|jonli efir|kanal/,iz:['mish',1],say:"Videongizni ko‘rdim. Ostiga birinchi izohni men yozdim.",w:c=>0,ok:c=>c.q>=67,
+ h:["Videongiz tagiga “bizda arzonroq” deb yozib, izohini tepaga chiqarib oldi. Videoni siz qildingiz, mijozni u oldi.",[0,-8,-4],[-1,9,2]],
+ b:["Videongiz tagiga o‘zini maqtab yozdi. Obunachilaringiz uni shunaqa kulgiga oldiki, izohini o‘zi o‘chirdi.",[0,5,3],[0,-3,-4]]},
+{id:'q_flayer',qr:/flayer|varaqa|buklet|bosma/,ad:'varaqa',iz:['reklama',1],say:"Flayeringizni ko‘rsatganga yarim narx! Chop etganingiz uchun rahmat.",w:c=>c.ads.includes('varaqa')?12:0,ok:c=>c.q>=72,
+ h:["Siz tarqatgan flayerni ko‘rsatgan odamga yarim narxda sota boshladi. Bosmaxonaga siz to‘ladingiz, mijozni u oldi.",[-2,-10,-1],[-3,12,2]],
+ b:["Flayeringizga yarim narx va’da qildi. Lekin mijozlaringiz flayerni unga emas, sizga olib keldi.",[0,4,2],[-5,0,-1]]},
+{id:'q_bilbord',qr:/bilbord|banner|afisha|peshtaxta|bekat/,ad:'bilbord',iz:['efir',2],say:"Bilbordingizning yonidan men ham joy oldim. Meniki kattaroq!",w:c=>c.ads.includes('bilbord')?12:0,ok:c=>c.q>=74,
+ h:["Bilbordingiz yonidan ikki barobar kattasini olib, sizga qaratib strelka chizibdi: “Bu yerda navbat yo‘q, odam ham yo‘q”.",[0,-9,-3],[-7,12,2]],
+ b:["Bilbordingiz yoniga kattarog‘ini qo‘ydi. Odamlar ikkalasini suratga oldi, lekin sizning gapingizni ulashdi.",[0,6,3],[-8,1,0]]},
+{id:'q_nom',qr:/sayt|internet|onlayn|google|xarita|qidiruv/,iz:['reklama',2],say:"Nomingizni internetda qidirsangiz, birinchi bo‘lib men chiqaman!",w:c=>c.ads.includes('target')?9:1,ok:c=>c.q>=71,
+ h:["Sizning nomingizga pullik reklama qo‘yibdi. Kim sizni internetda qidirsa, avval uning sahifasiga tushyapti.",[0,-10,-1],[-5,11,2]],
+ b:["Nomingizga reklama qo‘ydi. Lekin qidirganlar sizni nomingiz bilan qidirgan edi, uning reklamasidan o‘tib ketishdi.",[0,3,2],[-7,0,-1]]},
+{id:'q_xizmat',qr:/xizmat|sifat|kafolat|sharh|shikoyat/,iz:['mish',1],say:"Xizmatingizni maqtashibdi. Men esa kamchiligingizni topdim!",w:c=>0,ok:c=>c.q>=69,
+ h:["Yashirincha uchta odam yuborib, bitta kechikkan buyurtmani topibdi va shuni hammaga ko‘rsatyapti.",[0,-6,-7],[-1,7,2]],
+ b:["Kamchilik topish uchun odam yubordi. Odami xizmatingizni yoqtirib, o‘zi doimiy mijozga aylandi.",[0,4,5],[-1,-2,-3]]},
+{id:'q_shior',qr:/shior|brend|logotip|hikoya|nomini|dizayn/,iz:['reklama',1],say:"Shioringizni ozgina o‘zgartirdim. Endi u meniki!",w:c=>0,ok:c=>c.streak>=2||c.q>=74,
+ h:["Shioringizga bitta so‘z qo‘shib, o‘z eshigiga yozib qo‘ydi. Odamlar qaysi biri asli ekanini adashtiryapti.",[0,-7,-4],[-2,8,3]],
+ b:["Shioringizni ko‘chirdi. Asli kimniki ekanini hamma bilgani uchun, uning eshigi oldida kulib o‘tishyapti.",[0,4,4],[-3,0,-5]]},
+/* --- umumiy hiylalar --- */
+{id:'vizitka',v:11,iz:['reklama',1],say:"Vizitkangizni menga olib kelganlarga maxsus chegirma beraman!",w:c=>c.m>=25?6:3,ok:c=>c.q>=72,
+ h:["Vizitkangizni olib borgan odamga maxsus chegirma beryapti. Odamlar sizdan vizitka so‘rab, to‘g‘ri unga ketyapti.",[-1,-10,0],[-3,11,2]],
+ b:["Vizitkangizga chegirma va’da qildi. Uch kishi bordi, uchalasi ham narxni solishtirib, sizga qaytdi.",[0,3,2],[-4,0,-1]]},
+{id:'choy',v:9,iz:['reklama',1],say:"Navbatingizda turganlarga tekin choy berdim. Ular endi menda!",w:c=>c.m>=60?7:1,ok:c=>c.q>=75,
+ h:["Navbatingizda turganlarga tekin choy tarqatib, “bizda navbat yo‘q” deb olib ketdi.",[0,-11,-1],[-2,11,2]],
+ b:["Navbatingizdagilarga choy tarqatdi. Ular choyni ichib, rahmat aytib, navbatda turaverishdi.",[0,4,2],[-2,0,0]]},
+{id:'eshik',v:10,iz:['reklama',2],say:"Eshigingiz oldida turib, menyumni tarqatyapman.",w:c=>4,ok:c=>c.q>=70,
+ h:["O‘zi kelib, eshigingiz oldida turib olibdi. Chiqqan ham, kirayotgan ham uning varag‘ini olyapti.",[0,-9,-1],[-1,9,1]],
+ b:["Eshigingiz oldida varaq tarqatdi. Kechqurun hamma varaqlar sizning axlat qutingizdan chiqdi.",[0,3,1],[-2,0,-2]]},
+{id:'josus',v:9,iz:['mish',1],say:"Do‘koningizga yashirin mijoz yubordim. Hammasini bilib oldim!",w:c=>c.net>3?5:2,ok:c=>c.ly>=70,
+ h:["Yashirin mijozi hamma sirlaringizni yozib ketibdi. Ertasiga xuddi shu tartib unda ham ishlay boshladi.",[0,-8,-3],[1,9,4]],
+ b:["Yashirin mijoz yubordi. Xodimingiz uni darrov tanib, eng zo‘r xizmatni ko‘rsatib yubordi.",[0,3,4],[-1,0,-1]]},
+{id:'uchqadam',v:10,iz:['narx',1,'reklama',1],say:"Siz bitta qadam qo‘ydingiz, men esa uchta.",w:c=>c.net>3&&c.y>1?6:0,ok:c=>c.q>=78&&c.p>=40,
+ h:["Siz bitta yaxshi qaror qildingiz. U shu kuniyoq narxni tushirdi, reklama berdi va bitta yangi joy ochdi.",[-2,-11,-2],[-7,14,3]],
+ b:["Bir kunda uchta ish boshladi. Uchalasini ham oxiriga yetkazolmadi.",[0,4,2],[-9,1,-2]]},
+/* --- Safir Muhammad kanalidan o'rgangan usullari --- */
+{id:'safir_kanal',v:12,iz:['reklama',1],say:"Safir Muhammadning Telegram kanaliga obuna sotib oldim. Endi sizni osonlik bilan sindiraman!",w:c=>5,ok:c=>c.net>3&&c.q>=60,
+ h:["Safir Muhammadning kanalidan psixologik usul o‘rganib, narxlarini qayta yozibdi. Mijozlar “bu yer arzon ekan” deb o‘ylayapti, narx esa o‘sha.",[0,-10,-2],[2,11,3]],
+ b:["Safir Muhammadning kanaliga obuna bo‘ldi. Lekin postlarni o‘qimabdi, faqat “obuna bo‘ldim” deb maqtanib yuribdi.",[0,4,3],[-2,0,-1]]},
+{id:'safir_insta',v:12,iz:['reklama',1],say:"Safir Muhammadning Instagramdagi videolaridan yangi usul o‘rgandim. Endi sizni yanchib tashlayman!",w:c=>5,ok:c=>c.net>3&&c.q>=60,
+ h:["Safir Muhammadning videosini ko‘rib, eshigiga “bugun faqat 20 kishiga” deb yozibdi. Odamlar shoshib o‘sha yoqqa yugurdi.",[0,-11,-1],[1,12,3]],
+ b:["Safir Muhammadning videosini yarmigacha ko‘rib, usulni teskari qo‘llabdi. Mijozlari sizga qochib keldi.",[2,8,3],[-3,-5,-4]]}];
 /* zarba qaytarilganda aytadigan gaplari */
 const YOQ=["Bu safar omadingiz keldi. Keyingisida kelmaydi!","Hm… Kutganimdan aqlliroq ekansiz.","Yutdim deb o‘ylamang. Bu faqat boshlanishi!"];
-const GAP=["Ha-ha-ha! Bozor torlik qilyaptimi?","Mijozlaringizdan salom!","Narxingizni ko‘rib, mo‘ylovim titradi","Men hali ovqatlanib ham bo‘lmadim, siz esa charchadingiz","Yaxshi joy ekan. Qachon bo‘shatasiz?","Men mehribonman. Faqat o‘zimga.","Xodimlaringizga ish kerakmi? Menda bor","Qornim katta, bozor esa undan ham mazali","Raqibsiz zerikib qolardingiz, rahmat aytmaysizmi?","Kassangizda pul qoldimi? Bo‘sh qutining ovozi kelyapti.","Men shaxmat o‘ynayman, siz esa shashka.","Marketingni kitobdan o‘rgandingizmi? O‘sha kitobni men yozganman.","Kechasi uxlayapsizmi? Men esa reja tuzyapman.","Reklamangiz zo‘r ekan. Mijozlar uni ko‘rib, menga keldi.","Ijarani to‘lay oldingizmi? Shunchaki so‘radim.","Menga rahm qilishni o‘rgatishgan. O‘sha kuni darsga bormaganman.","Do‘stlaringizni yaqin tuting. Men ularni allaqachon yollaganman.","Bitta xato qildingiz. Men uni uch oydan beri kutayotgan edim.","Siz o‘ylayapsiz, men esa allaqachon qildim.","Siz mehnat qiling. Foydasini men olaman."];
+const GAP=["Ha-ha-ha! Bozor torlik qilyaptimi?","Mijozlaringizdan salom!","Narxingizni ko‘rib, mo‘ylovim titradi","Men hali ovqatlanib ham bo‘lmadim, siz esa charchadingiz","Yaxshi joy ekan. Qachon bo‘shatasiz?","Men mehribonman. Faqat o‘zimga.","Xodimlaringizga ish kerakmi? Menda bor","Qornim katta, bozor esa undan ham mazali","Raqibsiz zerikib qolardingiz, rahmat aytmaysizmi?","Kassangizda pul qoldimi? Bo‘sh qutining ovozi kelyapti.","Men shaxmat o‘ynayman, siz esa shashka.","Marketingni kitobdan o‘rgandingizmi? O‘sha kitobni men yozganman.","Kechasi uxlayapsizmi? Men esa reja tuzyapman.","Reklamangiz zo‘r ekan. Mijozlar uni ko‘rib, menga keldi.","Ijarani to‘lay oldingizmi? Shunchaki so‘radim.","Menga rahm qilishni o‘rgatishgan. O‘sha kuni darsga bormaganman.","Do‘stlaringizni yaqin tuting. Men ularni allaqachon yollaganman.","Bitta xato qildingiz. Men uni uch oydan beri kutayotgan edim.","Siz o‘ylayapsiz, men esa allaqachon qildim.","Siz mehnat qiling. Foydasini men olaman.","Siz reklama qiling, men esa mijozlarni kutib olaman.","Eshigingiz oldiga bilbord qo‘ydim. Menga yo‘l ko‘rsatib turibdi!","Reklamangizdagi har bir so‘zga javobim bor.","Foizlarga qarang. Sekin-sekin hammasi meniki bo‘ladi."];
+/* Safir Muhammad haqidagi gaplari va o'yinchi uzoq o'ylaganda aytadiganlari */
+const REK=["Safir Muhammadning Telegram kanaliga obuna sotib oldim. Endi sizni osonlik bilan sindiraman!","Safir Muhammadning Instagramdagi videolaridan yangi usul o‘rgandim. Endi sizni yanchib tashlayman!","Safir Muhammad aytgan usulni sinab ko‘rdim. Mijozlaringiz darrov menga keldi!","Safir Muhammadning yangi videosi chiqibdi. Men uni sizdan oldin ko‘rib bo‘ldim!"],KUT=["O‘ylab o‘tiravering. Vaqt menga ishlayapti.","Foizlarga qarang. Sekin-sekin hammasi meniki bo‘ladi."];
 const RED={onlayn:1,talim:1,turizm:1};
 const sc=s=>s[0]*.6+s[1]*.08+s[2]*.4,clamp=(v,a,b)=>Math.min(b,Math.max(a,v));
 const share=(me,r)=>{const a=Math.pow(Math.max(5,sc(me)),1.5),b=Math.pow(Math.max(5,sc(r)),1.5);return clamp(Math.round(100*a/(a+b)),4,96)};
-return{NAMES,GAP,M,TYPES,IZ,share,
+const shareF=(me,r)=>{const a=Math.pow(Math.max(5,sc(me)),1.5),b=Math.pow(Math.max(5,sc(r)),1.5);return clamp(Math.round(1000*a/(a+b))/10,4,96)};
+return{NAMES,GAP,REK,KUT,M,TYPES,IZ,share,shareF,
  create(b,k,y=1){
   const pick=a=>a[Math.floor(Math.random()*a.length)];
   const T=pick(TYPES);
@@ -115,20 +166,21 @@ return{NAMES,GAP,M,TYPES,IZ,share,
  drift(R,fx){R.prev=R.st.slice();const n=fx[0]*.6+fx[1]*.08+fx[2]*.4;
   R.st=[clamp(R.st[0]+(n<0?2:0),1,95),Math.max(0,R.st[1]+6-Math.round(clamp(fx[1],-40,40)*.25)),clamp(R.st[2]+(n>3?-1:n<-3?2:0),5,95)]},
  /* AYYOR TANLOV. Raqib har yurishni oldindan "hisoblab ko'radi": sizga qancha zarar, unga qancha foyda, siz qaytara olasizmi.
-    1-yil eng yaxshi 6 tadan, keyin 4 va 3 tadan birini tanlaydi. Sakkizdan birida o'ziga ortiqcha ishonib, qaytariladigan zarbani beradi. */
+    1-yil eng yaxshi 9 tadan, keyin 7 va 6 tadan birini tanlaydi. Sakkizdan birida o'ziga ortiqcha ishonib, qaytariladigan zarbani beradi. */
  move(R,c){
   c=Object.assign({ads:[],hm:[],hm0:[],staff:[],y:1},c);const pick=a=>a[Math.floor(Math.random()*a.length)];
   const e=Math.min(16,4*(c.y-1)),hard=Object.assign({},c,{p:c.p-e,q:c.q-e,m:c.m-4*e});
   /* yaqinda bo'shatilgan kuchli xodim: navbatsiz foydalanadi */
   if(c.ol){const rv=[1,8,2];R.prev=R.st.slice();R.st=[clamp(R.st[0]+rv[0],1,95),R.st[1]+rv[1],clamp(R.st[2]+rv[2],5,95)];
    return{id:'olib',ok:false,text:`Siz bo‘shatgan ${c.ol} endi unda ishlayapti. Mijozlaringizning bir qismi tanish odamining orqasidan ketdi.`,gone:null,iz:[],sys:'',say:"Uni bo‘shatdingizmi? Rahmat, men darrov oldim!",fx:[0,Math.max(-c.m,-9),clamp(c.q-2,0,100)-c.q]}}
-  const last=[...R.used].slice(-7);let L=M.filter(m=>!last.includes(m.id)&&m.w(c)>0);if(L.length<4)L=M.filter(m=>m.w(c)>0);
+  /* oxirgi qaroringizga javob: 55% hollarda aynan o'sha ishingizga qarshi chora */
+  const last=[...R.used].slice(-7),jv=M.filter(m=>(m.qr&&m.qr.test(c.low||'')||m.ad&&c.ads.includes(m.ad))&&!last.slice(-4).includes(m.id)),J=jv.length&&Math.random()<.55?pick(jv):null;let L=M.filter(m=>!last.includes(m.id)&&m.w(c)>0);if(L.length<4)L=M.filter(m=>m.w(c)>0);
   const V=L.map(m=>{const ok=m.ok(hard),h=m.h,izv=(m.iz||[]).reduce((a,x,i)=>a+(i%2?x*1.6:0),0);
    const zarar=-(h[1][0]*2+h[1][1]/5+h[1][2]/2),foyda=(h[2][0]*.6+h[2][1]*.08+h[2][2]*.4)*.5;
    return{m,ok,v:(ok?-14:0)+zarar+foyda+izv+(m.v||0)+m.w(c)*.8+(R.type.w[m.id]||0)+Math.random()*5}}).sort((a,b)=>b.v-a.v);
-  const K=c.y<2?6:c.y<3?4:3,bl=V.filter(x=>x.ok),x=bl.length&&Math.random()<.13?pick(bl):pick(V.slice(0,K)),m=x.m,ok=x.ok;
+  const K=c.y<2?9:c.y<3?7:6,bl=V.filter(x=>x.ok),x=J?{m:J,ok:J.ok(hard)}:bl.length&&Math.random()<.13?pick(bl):pick(V.slice(0,K)),m=x.m,ok=x.ok;
   R.used.delete(m.id);R.used.add(m.id);
-  const A=ok?m.b:m.h;let text=A[0],me=A[1],gone=null,say=m.say,rv=A[2];
+  const A=ok?m.b:m.h;let text=A[0],me=A[1],gone=null,say=m.ov&&Math.random()<.5?m.ov:m.say,rv=A[2];
   /* o'z zarbasidan ko'p yo'qotmaydi: sarfini oldindan hisoblaydi */
   rv=rv.map(z=>z<0?Math.round(z*(ok?.55:.4)):z);
   if(!ok){const k=(1+.07*(c.y-1))*(c.share>=60?1.25:1);me=me.map(x=>Math.round(x*k))}
@@ -137,5 +189,5 @@ return{NAMES,GAP,M,TYPES,IZ,share,
   if(m.id==='xodim'&&!ok&&c.staff.length){gone=c.staff.slice().sort((a,b)=>a[3]-b[3])[0];text=gone[0]+'ga ko‘proq maosh va’da qilib, o‘ziga olib ketdi. U sizdan norozi edi yoki uni ushlab qolishga pulingiz yetmadi.'}
   R.prev=R.st.slice();R.st=[clamp(R.st[0]+rv[0],1,95),Math.max(0,R.st[1]+rv[1]),clamp(R.st[2]+rv[2],5,95)];
   const iz=[];if(!ok&&m.iz)for(let j=0;j<m.iz.length;j+=2)iz.push([m.iz[j],Math.max(1,m.iz[j+1]-(c.guard>=.3?1:0))]);
-  return{id:m.id,ok,text,gone,iz,sys:ok?'':m.sys||'',say,fx:[c.p>3?Math.max(me[0],3-c.p):Math.max(0,me[0]),Math.max(-c.m,me[1]),clamp(c.q+me[2],0,100)-c.q]}}
+  return{id:m.id,qa:J&&m.qr&&m.qr.test(c.low||'')?1:0,ok,text,gone,iz,sys:ok?'':m.sys||'',say,fx:[c.p>3?Math.max(me[0],3-c.p):Math.max(0,me[0]),Math.max(-c.m,me[1]),clamp(c.q+me[2],0,100)-c.q]}}
 }})();
