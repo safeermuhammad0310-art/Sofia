@@ -21,7 +21,7 @@ export default {
       });
       return new Response(JSON.stringify(r), { headers: { "content-type": "application/json; charset=utf-8" } });
     }
-    if (url.pathname === "/auth" || url.pathname === "/bot") {
+    if (url.pathname === "/auth" || url.pathname === "/amal" || url.pathname === "/bot") {
       if (req.method === "OPTIONS") return new Response(null, { headers: CORS });
       const st = (await env.DB.get("state", "json")) || { users: {} };
       let bot = await env.DB.get("botname");
@@ -32,9 +32,23 @@ export default {
       let via = "", user = await checkInitData(init, token);
       if (!user && oyinToken) { user = await checkInitData(init, oyinToken); if (user) via = "app"; }
       if (!user) return new Response(JSON.stringify({ ok: false, reason: "no_tg", bot }), { headers: CORS });
-      const r = st.users && st.users[String(user.id)];
-      const ok = user.id === st.admin || (r && (r.holat === "faol" || r.holat === "sinov"));
-      const out = { ok, reason: ok ? "" : "not_sub", bot };
+      const uid = String(user.id);
+      let r = st.users && st.users[uid];
+      if (!r || r.holat === "yangi") r = (await env.DB.get("t:" + uid, "json")) || (await chipta(secret, uid, body.chipta)) || r; // sinov o'yin ichida hozirgina boshlangan
+      if (url.pathname === "/amal") {
+        const b = await Bot(env, token);
+        const j = await b.amal(user, String(body.act || ""), r).catch((e) => { console.log("Amal", e && e.stack); return { xato: 1 }; });
+        await b.saveKan();
+        return new Response(JSON.stringify(j), { headers: CORS });
+      }
+      let ok = user.id === st.admin || !!(r && (r.holat === "faol" || r.holat === "sinov")), reason = ok ? "" : "not_sub";
+      // Bepul sinovdagi odam kanalga kirmagan bo'lsa, o'yin to'liq ochilmaydi. To'lagan odamga bu shart qo'yilmaydi.
+      if (ok && user.id !== st.admin && r.holat === "sinov" && st.channel) {
+        const x = await tg(token, "getChatMember", { chat_id: st.channel, user_id: user.id });
+        if (x.ok ? !ichida(x.result) : /not found|PARTICIPANT_ID_INVALID/i.test(x.description || "")) { ok = false; reason = "kanal"; }
+      }
+      const out = { ok, reason, bot, narx: som(NARX), kun: SINOV_KUN };
+      if (reason === "kanal") out.end = fmt(r.end);
       if (!ok && r && r.holat === "chiqarildi") out.eski = 1; // bepul sinovini ishlatib bo'lgan: o'yin "3 kun bepul" demaydi
       if (oyinToken) {
         out.app = GAME_BOT; out.via = via;
@@ -72,6 +86,14 @@ export default {
   },
 };
 
+const hex = (a) => [...a].map((x) => x.toString(16).padStart(2, "0")).join("");
+// Sinov chiptasi: KV yozuvi hamma joyga yetib borguncha (1 daqiqagacha) o'yin shu imzo bilan taniydi
+const chiptaYasa = async (secret, uid, end) => end + "." + hex(await hmac(secret, "sinov:" + uid + ":" + end)).slice(0, 40);
+async function chipta(secret, uid, c) {
+  const end = Number(String(c || "").split(".")[0]);
+  return end > Date.now() / 1000 && c === (await chiptaYasa(secret, uid, end)) ? { holat: "sinov", end } : null;
+}
+const ichida = (m) => ["creator", "administrator", "member"].includes(m.status) || (m.status === "restricted" && m.is_member) ? 1 : 0;
 async function hmac(key, msg) {
   const k = await crypto.subtle.importKey("raw", typeof key === "string" ? new TextEncoder().encode(key) : key, { name: "HMAC", hash: "SHA-256" }, false, ["sign"]);
   return new Uint8Array(await crypto.subtle.sign("HMAC", k, new TextEncoder().encode(msg)));
@@ -121,7 +143,6 @@ async function Bot(env, token) {
   const before = JSON.stringify(st);
   // Kim haqiqatan kanalda: { id: [1 yoki 0, tekshirilgan vaqti] }. Alohida kalitda turadi, asosiy ma'lumotga tegmaydi.
   const kan = (await env.DB.get("kanal", "json")) || {}, kanOldin = JSON.stringify(kan);
-  const ichida = (m) => ["creator", "administrator", "member"].includes(m.status) || (m.status === "restricted" && m.is_member) ? 1 : 0;
   const tekshirilmagan = (eski) => Object.keys(st.users).filter((id) => !kan[id] || now() - kan[id][1] > eski);
   async function kanalTekshir(nechta, eski) {
     if (!st.channel) return;
@@ -173,14 +194,15 @@ async function Bot(env, token) {
   }
   const km = KARTA.match(/^([\d\s-]{12,}?)\s+(\D.*)$/);
   const kartaHtml = km ? "<code>" + esc(km[1].trim()) + "</code>\n" + esc(km[2].trim()) : "<code>" + esc(KARTA) + "</code>";
-  const tolov = () => "Kanalda qolish uchun " + som(NARX) + " ni shu kartaga o‘tkazing:\n\n💳 " + kartaHtml +
+  const tolov = (nega) => (nega || "Kanalda qolish") + " uchun " + som(NARX) + " ni shu kartaga o‘tkazing:\n\n💳 " + kartaHtml +
     "\n\n<i>(Karta raqami ustiga bossangiz, nusxalanadi)</i>\n\nSo‘ng to‘lov chekini (skrinshot) shu botga yuboring.";
   function welcome(r) {
     let s;
     if ((r.holat === "faol" || r.holat === "sinov") && r.end)
       s = (r.holat === "faol" ? "✅ Obunangiz" : "🎁 Bepul sinovingiz") + " <b>" + fmt(r.end) + "</b> gacha.\n\nUzaytirish uchun:\n";
     else s = "Yopiq kanalga obuna: <b>" + som(NARX) + " / oy</b>\n\n";
-    return "👋 Assalomu alaykum!\n\n" + s + tolov();
+    if (r.holat === "chiqarildi") s = "Muddatingiz tugagan va to‘lov bo‘lmagani uchun yopiq kanaldan chiqarilgansiz. To‘lov qilsangiz, kanalga qaytasiz va o‘yin ham to‘liq ochiladi.\n\n";
+    return "👋 Assalomu alaykum!\n\n" + s + tolov(r.holat === "chiqarildi" ? "Kanalga qaytish" : r.end ? "" : "Kanalga kirish");
   }
   const OYIN = { inline_keyboard: [[{ text: "🎮 Marketfather o‘yini", web_app: { url: GAME_URL } }]] };
   // Obunasi yo'q odam: o'yin o'zi 3 vaziyatlik sinovni ochadi (/auth ok:false qaytaradi)
@@ -200,13 +222,61 @@ async function Bot(env, token) {
     if (!CH()) return send(u.id, "Bot hali sozlanmagan, birozdan keyin urinib ko‘ring.");
     const r = user(u);
     if (r.holat !== "yangi") return send(u.id, "Bepul sinov faqat bir marta beriladi.\n\n" + welcome(r));
-    const l = await invite(u.id, "Sinov " + u.id);
-    if (!l.ok) return send(ADMIN(), "⚠️ Sinov havolasi yaratilmadi: " + esc(l.description) + "\nBot kanalda admin ekanini tekshiring.");
-    Object.assign(r, { holat: "sinov", end: now() + SINOV_KUN * DAY, reminded: false });
-    await send(u.id, "🎁 Bepul sinov boshlandi!\n\nKanalga kirish havolangiz (faqat siz uchun):\n" + l.result.invite_link +
-      "\n\nSinov <b>" + fmt(r.end) + "</b> gacha. Tugashidan oldin eslataman.");
+    const x = await sinovBosh(u);
+    if (!x) return;
+    Object.assign(r, { holat: "sinov", end: x.end, reminded: false });
     await oyinYubor(u.id);
-    await send(ADMIN(), "🎁 Sinov boshladi: " + who(u) + " — " + fmt(r.end) + " gacha");
+  }
+  // Havola beradi va xabarlarni yuboradi. Holatni chaqirgan joy yozadi.
+  async function sinovBosh(u) {
+    const link = await havola(u.id, "Sinov " + u.id);
+    if (!link) return null;
+    const end = now() + SINOV_KUN * DAY;
+    const y = await send(u.id, "🎁 Bepul sinov boshlandi!\n\nKanalga kirish havolangiz (faqat siz uchun):\n" + link +
+      "\n\nSinov <b>" + fmt(end) + "</b> gacha. Tugashidan oldin eslataman.");
+    await send(ADMIN(), "🎁 Sinov boshladi: " + who(u) + " — " + fmt(end) + " gacha");
+    return { link, end, yubor: !!(y && y.ok) };
+  }
+  // Bitta odamda bir vaqtda bitta ishlaydigan havola: yangisi berilsa, eskisi bekor bo'ladi
+  async function havola(uid, label) {
+    const key = "lnk:" + uid, old = await env.DB.get(key, "json");
+    if (old && now() - old.t < 60) return old.l;
+    const l = await invite(uid, label);
+    if (!l.ok) { await send(ADMIN(), "⚠️ Kanal havolasi yaratilmadi: " + esc(l.description) + "\nBot kanalda admin ekanini tekshiring."); return ""; }
+    if (old) await call("revokeChatInviteLink", { chat_id: CH(), invite_link: old.l });
+    await env.DB.put(key, JSON.stringify({ l: l.result.invite_link, t: now() }), { expirationTtl: 2 * DAY });
+    return l.result.invite_link;
+  }
+  async function kanalda(uid) { // xatoda "bor" deb hisoblaymiz: odamni bekorga to'xtatmasin
+    const x = await call("getChatMember", { chat_id: CH(), user_id: Number(uid) });
+    if (x.ok) kan[uid] = [ichida(x.result), now()];
+    else if (/not found|PARTICIPANT_ID_INVALID/i.test(x.description || "")) kan[uid] = [0, now()];
+    else return true;
+    return !!kan[uid][0];
+  }
+  // O'yin ichida boshlangan sinov alohida "t:ID" kalitida turadi; asosiy ro'yxatga shu yerda qo'shiladi
+  function sinovQosh(id, x) {
+    const r = st.users[id];
+    if (x && (!r || r.holat === "yangi")) st.users[id] = Object.assign(r || { last_pay: null, name: "", username: "" }, x);
+  }
+  async function sinovOl(id) { const r = st.users[id]; if (!r || r.holat === "yangi") sinovQosh(id, await env.DB.get("t:" + id, "json")); }
+  async function sinovHammasi() {
+    const l = await env.DB.list({ prefix: "t:" });
+    for (const k of l.keys) { const id = k.name.slice(2), r = st.users[id]; if (!r || r.holat === "yangi") sinovQosh(id, await env.DB.get(k.name, "json")); }
+  }
+  // O'yindagi qulf tugmalari. Asosiy ro'yxatga yozmaydi (webhook bilan to'qnashmasin).
+  async function amal(u, act, r) {
+    if (!CH()) return { xato: 1 };
+    const uid = String(u.id), h = r ? r.holat : "yangi";
+    if (act !== "tolov" && (h === "sinov" || h === "faol")) { const link = await havola(uid, "ID " + uid); return link ? { link, end: fmt(r.end) } : { xato: 1 }; }
+    if (act === "sinov" && h === "yangi") {
+      const x = await sinovBosh(u);
+      if (!x) return { xato: 1 };
+      await env.DB.put("t:" + uid, JSON.stringify({ holat: "sinov", end: x.end, reminded: false, name: [u.first_name, u.last_name].filter(Boolean).join(" "), username: u.username || "" }), { expirationTtl: (SINOV_KUN + 4) * DAY });
+      return { link: x.link, end: fmt(x.end), chipta: await chiptaYasa(await secretOf(token), uid, x.end) };
+    }
+    const y = await send(uid, "💳 " + tolov(h === "chiqarildi" ? "Kanalga qaytish" : h === "yangi" ? "Yopiq kanalga kirish" : ""));
+    return { tolov: 1, yubor: !!(y && y.ok) };
   }
   async function approve(uid) {
     const r = st.users[String(uid)];
@@ -215,6 +285,7 @@ async function Bot(env, token) {
     eslBelgi(uid, "tol");
     const base = inCh && r.end && r.end > t ? r.end : t;
     Object.assign(r, { holat: "faol", last_pay: t, end: base + KUN * DAY, reminded: false });
+    delete r.qayt;
     st.payments.push({ t, id: String(uid), name: r.name, sum: NARX });
     st.payments = st.payments.slice(-500);
     if (inCh) await send(uid, "✅ To‘lov qabul qilindi! Obunangiz <b>" + fmt(r.end) + "</b> gacha uzaytirildi.");
@@ -318,6 +389,7 @@ async function Bot(env, token) {
   }
   async function onAdmin(m, t0) {
     await adminMenyu();
+    await sinovHammasi();
     const t = TUGMALAR[t0] || t0;
     const a = t.split(/\s+/).filter(Boolean), chat = m.chat.id;
     if (a[0] === "/hisobot") return send(chat, await hisobot());
@@ -369,6 +441,7 @@ async function Bot(env, token) {
       if (m.chat.id !== CH()) return;
       const x = m.new_chat_member.user, id = String(x.id), endi = ichida(m.new_chat_member), oldin = m.old_chat_member ? ichida(m.old_chat_member) : 0;
       kan[id] = [endi, now()];
+      await sinovOl(id);
       // o'zi chiqib ketdi (bot yoki admin chiqargan bo'lsa, from boshqa odam bo'ladi va xabar kerak emas)
       if (oldin && !endi && m.from && m.from.id === x.id && !x.is_bot) {
         const r = st.users[id];
@@ -383,7 +456,7 @@ async function Bot(env, token) {
       await call("answerCallbackQuery", { callback_query_id: q.id });
       if (data.startsWith("r:")) { if (q.from.id === ADMIN()) await royxat(data.slice(2)); return; }
       if (q.message) await call("editMessageReplyMarkup", { chat_id: q.message.chat.id, message_id: q.message.message_id, reply_markup: { inline_keyboard: [] } });
-      if (data.startsWith("sinov:")) return startTrial(q.from);
+      if (data.startsWith("sinov:")) { await sinovOl(String(q.from.id)); return startTrial(q.from); }
       if (q.from.id !== ADMIN()) return;
       const [act, uid] = data.split(":");
       if (act === "ok") return approve(uid);
@@ -398,6 +471,7 @@ async function Bot(env, token) {
     await menyuTugma();
     const uid = m.from.id, t = (m.text || "").trim();
     if (uid === ADMIN()) return onAdmin(m, t);
+    await sinovOl(String(uid));
     if (m.photo || m.document) {
       if (!ADMIN()) return send(uid, "Bot hali sozlanmagan.");
       const r = user(m.from);
@@ -411,6 +485,11 @@ async function Bot(env, token) {
     const isNew = !st.users[String(uid)];
     const r = user(m.from);
     const azo = r.holat === "faol" || r.holat === "sinov";
+    if (azo && CH() && !(await kanalda(String(uid)))) {
+      const link = await havola(uid, "ID " + uid);
+      if (link) return send(uid, "📢 " + (r.holat === "faol" ? "Obunangiz" : "Bepul sinovingiz") + " <b>" + fmt(r.end) + "</b> gacha ochiq, lekin kanalga hali kirmagansiz.\n\nKanalga kiring" + (r.holat === "sinov" ? ", shunda o‘yin ham to‘liq ochiladi" : "") + " 👇",
+        { reply_markup: { inline_keyboard: [[{ text: "📢 Kanalga kirish", url: link }], OYIN.inline_keyboard[0]] } });
+    }
     if ((t === "/oyin" || t === "/start oyin") && azo) return oyinYubor(uid);
     if (t === "/oyin" && !isNew) return oyinSinab(uid);
     if (r.holat === "yangi") await trialOffer(uid);
@@ -418,8 +497,10 @@ async function Bot(env, token) {
     if (isNew) await send(ADMIN(), "👤 Botga yangi odam kirdi: " + who(m.from) + "\nID: <code>" + uid + "</code>");
   }
 
+  const QAYT = () => "👋 Assalomu alaykum!\n\nObuna muddatingiz tugagani va to‘lov qilinmagani uchun yopiq kanaldan chiqarilgansiz.\n\nTo‘lov qilsangiz, sizni kanalga qaytaramiz, o‘yin ham to‘liq ochiladi.\n\n" + tolov("Kanalga qaytish");
   async function check() {
     if (!CH()) return;
+    await sinovHammasi();
     eslJurnal();
     const t = now(), rep = [];
     let ish = 0;
@@ -439,11 +520,25 @@ async function Bot(env, token) {
         await kick(uid);
         r.holat = "chiqarildi"; ish++;
         eslBelgi(uid, "chiq");
+        r.qayt = t; // quyidagi xabarning o'zi bir martalik eslatma
         await send(uid, (was === "sinov" ? "Bepul sinov tugadi" : "Obunangiz muddati tugadi") +
-          " va kanaldan chiqarildingiz. Qaytish uchun to‘lov qilib, chekni shu botga yuboring.\n\n" + tolov());
+          " va kanaldan chiqarildingiz. To‘lov qilsangiz, sizni kanalga qaytaramiz.\n\n" + tolov("Kanalga qaytish"));
         rep.push("🚪 Chiqarildi: " + esc(r.name));
       }
     }
+    // Chiqarilganlarga BIR MARTA eslatma: faqat kunduzi (10:00–20:00), kanalda yo'qligi aniq bo'lsa, chiqarilganidan kamida 1 kun keyin
+    const soat = Math.floor((t + 5 * 3600) / 3600) % 24;
+    let qayt = 0;
+    if (soat >= 10 && soat < 20) for (const [uid, r] of Object.entries(st.users)) {
+      if (ish >= 10) break;
+      if (r.holat !== "chiqarildi" || r.qayt || !r.end || t - r.end < DAY || !kan[uid] || kan[uid][0]) continue;
+      const y = await send(uid, QAYT());
+      ish++;
+      if (y && !y.ok && ![400, 403].includes(y.error_code)) continue; // vaqtinchalik xato: keyin qayta urinadi
+      r.qayt = t;
+      if (y && y.ok) qayt++;
+    }
+    if (qayt) rep.push("🔔 Chiqarilganlarga to‘lov eslatildi: " + qayt + " ta");
     await kanalTekshir(ish ? 5 : 30, DAY);
     if (rep.length) await send(ADMIN(), "📋 <b>Bot xabari</b>\n" + rep.join("\n"));
   }
@@ -454,5 +549,5 @@ async function Bot(env, token) {
     const s = JSON.stringify(st);
     if (s !== before) await env.DB.put("state", s);
   }
-  return { onUpdate, check, save, sync };
+  return { onUpdate, check, save, saveKan, sync, amal };
 }

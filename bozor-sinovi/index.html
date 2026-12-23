@@ -56,27 +56,45 @@ button:focus-visible{outline:3px solid var(--y);outline-offset:3px}
  try{if(init){tg.ready();tg.expand()}}catch(e){}
  function btn(txt,href){var a=document.createElement('a');a.textContent=txt;a.href=href;a.style.cssText='display:inline-block;margin-top:14px;background:#FFD233;color:#111;font-weight:900;padding:14px 22px;border-radius:999px;border:3px solid #111;text-decoration:none;font-size:17px';
   a.onclick=function(e){if(init&&tg.openTelegramLink&&/^https:\/\/t\.me\//.test(href)){e.preventDefault();tg.openTelegramLink(href)}};return a}
- function yopiq(bot,reason){var link='https://t.me/'+(bot||'')+'?start=oyin';
-  b.innerHTML='<div style="font-size:54px">🔒</div><h2 style="margin:8px 0 6px;font-weight:900;font-size:24px">Marketfather — yopiq klub o‘yini</h2><p style="color:#6b655a;font-size:16px;line-height:1.45;margin:0">O‘yin faqat yopiq kanal obunachilari uchun.<br><b style="color:#111">3 kun bepul</b> sinab ko‘ring!</p>'+(reason==='no_tg'?'<p style="color:#6b655a;font-size:14px;line-height:1.4;margin:12px 0 0">Obunachimisiz? O‘yinni bot ichidagi 🎮 tugmasi orqali oching.</p>':'');
-  b.appendChild(btn('🎁 3 kun bepul boshlash',link))}
- function xato(){b.innerHTML='<p style="font-weight:700;font-size:17px">Ulanishda xatolik bo‘ldi.</p>';var r=btn('Qayta urinish','#');r.onclick=function(e){e.preventDefault();location.reload()};b.appendChild(r)}
  var DEMO=3;
  function nf(v){return String(Math.round(v)).replace(/\B(?=(\d{3})+(?!\d))/g,' ')}
+ function api(yol,o){o=o||{};o.initData=init;try{o.chipta=localStorage.getItem('bs_chipta')||''}catch(e){}
+  return fetch(API+yol,{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify(o)}).then(function(r){return r.json()})}
+ function tugma(txt,fn,oq){var x=document.createElement('button');x.textContent=txt;x.style.cssText='display:block;width:100%;margin-top:12px;background:'+(oq?'#fff':'#FFD233')+';color:#111;font:900 17px Rubik,Arial,sans-serif;padding:15px 18px;border-radius:999px;border:3px solid #111;cursor:pointer';
+  x.onclick=function(){if(x.disabled)return;x.disabled=true;x.style.opacity=.55;fn(function(){x.disabled=false;x.style.opacity=1})};b.appendChild(x);return x}
+ function izoh(t){var p=document.getElementById('gizoh');if(!p){p=document.createElement('p');p.id='gizoh';p.style.cssText='font-weight:700;font-size:15px;line-height:1.4;margin:14px 0 0';b.appendChild(p)}p.textContent=t}
+ function ochildi(d){window.__demo=null;window.__APP=d;clearInterval(kut);g.style.display='none';window.__app&&window.__app(d);window.__davom&&window.__davom()}
+ var kut=0;
+ /* kanalga kirgach o'yin o'zi ochiladi: sahifa ko'rinib turganda 3 soniyada bir tekshiradi (2 daqiqa) */
+ function kutish(){clearInterval(kut);var n=0;kut=setInterval(function(){if(document.hidden)return;if(++n>40)return clearInterval(kut);api('/auth').then(function(d){if(d.ok&&window.__demo)ochildi(d)}).catch(function(){})},3000)}
+ function kanalEkran(h,p,link){b.innerHTML='<div style="font-size:50px">📢</div><h2 style="margin:6px 0 8px;font-weight:900;font-size:23px;line-height:1.2">'+h+'</h2><p style="color:#6b655a;font-size:16px;line-height:1.45;margin:0">'+p+'</p>';
+  tugma('📢 Kanalga kirish',function(ok){
+   function och(l){ok();tg.openTelegramLink(l);kutish()}
+   if(link)return och(link);
+   api('/amal',{act:'kanal'}).then(function(j){if(j.link){link=j.link;och(link)}else{ok();izoh('Havola ochilmadi. Birozdan keyin qayta urinib ko‘ring.')}}).catch(function(){ok();izoh('Internet aloqasini tekshirib, qayta urinib ko‘ring.')})});
+  tugma('✅ Kirdim, o‘yinni davom ettirish',function(ok){api('/auth').then(function(d){ok();if(d.ok)ochildi(d);else izoh('Kanalda hali ko‘rinmayapsiz. Avval “Kanalga kirish” tugmasini bosing.')}).catch(function(){ok();izoh('Internet aloqasini tekshirib, qayta urinib ko‘ring.')})},1)}
+ function tolovga(ok){api('/amal',{act:'tolov'}).then(function(j){if(j.xato)throw 1;izoh('Karta raqami botga yuborildi.');
+   tg.openTelegramLink('https://t.me/'+D.bot+(j.yubor?'':'?start=tolov'));setTimeout(function(){ok();tg.close()},400)}).catch(function(){ok();izoh('Internet aloqasini tekshirib, qayta urinib ko‘ring.')})}
+ var D={bot:'Safeeruz_bot',narx:'200 000 so‘m',kun:3};
  window.__demoLock=function(S){
-  var bot=(window.__demo&&window.__demo.bot)||'Safeeruz_bot',link='https://t.me/'+bot+'?start=oyin',nm=(S&&S.b&&S.b.name)||'Biznesingiz';
-  var st=(S&&S.st)||[0,0,0];
-  b.innerHTML='<div style="font-size:50px">🔒</div><h2 style="margin:6px 0 8px;font-weight:900;font-size:23px;line-height:1.2">'+nm+' o‘smoqda!</h2>'+
-   '<div style="display:flex;gap:8px;justify-content:center;margin:0 0 12px;flex-wrap:wrap">'+
-   '<span style="background:#fff;border:2.5px solid #111;border-radius:12px;padding:6px 10px;font-weight:900">💰 '+nf(st[0])+' mln</span>'+
-   '<span style="background:#fff;border:2.5px solid #111;border-radius:12px;padding:6px 10px;font-weight:900">👥 '+nf(st[1])+' mijoz</span>'+
-   '<span style="background:#fff;border:2.5px solid #111;border-radius:12px;padding:6px 10px;font-weight:900">⭐ '+nf(st[2])+'%</span></div>'+
-   '<p style="color:#6b655a;font-size:16px;line-height:1.45;margin:0">Bepul '+DEMO+' ta vaziyat tugadi. Qolgan <b style="color:#111">'+(10-DEMO)+' ta vaziyat</b> va yakuniy natijangiz — yopiq klubda.</p>';
-  b.appendChild(btn(window.__demo&&window.__demo.eski?'🔓 Klubga qaytish':'🎁 3 kun bepul davom etish',link));
+  var nm=String((S&&S.b&&S.b.name)||'Biznesingiz').replace(/[&<>]/g,''),st=(S&&S.st)||[0,0,0],B='<b style="color:#111">';
   g.style.display='flex';window.scrollTo(0,0);
+  if(D.reason==='kanal')return kanalEkran('Kanalga hali kirmagansiz','Bepul sinovingiz '+B+(D.end||'')+'</b> gacha ochiq. O‘yinni davom ettirish uchun yopiq kanalga kiring.');
+  function chip(t){return '<span style="background:#fff;border:2.5px solid #111;border-radius:12px;padding:6px 10px;font-weight:900">'+t+'</span>'}
+  b.innerHTML='<div style="font-size:50px">🔒</div><h2 style="margin:6px 0 8px;font-weight:900;font-size:23px;line-height:1.2">'+nm+' o‘smoqda!</h2>'+
+   '<div style="display:flex;gap:8px;justify-content:center;margin:0 0 12px;flex-wrap:wrap">'+chip('💰 '+nf(st[0])+' mln')+chip('👥 '+nf(st[1])+' mijoz')+chip('⭐ '+nf(st[2])+'%')+'</div>'+
+   '<p style="color:#6b655a;font-size:16px;line-height:1.45;margin:0">'+(D.eski?'Obuna muddatingiz tugagan. Davom etish uchun yopiq kanalga qayta obuna bo‘ling: '+B+D.narx+' / oy</b>. To‘lovdan keyin kanalga qaytasiz va o‘yin to‘liq ochiladi.':
+    'Bepul '+DEMO+' ta vaziyat tugadi. O‘yinning davomi yopiq kanal obunachilari uchun.<br><br>Kanalni '+B+D.kun+' kun bepul</b> sinab ko‘ring, keyin obuna '+B+D.narx+' / oy</b>.')+'</p>';
+  if(!init){b.appendChild(btn('Telegram botda ochish','https://t.me/'+D.bot+'?start=oyin'));return}
+  if(!D.eski)tugma('🎁 '+D.kun+' kun bepul boshlash',function(ok){api('/amal',{act:'sinov'}).then(function(j){
+    if(j.chipta)try{localStorage.setItem('bs_chipta',j.chipta)}catch(e){}
+    if(j.link)kanalEkran('Bepul sinov ochildi!','Sinov '+B+j.end+'</b> gacha. Endi kanalga kiring, o‘yin shu joyidan davom etadi.',j.link);
+    else if(j.tolov){tg.openTelegramLink('https://t.me/'+D.bot);tg.close()}
+    else{ok();izoh('Hozir ochilmadi. Birozdan keyin qayta urinib ko‘ring.')}}).catch(function(){ok();izoh('Internet aloqasini tekshirib, qayta urinib ko‘ring.')})});
+  tugma(D.eski?'💳 To‘lov qilib qaytish':'💳 Darhol obuna bo‘lish',tolovga,!D.eski);
  };
- function demo(d){window.__demo={limit:DEMO,bot:d&&d.bot,eski:d&&d.eski};g.style.display='none'}
- fetch(API+'/auth',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({initData:init})})
-  .then(function(r){return r.json()}).then(function(d){if(d.ok){window.__APP=d;window.__app&&window.__app(d);g.remove()}else demo(d)}).catch(function(){demo(null)});
+ function demo(d){if(d)for(var k in d)if(d[k])D[k]=d[k];window.__demo={limit:DEMO};g.style.display='none'}
+ api('/auth').then(function(d){if(d.ok){window.__APP=d;window.__app&&window.__app(d);g.remove()}else demo(d)}).catch(function(){demo(null)});
 })();
 </script>
 <style>
@@ -4089,6 +4107,7 @@ function hsGo(){const w=hsT(),d=window.__APP;if(!w)return;
  if(!d.via){const go=()=>w.openTelegramLink('https://t.me/'+d.app+'/Bozorsinovi?startapp=ekran');if(!SAVED)return go();
   return void kv().then(go)}
  try{w.addToHomeScreen()}catch(e){w.openLink(EKRAN)}}
+window.__davom=()=>{if(S&&S.seq)play();else home()};
 window.__app=d=>{const w=hsT();try{if(w&&w.initDataUnsafe.start_param==='belgi')localStorage.setItem('bs_belgi',1)}catch(e){}
  if(d.car&&!S)try{const x=JSON.parse(d.car);if(x&&x.biz&&(!SAVED||x.ts>SAVED.ts)){SAVED=x;put('bs_car',x);home()}}catch(e){}
  if(w&&d.via){const f=s=>{HS=s;hsFill()};try{w.onEvent('homeScreenAdded',()=>f('added'));w.onEvent('homeScreenFailed',()=>w.openLink(EKRAN));w.checkHomeScreenStatus(f)}catch(e){}}hsFill()};
@@ -5001,14 +5020,14 @@ if(window.__APP)window.__app(window.__APP);
 }
 </script>
 <script>
-const BUILD='r25';
+const BUILD='r26';
 (function(){try{const s=document.createElement('script');s.type='module';s.src='city.js?v='+BUILD;document.body.appendChild(s);
 fetch(location.pathname+'?chk='+Date.now(),{cache:'no-store'}).then(r=>r.text()).then(h=>{const m=h.match(/const BUILD='(\w+)'/);
  if(m&&m[1]!==BUILD){let k='bs_rl_'+m[1];if(!sessionStorage.getItem(k)){sessionStorage.setItem(k,1);location.replace(location.pathname+'?v='+m[1]+location.hash)}}}).catch(()=>{})}catch(e){}})();
 </script>
 <script>
 try{const tg=window.Telegram&&Telegram.WebApp;if(tg&&tg.initData!==undefined){tg.ready();tg.expand();
-document.addEventListener('click',e=>{const a=e.target.closest('a[href^="http"]');if(a){e.preventDefault();tg.openLink(a.href)}})}}catch(e){}
+document.addEventListener('click',e=>{if(e.defaultPrevented)return;const a=e.target.closest('a[href^="http"]');if(a){e.preventDefault();/^https:\/\/t\.me\//.test(a.href)?tg.openTelegramLink(a.href):tg.openLink(a.href)}})}}catch(e){}
 </script>
 </body>
 </html>
