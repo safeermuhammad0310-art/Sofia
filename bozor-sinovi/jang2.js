@@ -33,7 +33,7 @@ A('tv',
 J.QAY.push(
  ['Reklamangizga pulingiz qayerdan?','Mijozlarimizdan. Rahmat ularga','Sizdan qarz olgan emasmiz-ku'],
  ['Javobingizni ChatGPT yozganmi?','Yo‘q, kassirimiz. U sizdan ham tez yozadi','Siznikini esa hech kim yozolmasa kerak'],
- ['Biz bozorning o‘ziman, siz esa rasta','Rasta mijozga yaqinroq turadi','Bozoringiz ham chirib bo‘lgan'],
+ ['Biz bozorning o‘zimiz, siz esa rasta','Rasta mijozga yaqinroq turadi','Bozoringiz ham chirib bo‘lgan'],
  ['Qani, uchinchi filialingiz?','Avval birinchisida navbatni tugatib olaylik','Sizniki ham tez orada yopiladi'],
  ['Sizni faqat qarindoshlaringiz maqtaydi','Unda qarindoshimiz ko‘p: 300 ta','Sizni esa qarindoshingiz ham maqtamaydi'],
  ['Biz bilan tenglashmang','Tenglashmaymiz. Mijoz solishtiryapti, xolos','Siz bilan tenglashish uyat'],
