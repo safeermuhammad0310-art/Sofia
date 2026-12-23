@@ -1,5 +1,5 @@
 """O'yin botini (@Bozorsinovibot) sozlash: nomi, tavsifi, rasmi, menyu tugmasi. Deploy workflow ishga tushiradi, token OYIN_BOT sirida."""
-import json, os, re, sys, unicodedata, urllib.request, urllib.error
+import json, os, re, sys, time, unicodedata, urllib.request, urllib.error
 
 # telefon klaviaturasi chiziqchani uzunrog'iga almashtirib qo'yadi: qaytaramiz
 XOM = re.sub(r"\s+", "", re.sub("[\u2010-\u2015\u2212\ufe58\ufe63\uff0d]", "-", os.environ.get("OYIN_BOT", "")))
@@ -23,12 +23,16 @@ GAME = "https://safeermuhammad0310-art.github.io/Sofia/bozor-sinovi/"
 
 def call(method, data, ctype="application/json"):
     body = data if isinstance(data, bytes) else json.dumps(data).encode()
-    try:
-        r = json.loads(urllib.request.urlopen(urllib.request.Request(API + method, body, {"Content-Type": ctype}), timeout=30).read())
-    except urllib.error.HTTPError as e:
-        r = json.loads(e.read() or b"{}")
-    except Exception as e:  # xabarda token chiqib qolmasin
-        r = {"ok": False, "description": type(e).__name__}
+    for n in range(4):  # tarmoq uzilsa, qayta urinadi
+        try:
+            r = json.loads(urllib.request.urlopen(urllib.request.Request(API + method, body, {"Content-Type": ctype}), timeout=30).read())
+            break
+        except urllib.error.HTTPError as e:
+            r = json.loads(e.read() or b"{}")
+            break
+        except Exception as e:  # xabarda token chiqib qolmasin
+            r = {"ok": False, "description": type(e).__name__}
+            time.sleep(4)
     print(method, "OK" if r.get("ok") else "XATO: " + str(r.get("description")))
     return r.get("result") or {}
 
