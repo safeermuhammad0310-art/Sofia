@@ -718,9 +718,10 @@ function worker(L) {
   }
   return p;
 }
-function buildOffice(k, name, list, seats) {
-  const C = SECT[k] || SECT.chakana, cols = seats / 2, W = cols * 1.42 + 0.75, D = 3.7, g = new THREE.Group(), tl = texList; texList = [];
-  const ftex = tex(1024, 1024, FLOORS.wood || FLOORS[C.floor], [1, 1]), btex = tex(512, 512, WALLS.plaster(C.back), [1, 1]), cream = CREAM();
+/* seats: shu zaldagi joylar (24 gacha), total: jami joy. 8 dan oshsa, qatorlar va dam olish burchagi qo'shiladi, jihozlar boyiydi */
+function buildOffice(k, name, list, seats, total = seats) {
+  const C = SECT[k] || SECT.chakana, rows = seats <= 8 ? 2 : seats <= 15 ? 3 : 4, cols = Math.max(2, Math.ceil(seats / rows)), LW = total > 8 && seats > 8 ? 2.3 : 0, W = cols * 1.42 + 0.75 + LW, D = 0.36 + rows * 1.67, g = new THREE.Group(), tl = texList; texList = [];
+  const ftex = tex(1024, 1024, total >= 18 ? FLOORS.tile : FLOORS.wood || FLOORS[C.floor], [1, 1]), btex = tex(512, 512, WALLS.plaster(C.back), [1, 1]), cream = CREAM();
   const slab = new THREE.Mesh(new THREE.BoxGeometry(W + 0.24, 0.3, D + 0.24), cream); slab.position.set(-0.12, -0.15, -0.12); g.add(slab);
   const fl = new THREE.Mesh(new THREE.PlaneGeometry(W, D), M(0xffffff, { map: ftex, r: 0.6 })); fl.rotation.x = -Math.PI / 2; fl.position.y = 0.004; fl.receiveShadow = true; g.add(fl);
   const wm = M(0xffffff, { map: btex, r: 0.95 }), bz = -D / 2, lx = -W / 2;
@@ -732,9 +733,16 @@ function buildOffice(k, name, list, seats) {
   { const wb = G(rb(1.15, 0.72, 0.04, M(0x8e9196, { m: 0.4 }), 0, 0, 0, 0.02), rb(1.07, 0.64, 0.02, M(0xfbfbf8, { r: 0.4 }), 0, 0, 0.02, 0)); const col = [0xd8452c, 0x2f62ad, 0x2f8a5c, 0xe0b04a]; for (let i = 0; i < 4; i++) wb.add(rb(0.11, 0.14 + i * 0.1, 0.01, M(col[i]), -0.36 + i * 0.16, -0.26 + (0.14 + i * 0.1) / 2, 0.035, 0)); for (let i = 0; i < 3; i++) wb.add(rb(0.1, 0.1, 0.01, M([0xffd873, 0xf3a6a0, 0xa9d8c0][i]), 0.3, 0.18 - i * 0.17, 0.035, 0)); g.add(at(wb, lx + 0.03, 1.4, -0.7, Math.PI / 2)); }
   { const sky = boardTex('sky'), win = G(rb(1.15, 1.05, 0.08, M(0x3a2a20, { r: 0.5 }), 0, 0, 0, 0.03)), gl = new THREE.Mesh(new THREE.PlaneGeometry(1.0, 0.9), new THREE.MeshStandardMaterial({ map: sky, emissive: 0xffffff, emissiveMap: sky, emissiveIntensity: 0.7 })); gl.position.z = 0.045; win.add(gl, rb(0.04, 0.9, 0.04, M(0x3a2a20), 0, 0, 0.05, 0), rb(1.25, 0.05, 0.18, M(0xe9e0d2), 0, -0.55, 0.08, 0.02)); g.add(at(win, lx + 0.04, 1.25, 0.9, Math.PI / 2)); }
   g.add(at(clock(), W / 2 - 0.5, 1.6, bz + 0.01)); g.add(at(plant(1), lx + 0.38, 0, bz + 0.38)); g.add(at(cooler(), W / 2 - 0.32, 0, bz + 0.3));
+  if (LW) { // dam olish burchagi, yig'ilish stoli, chiroqlar
+    const rx = W / 2 - 1.05, fz = D / 2;
+    g.add(at(rugR(1.9, 1.9, C.wain), rx, 0, fz - 1.15), at(sofa(1.6, 0x6d7f8c), rx, 0, fz - 1.75), at(plant(1), W / 2 - 0.35, 0, fz - 0.4), at(G(cy(0.36, 0.36, 0.05, M(0xf0e4d0, { r: 0.4 }), 0, 0.4, 0, 28), cy(0.04, 0.16, 0.38, DARK(), 0, 0.2, 0, 14), at(cup(), 0.1, 0.42, 0.05)), rx, 0, fz - 0.85));
+    if (total >= 14) { const mz = bz + 1.55; g.add(at(G(rb(1.15, 0.06, 0.8, M(0xb98a5a, { r: 0.4 }), 0, 0.74, 0, 0.03), rb(0.12, 0.7, 0.5, DARK(), 0, 0.36, 0, 0.02)), rx, 0, mz)); for (const [a, b, r] of [[-0.3, -0.62, 0], [0.3, -0.62, 0], [-0.3, 0.62, Math.PI], [0.3, 0.62, Math.PI]]) g.add(at(chair(0x4a5260), rx + a, 0, mz + b, r)); g.add(at(laptop(), rx, 0, mz)); }
+    if (total >= 18) for (let i = 0; i < cols; i += 2) g.add(at(shelfW(1.0, 1, shelfFill([0xd8452c, 0x2f62ad, 0x2f8a5c, 0xe0b04a], 'prod')), -W / 2 + 1.5 + i * 1.42, 1.15, bz + 0.03));
+    if (total >= 22) g.add(at(plant(1.15), lx + 0.4, 0, fz - 0.4), at(sofa(1.2, 0xb5533c), rx + 0.55, 0, 0.1, -Math.PI / 2));
+  }
   const ppl = [], tags = [];
   for (let i = 0; i < seats; i++) {
-    const x = -((cols - 1) * 1.42) / 2 + (i % cols) * 1.42 + 0.08, z = i < cols ? -0.55 : 1.12, w = list[i], grp = new THREE.Group();
+    const x = -((cols - 1) * 1.42) / 2 + (i % cols) * 1.42 + 0.08 - LW / 2, z = bz + 1.3 + Math.floor(i / cols) * 1.67, w = list[i], grp = new THREE.Group();
     grp.add(desk(1.12, 0.56, w ? 0xd8b98c : 0xcfc6b8)); const ch = chair(w ? 0x4a5260 : 0x9a938a); ch.position.z = -0.46; if (!w || w.sick) { ch.position.z = -0.36; ch.rotation.y = 0.5; } grp.add(ch);
     if (w) { const lp = laptop(); lp.position.set(-0.16, 0, 0.02); lp.rotation.y = Math.PI; grp.add(lp); if (i % 3 !== 1) { const cp = cup([0xf5f1ea, 0xffd233, 0xc8693a][i % 3]); cp.position.set(0.34, 0.77, 0.08); grp.add(cp); } else grp.add(at(prod(0x4f8a45, 0.1, 0.1), 0.38, 0.77, 0.06));
       for (let q = 0; q < Math.min(5, w.lv); q++) grp.add(rb(0.2, 0.025, 0.15, M([0x2f62ad, 0xd8452c, 0x2f8a5c, 0xe0b04a, 0x7a5fb3][q]), 0.36, 0.78 + q * 0.026, -0.14, 0.004));
@@ -752,12 +760,32 @@ function drawOffice(t) {
   if (o.cv.width !== Math.round(w * pr)) { o.cv.width = Math.round(w * pr); o.cv.height = Math.round(h * pr); }
   for (const p of o.ppl) { const u = p.userData, ph = t * 1.1 + u.ph; u.head.rotation.y = Math.sin(ph * 0.5) * 0.22; u.head.rotation.x = 0.1 + Math.sin(ph * 0.37) * 0.07; const ty = Math.sin(ph * 0.31) > -0.4; u.arms.forEach((a, i) => { a.rotation.x = -1.05 + (ty ? Math.sin(t * 11 + i * 2 + u.ph) * 0.05 : 0); a.rotation.z = (i ? -1 : 1) * 0.16; }); }
   const az = AZ, el = 0.6, d = 20; o.cam.position.set(Math.sin(az) * d * Math.cos(el), d * Math.sin(el), Math.cos(az) * d * Math.cos(el)); o.cam.lookAt(0, 0.8, 0); o.cam.updateMatrixWorld();
+  if (o.big) { R.shadowMap.autoUpdate = false; if (++o.fr % 5 === 1) R.shadowMap.needsUpdate = true; } else R.shadowMap.autoUpdate = true;
   let x1 = 1e9, x2 = -1e9, y1 = 1e9, y2 = -1e9; for (const x of [-o.W / 2 - 0.24, o.W / 2]) for (const y of [-0.3, 2.05]) for (const z of [-o.D / 2 - 0.24, o.D / 2]) { _v.set(x, y, z).applyMatrix4(o.cam.matrixWorldInverse); x1 = Math.min(x1, _v.x); x2 = Math.max(x2, _v.x); y1 = Math.min(y1, _v.y); y2 = Math.max(y2, _v.y); }
-  const asp = w / h, fh = Math.max((y2 - y1) / 0.97, (x2 - x1) / 0.98 / asp), cx = (x1 + x2) / 2, cy2 = (y1 + y2) / 2; Object.assign(o.cam, { left: cx - fh * asp / 2, right: cx + fh * asp / 2, bottom: cy2 - fh / 2, top: cy2 + fh / 2 }); o.cam.updateProjectionMatrix();
+  const asp = w / h, ff = Math.max((y2 - y1) / 0.97, (x2 - x1) / 0.98 / asp), mx0 = (x1 + x2) / 2, my0 = (y1 + y2) / 2;
+  const [fh, cx, cy2, lab] = officeCam(o, ff, mx0, my0, x1, x2, y1, y2, asp); Object.assign(o.cam, { left: cx - fh * asp / 2, right: cx + fh * asp / 2, bottom: cy2 - fh / 2, top: cy2 + fh / 2 }); o.cam.updateProjectionMatrix();
   R.render(o.sc, o.cam); const c = o.cv.getContext('2d'); c.drawImage(R.domElement, 0, 0, o.cv.width, o.cv.height);
-  if (o.place) { const f = o.place; o.place = null; f(o.tags.map(v => { _v.copy(v).project(o.cam); return [(_v.x + 1) / 2 * w, (1 - _v.y) / 2 * h]; })); }
+  const P = () => o.tags.map(v => { _v.copy(v).project(o.cam); return [(_v.x + 1) / 2 * w, (1 - _v.y) / 2 * h]; });
+  if (o.place) { const f = o.place; o.place = null; o.mv = f(P()); } if (o.mv) o.mv(P(), lab);
 }
-function officeStop() { if (!ofc) return; dispose(ofc.g); ofc = null; R.setPixelRatio(Math.min(RV ? 2 : 3, window.devicePixelRatio || 1)); if (host) fit(); }
+/* OFIS KAMERASI. Kengayganda: yangi stoldan boshlab orqaga chekinadi. Katta ofisda: avval butun ko'rinish, keyin yaqinlashib, sekin aylanib chiqadi. Barmoq bilan surish mumkin */
+const oView = { key: '', t0: 0, off: 0, px: 0, py: 0, hold: 0 };
+function officeCam(o, ff, mx, my, x1, x2, y1, y2, asp) {
+  const T = performance.now() / 1000, t = T - oView.t0, E = u => { u = Math.max(0, Math.min(1, u)); return u * u * (3 - 2 * u); };
+  let fh = ff, cx = mx, cy = my, lab = 1;
+  const near = ff * Math.min(1, 6.9 / o.W), hx = Math.max(0, (x2 - x1) / 2 - near * asp * 0.42), hy = Math.max(0, (y2 - y1) / 2 - near * 0.42);
+  if (o.big) { const k = E((t - (o.grow ? 4 : 1.8)) / 1.4), s = t - (o.grow ? 4 : 1.8), a = Math.max(0, s) * 0.2;
+    let px = -Math.cos(a) * hx, py = Math.cos(a) * hy * 0.55 + Math.sin(a * 0.5) * hy * 0.35;
+    if (T < oView.hold) { px = oView.px; py = oView.py; } else if (oView.hold) { const b = E((T - oView.hold) / 1.5); px = oView.px + (px - oView.px) * b; py = oView.py + (py - oView.py) * b; }
+    oView.hx = hx; oView.hy = hy; oView.cur = [px, py]; fh = ff + (near - ff) * k; cx = mx + px * k; cy = my + py * k; lab = E((k - 0.6) / 0.4); }
+  if (o.grow && t < 3.2) { const v = _v.copy(o.tags[o.tags.length - 1]).applyMatrix4(o.cam.matrixWorldInverse), k = E((t - 0.9) / 2), z = ff * 0.34; const vx = v.x, vy = v.y; fh = z + (ff - z) * k; cx = vx + (mx - vx) * k; cy = vy + (my - vy) * k; lab = o.big ? 0 : k; }
+  o.upp = fh / Math.max(1, o.cv.clientHeight); return [fh, cx, cy, lab];
+}
+function officeDrag(o) { let p = null; const c = o.cv; c.style.touchAction = 'pan-y';
+  c.addEventListener('pointerdown', e => { if (!o.big) return; p = [e.clientX, e.clientY, ...(oView.cur || [0, 0])]; try { c.setPointerCapture(e.pointerId); } catch (x) {} });
+  c.addEventListener('pointermove', e => { if (!p) return; const L = (v, m) => Math.max(-m, Math.min(m, v)); oView.px = L(p[2] - (e.clientX - p[0]) * o.upp, oView.hx || 0); oView.py = L(p[3] + (e.clientY - p[1]) * o.upp, oView.hy || 0); oView.hold = performance.now() / 1000 + 4; });
+  for (const n of ['pointerup', 'pointercancel']) c.addEventListener(n, () => { p = null; }); }
+function officeStop() { if (!ofc) return; oView.off = performance.now() / 1000; R.shadowMap.needsUpdate = true; dispose(ofc.g); ofc = null; R.setPixelRatio(Math.min(RV ? 2 : 3, window.devicePixelRatio || 1)); if (host) fit(); }
 
 function loop() {
   if (ofc && ofc.cv.isConnected && host && R.domElement.isConnected) { requestAnimationFrame(loop); return; }
@@ -773,10 +801,10 @@ window[NAME] = {
   office(cv, o) {
     try {
       if (!R) init(); officeStop();
-      const b = buildOffice(o.k, o.name, o.list, o.seats), sc = new THREE.Scene(); sc.background = bgT; sc.environment = scene.environment; sc.environmentIntensity = 0.5;
+      const b = buildOffice(o.k, o.name, o.list, o.seats, o.total), sc = new THREE.Scene(); sc.background = bgT; sc.environment = scene.environment; sc.environmentIntensity = 0.5;
       const su = new THREE.DirectionalLight(0xffe7c4, 1.35), hs = Math.max(5, b.W * 0.75); su.position.set(5, 10, 6); su.castShadow = true; su.shadow.mapSize.set(1024, 1024); Object.assign(su.shadow.camera, { left: -hs, right: hs, top: hs, bottom: -hs, near: 1, far: 30 }); su.shadow.bias = -0.0005; su.shadow.normalBias = 0.02; su.shadow.radius = 4;
       sc.add(new THREE.HemisphereLight(0xfff1dc, 0x3a2c22, 0.75), su, b.g);
-      ofc = { ...b, cv, sc, cam: new THREE.OrthographicCamera(-1, 1, 1, -1, 0.1, 100), t: 0, place: o.place }; officeLoop(); return true;
+      ofc = { ...b, cv, sc, cam: new THREE.OrthographicCamera(-1, 1, 1, -1, 0.1, 100), t: 0, fr: 0, place: o.place, big: o.seats > 8, grow: o.grow }; const key = o.k + o.seats + '/' + o.hall, T = performance.now() / 1000; if (o.grow || key !== oView.key || T - oView.off > 1.5) Object.assign(oView, { key, t0: T, hold: 0 }); officeDrag(ofc); officeLoop(); return true;
     } catch (e) { console.warn('ofis', e); ofc = null; return false; }
   },
   officeStop, info: () => R && { ...R.info.render },

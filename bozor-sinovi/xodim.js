@@ -10,7 +10,7 @@ const NAMES=Object.keys(DB);
 const SK=['#f3c9a4','#e9b98f','#f6d5b5','#d9a377','#eebf97'],HC=['#2a1b13','#46301f','#5a3a28','#1d1614','#6e452b','#3a2418'];
 const TOP=['#2f5d8a','#8a3b34','#3f7a5c','#d99a3a','#5b4a78','#7fb3c9','#b5655a','#4a5260','#c98a9a','#2f6f73'];
 const SCARF=['#8a4a5c','#3f7a72','#b98a3f','#5a6b9a'];
-function look(n){const d=DB[n]||{n,f:'',a:30,g:'m',i:[...n].reduce((a,c)=>a+c.charCodeAt(0),0)},i=d.i;if(d.L)return d.L;
+function look(n){const[b,q]=n.split(' ');if(!DB[n]&&DB[b]&&q){const e=DB[b],z=q.charCodeAt(0)%7+1;DB[n]={...e,L:null,n,i:e.i+z*3,a:21+(e.a+z*5)%36}}const d=DB[n]||{n,f:'',a:30,g:'m',i:[...n].reduce((a,c)=>a+c.charCodeAt(0),0)},i=d.i;if(d.L)return d.L;
  const old=d.a>47;return d.L={...d,skin:SK[(i*3+(d.g==='m'?1:0))%5],hc:old?'#8f8780':HC[(i*5+1)%6],hs:d.g==='f'?[0,2,4,1,5,7,3,6][i%8]:[0,2,4,6,1,3,7,5][i%8],
   gl:(i%8===5||i%8===2||i%11===9),brd:d.g==='m'?[0,0,2,1,0,3,0,1,0,2][i%10]:0,top:TOP[(i*7+2)%10],cut:[0,1,2,3][(i*3+i%5)%4],sc:SCARF[(i>>2)%4],w:.94+((i*5)%7)*.018,br:i%3,mo:d.g==='m'&&i%4===2?1:i%4,no:i%3}}
 const P=(d,f,w=3.2,x='')=>`<path d="${d}" fill="${f}" stroke="${OL}" stroke-width="${w}" stroke-linejoin="round" stroke-linecap="round" ${x}/>`,Ln=(d,w=2.4,c=OL,o=1)=>`<path d="${d}" fill="none" stroke="${c}" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round" opacity="${o}"/>`;
