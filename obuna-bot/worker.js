@@ -1,5 +1,6 @@
 // Obuna boti — Cloudflare Worker versiyasi (darhol javob beradi).
 // Kerakli sozlamalar: BOT_TOKEN va KARTA (Secret), DB (KV namespace), Cron: har soatda.
+const TAKLIF_CHEGARA = 1798320513; // 24.12.2026 kechasi + 3 kun
 const NARX = 200000, SINOV_KUN = 3, KUN = 30, ESLATMA_KUN = 3, IMKON_KUN = 2, DAY = 86400;
 const GAME_URL = "https://safeermuhammad0310-art.github.io/Sofia/bozor-sinovi/";
 // O‘yinning o‘z boti (telefon ekranidagi belgi uchun). OYIN_TOKEN (Secret) bo‘lmasa, bu qism o‘chiq turadi.
@@ -153,7 +154,8 @@ async function Bot(env, token) {
     }));
   }
   const KARTA = String(env.KARTA || "").trim() || "[karta raqami kiritilmagan]";
-  const call = (m, d) => tg(token, m, d);
+  let chaq = 0; // bitta ishga tushishda Telegram'ga 50 tagacha so'rov mumkin (bepul reja)
+  const call = (m, d) => (chaq++, tg(token, m, d));
   async function send(chat, text, extra) {
     if (chat == null) return null;
     let res = null, rest = String(text);
@@ -238,10 +240,10 @@ async function Bot(env, token) {
     return { link, end, yubor: !!(y && y.ok) };
   }
   // Bitta odamda bir vaqtda bitta ishlaydigan havola: yangisi berilsa, eskisi bekor bo'ladi
-  async function havola(uid, label) {
+  async function havola(uid, label, tez) {
     const key = "lnk:" + uid, old = await env.DB.get(key, "json");
     if (old && now() - old.t < 60) return old.l;
-    const l = await invite(uid, label);
+    const l = tez ? await call("createChatInviteLink", { chat_id: CH(), member_limit: 1, name: label, expire_date: now() + 2 * DAY }) : await invite(uid, label);
     if (!l.ok) { await send(ADMIN(), "⚠️ Kanal havolasi yaratilmadi: " + esc(l.description) + "\nBot kanalda admin ekanini tekshiring."); return ""; }
     if (old) await call("revokeChatInviteLink", { chat_id: CH(), invite_link: old.l });
     await env.DB.put(key, JSON.stringify({ l: l.result.invite_link, t: now() }), { expirationTtl: 2 * DAY });
@@ -528,9 +530,25 @@ async function Bot(env, token) {
     }
     // Chiqarilganlarga BIR MARTA eslatma: faqat kunduzi (10:00–20:00), kanalda yo'qligi aniq bo'lsa, chiqarilganidan kamida 1 kun keyin
     const soat = Math.floor((t + 5 * 3600) / 3600) % 24;
-    let qayt = 0;
+    let qayt = 0, taklif = 0;
+    // Bir martalik taklif: 24.12.2026 gacha sinov boshlab, kanalga kirmay qolganlar (egasi 24.12.2026 da so'ragan). Muddati yaqinlar birinchi.
+    if (soat >= 10 && soat < 20) {
+      const navbat = Object.entries(st.users).filter(([id, r]) => r.holat === "sinov" && !r.taklif && r.end < TAKLIF_CHEGARA && r.end - t > 2 * 3600 && kan[id] && !kan[id][0]).sort((a, b) => a[1].end - b[1].end);
+      for (const [uid, r] of navbat) {
+        if (chaq > 40) break;
+        if (await kanalda(uid)) continue;
+        const link = await havola(uid, "ID " + uid, 1);
+        if (!link) break;
+        const y = await send(uid, "👋 Assalomu alaykum!\n\nBepul sinovingiz hali ochiq: <b>" + fmt(r.end) + "</b> gacha. Lekin hozir kanalda emassiz.\n\nMana kanalga kirish havolangiz (faqat siz uchun). Kirsangiz, o‘yin ham to‘liq ochiladi 👇",
+          { reply_markup: { inline_keyboard: [[{ text: "📢 Kanalga kirish", url: link }]] } });
+        if (y && !y.ok && ![400, 403].includes(y.error_code)) break;
+        r.taklif = t;
+        if (y && y.ok) taklif++;
+      }
+    }
+    if (taklif) rep.push("📢 Kanalga kirmaganlarga havola yuborildi: " + taklif + " ta");
     if (soat >= 10 && soat < 20) for (const [uid, r] of Object.entries(st.users)) {
-      if (ish >= 10) break;
+      if (ish >= 10 || chaq > 42) break;
       if (r.holat !== "chiqarildi" || r.qayt || !r.end || t - r.end < DAY || !kan[uid] || kan[uid][0]) continue;
       const y = await send(uid, QAYT());
       ish++;
@@ -539,7 +557,7 @@ async function Bot(env, token) {
       if (y && y.ok) qayt++;
     }
     if (qayt) rep.push("🔔 Chiqarilganlarga to‘lov eslatildi: " + qayt + " ta");
-    await kanalTekshir(ish ? 5 : 30, DAY);
+    await kanalTekshir(Math.max(0, Math.min(30, 46 - chaq)), DAY);
     if (rep.length) await send(ADMIN(), "📋 <b>Bot xabari</b>\n" + rep.join("\n"));
   }
 
