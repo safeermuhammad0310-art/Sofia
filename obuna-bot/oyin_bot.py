@@ -1,11 +1,15 @@
 """O'yin botini (@Bozorsinovibot) sozlash: nomi, tavsifi, rasmi, menyu tugmasi. Deploy workflow ishga tushiradi, token OYIN_BOT sirida."""
-import json, os, re, urllib.request, urllib.error
+import json, os, re, sys, unicodedata, urllib.request, urllib.error
 
-m = re.search(r"\d{6,}:[A-Za-z0-9_-]{30,}", re.sub(r"\s+", "", os.environ.get("OYIN_BOT", "")))
+# telefon klaviaturasi chiziqchani uzunrog'iga almashtirib qo'yadi: qaytaramiz
+XOM = re.sub(r"\s+", "", re.sub("[\u2010-\u2015\u2212\ufe58\ufe63\uff0d]", "-", os.environ.get("OYIN_BOT", "")))
+m = re.search(r"\d{6,}:[A-Za-z0-9_-]{30,}", XOM)
+if "--tozala" in sys.argv:  # workflow uchun: to'g'rilangan token (faqat quvurga)
+    sys.stdout.write(m.group(0) if m else ""); raise SystemExit
 if not m:
-    x = re.sub(r"\s+", "", os.environ.get("OYIN_BOT", ""))
+    x = XOM
     q = x.split(":")  # qiymatning o'zi emas, faqat shakli chiqadi
-    print("Token shakli noto'g'ri: uzunligi", len(x), "| ikki nuqta:", len(q) - 1, "| bo'laklar uzunligi:", [len(i) for i in q][:4], "| boshi raqammi:", q[0].isdigit(), "| lotindan boshqa belgi:", bool(re.search(r"[^A-Za-z0-9_:-]", x)))
+    print("Token shakli noto'g'ri: uzunligi", len(x), "| ikki nuqta:", len(q) - 1, "| bo'laklar uzunligi:", [len(i) for i in q][:4], "| boshi raqammi:", q[0].isdigit(), "| lotindan boshqa belgi:", [unicodedata.name(c, "?") for c in x if not re.match(r"[A-Za-z0-9_:-]", c)])
     raise SystemExit
 API = "https://api.telegram.org/bot" + m.group(0) + "/"
 GAME = "https://safeermuhammad0310-art.github.io/Sofia/bozor-sinovi/"
