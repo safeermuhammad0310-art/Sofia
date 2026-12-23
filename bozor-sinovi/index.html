@@ -38,7 +38,7 @@ button:focus-visible{outline:3px solid var(--y);outline-offset:3px}
 <script src="xodim.js?v=y1"></script>
 <script src="tizim.js?v=r2"></script>
 <script src="daromad.js?v=r2"></script>
-<script src="jang.js?v=r1"></script>
+<script src="jang.js?v=r5"></script>
 <style>.alert.ev{background:var(--y);color:#111;border-color:#111}.card.evc{box-shadow:5px 5px 0 var(--y),5px 5px 0 2px var(--sh)}.gpick{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:14px}.gbtn{border:3px solid var(--ink);border-radius:18px;background:var(--card);color:var(--ink);padding:10px 8px 12px;box-shadow:4px 4px 0 var(--sh);font:inherit;cursor:pointer}.gbtn svg{width:100%;height:auto;max-height:40vh;display:block}.gbtn b{display:block;font-size:18px;margin-top:6px}.gbtn:active{transform:translate(2px,2px);box-shadow:2px 2px 0 var(--sh)}</style>
 </head>
 <body>
@@ -389,7 +389,7 @@ a.ig{display:block;margin-top:14px;font-weight:700;color:var(--ink)}
 <script src="events.js?v=e1"></script>
 <script src="raqib.js?v=r3"></script>
 <script src="ovoz.js?v=z1"></script>
-<script src="hujum.js?v=k1"></script>
+<script src="hujum.js?v=r5"></script>
 <script src="urush.js?v=z1"></script>
 <script src="jamoa.js?v=k1"></script>
 <script src="kapital.js?v=r3"></script>
@@ -4383,13 +4383,13 @@ function warHTML(md){const C=S.C;if(!C.rk.length)return'';const a=adPow(C.ads),b
  <p>${h?`Uning reklamasi kuchliroq: har oy <b>${h} ta mijozingizni</b> olib ketyapti.`:'Sizning reklamangiz kuchliroq. Uniki sizga ta’sir qilmayapti.'}</p>${C.rk.map(([k],i)=>`<button data-w="${i}">${TZ.REK[k].n}: “${rN(JD(C.rk[i]).u)}”. Javob beraman</button>`).join('')}</div>`}
 /* ---------- REKLAMA JANGI ---------- raqib reklamasi C.rk=[kanal, oy, qaysi yozuv, javob berilgan oy].
  C.kk: keyingi kampaniya mumkin bo'lgan oy, C.kt: oxirgi kampaniya usuli, C.oz: raqib o'ch olmoqchi */
-const rN=t=>t.replace(/\{r\}/g,S.R.name),JD=x=>{const L=JANG.JAV[x[0]]||JANG.JAV.varaqa;return L[(x[2]||0)%L.length]};
+const rN=t=>t.replace(/\{r\}/g,S.R.name).replace(/\{s\}/g,S.b.name),JD=x=>{const L=JANG.JAV[x[0]]||JANG.JAV.varaqa;return L[(x[2]||0)%L.length]};
 const taxta=(u,b)=>`<div class="jx" style="--rv:${S.R.color}"><div class="bb rr"><small>${S.R.name}</small><p>${rN(u)}</p></div>${b===0?'':`<div class="bb mm${b?'':' bosh'}"><small>${S.b.name}</small><p>${b?rN(b):'?'}</p></div>`}</div>`;
 const usP=(ty)=>{const q=S.st[2],T=S.C.staff.filter(bor),lv=T.length?T.reduce((a,x)=>a+x[2],0)/T.length:0;return ty==='h'?18+q*.75:ty==='a'?36+9*rl('himoya'):22+9*lv+q*.25};
 const foiz=v=>Math.round(Math.max(12,Math.min(88,v)));
 const urT=(m,q,rm)=>`<div class="fxrow" style="margin:0 0 4px">${m?`<span class="fxi ${m>0?'p':'n'}">Mijoz: <b>${m>0?'+':'−'}${Math.abs(m)}</b></span>`:''}${q?`<span class="fxi ${q>0?'p':'n'}">Ishonch: <b>${q>0?'+':'−'}${Math.abs(q)}</b></span>`:''}${rm?`<span class="fxi z">${S.R.name}: <b>${rm>0?'+':'−'}${Math.abs(rm)} mijoz</b></span>`:''}</div>`;
 const rqz=(p,m,q)=>{const R=S.R.st;S.R.st=[Math.max(1,R[0]+p),Math.max(0,R[1]+m),Math.min(95,Math.max(5,R[2]+q))]};
-function javob(i,md,again){const C=S.C,x=C.rk[i];if(!x)return;const k=x[0],J=JD(x),w=oyna(md,k,`${S.R.name}: ${TZ.REK[k].n}`,`Yana ${x[1]} oy ishlaydi. Yoniga nima yozamiz?`),done=x[3]===mi();
+function javob(i,md,again){const C=S.C,x=C.rk[i];if(!x)return;const k=x[0],J=JD(x),w=oyna(md,k,`${S.R.name}: ${TZ.REK[k].n}`,`${J.z?rN(J.z)+' ':''}Yana ${x[1]} oy ishlaydi. Yoniga nima yozamiz?`),done=x[3]===mi();
  const usul=shuffle([0,1,2]),bx=w.draw(taxta(J.u)+usul.map(z=>{const[ty,t]=J.o[z],U=JANG.USUL[ty];return`<button class="jb" data-j="${z}" ${done||purse(md)<U.c?'disabled':''}><b>“${rN(t)}”</b><span>${U.n} · ${U.c} mln · chiqish ehtimoli ${foiz(usP(ty))}%. ${U.d}.</span></button>`}).join('')
   +`<button class="jb" data-j="k" ${done||purse(md)<8?'disabled':''}><b>Uning narxida biz ham beramiz</b><span>8 mln. Aniq ishlaydi, lekin qimmat.</span></button>${done?'<p class="full" style="margin-top:8px">Bu oy javob berdingiz. Keyingisi keyingi oyda.</p>':''}`);
  onJ(bx,j=>{if(j==='k'){if(!pay(md,8))return;C.rk=C.rk.filter(y=>y!==x);qosh(0,11,0);rqz(-1,-10,-1);return w.fin('Mijozlar sizga burildi','Uning reklamasini ko‘rganlar sizga keldi: 11 ta mijoz. U reklamasini to‘xtatdi.',1,again)}
@@ -4883,7 +4883,7 @@ home();cloudLoad();
 }
 </script>
 <script>
-const BUILD='r4';
+const BUILD='r5';
 (function(){try{const s=document.createElement('script');s.type='module';s.src='city.js?v='+BUILD;document.body.appendChild(s);
 fetch(location.pathname+'?chk='+Date.now(),{cache:'no-store'}).then(r=>r.text()).then(h=>{const m=h.match(/const BUILD='(\w+)'/);
  if(m&&m[1]!==BUILD){let k='bs_rl_'+m[1];if(!sessionStorage.getItem(k)){sessionStorage.setItem(k,1);location.replace(location.pathname+'?v='+m[1]+location.hash)}}}).catch(()=>{})}catch(e){}})();

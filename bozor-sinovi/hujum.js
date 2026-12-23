@@ -44,7 +44,7 @@ H("Tekshiruvchilarga choy damlab qo‘ying.","ijara","Ikki hafta ichida uchinchi
  b("Men ham uning ustidan shikoyat yozaman: o‘zi ham tekshiruv ko‘rsin, shundagina to‘xtaydi",[-3,-5,-9],"Ko‘zga ko‘z","Endi ikkalangiz ham savdo qilish o‘rniga tekshiruvchi kutib o‘tirasiz."),
  m("Tanish orqali tekshiruvlarni to‘xtattiraman",[-6,0,-5],"Tanish-bilish","To‘xtadi, lekin endi kimdandir qarzdorsiz.")),
 H("Mijozlaringizga sovg‘am bor.","reklama","{r} eshigingiz oldida “chekingizni ko‘rsating, keyingi xarid menda bepul” deb varaqa tarqatyapti.",
- g("O‘sha varaqani olib kelganga men ham sovg‘a beraman va kelganini yozib olaman",[-2,12,8],"Hujumni o‘ziga ishlatish","U varaqa chop etdi, siz esa ro‘yxat yig‘dingiz: kim ikkilanayotganini endi bilasiz."),
+ g("Uning varaqasini menga olib kelganga men ham sovg‘a beraman va kelganini yozib olaman",[-2,12,8],"Hujumni o‘ziga ishlatish","U varaqa chop etdi, siz esa ro‘yxat yig‘dingiz: kim ikkilanayotganini endi bilasiz."),
  b("Qo‘riqchi qo‘yib, varaqachilarni haydayman: bu mening eshigim, bunga yo‘l qo‘yib bo‘lmaydi",[-2,-7,-8],"Kuch ishlatish","Haydash videoga tushdi va varaqadan ko‘proq odam ko‘rdi."),
  m("Mijozlarga undan yaxshiroq bepul taklif qilaman",[-7,8,1],"Bepullar jangi","Mijoz qoldi, lekin ikkalangiz ham tekin tarqatyapsiz.")),
 H("Sizni sotib olaman. Hozircha yaxshi narx.","mish","{r} biznesingizni yillik foydaning ikki barobariga sotib olmoqchi. Rad etsangiz, yonginangizda katta filial ochishini aytdi.",
