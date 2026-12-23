@@ -4004,8 +4004,8 @@ const AN=(()=>{
  const sec=()=>Math.round((Date.now()-S.t0)/1000);
  return{
   start(){ng++;try{localStorage.setItem('bs_ng',ng)}catch(e){}
-   S.g=pid+'-'+Date.now().toString(36);S.t0=Date.now();try{window.BSChar&&BSChar.resetTaps()}catch(e){}
-   let ism='',tg='';try{const u=window.Telegram&&Telegram.WebApp&&Telegram.WebApp.initDataUnsafe&&Telegram.WebApp.initDataUnsafe.user;if(u){ism=[u.first_name,u.last_name].filter(Boolean).join(' ');tg=u.username||''}}catch(e){}
+   /* oxiridagi -y: nechanchi yil. Jadvaldagi “Hisob” varag‘i yangi o‘yin va davomini shundan ajratadi */S.g=pid+'-'+Date.now().toString(36)+'-y'+(S.C&&S.C.year||1);S.t0=Date.now();try{window.BSChar&&BSChar.resetTaps()}catch(e){}
+   let ism='',tg='';try{const u=window.Telegram&&Telegram.WebApp&&Telegram.WebApp.initDataUnsafe&&Telegram.WebApp.initDataUnsafe.user;if(u){ism=[u.first_name,u.last_name].filter(Boolean).join(' ');tg=u.username||(u.id?'id'+u.id:'')}}catch(e){}
    send({e:'start',g:S.g,n:ng,soha:S.c.name,biznes:S.b.name,dev,src:(ism||tg)&&src==='Noma’lum'?'Telegram bot':src,ism,tg})},
   q(n,v,tool,t){if(!S||!S.g)return;send({e:'q',g:S.g,soha:S.c.name,biznes:S.b.name,step:S.step+1,s:n.slice(0,300),t:t.slice(0,300),v,tool:tool||'',fikr:Math.round((Date.now()-(S.ts||S.t0))/1000),sec:sec(),st:S.st})},
   end(ball,unvon){if(!S||!S.g)return;S.done=1;send({e:'end',g:S.g,ball,unvon,sec:sec(),st:S.st})},
@@ -4958,7 +4958,7 @@ home();cloudLoad();
 }
 </script>
 <script>
-const BUILD='r11';
+const BUILD='r12';
 (function(){try{const s=document.createElement('script');s.type='module';s.src='city.js?v='+BUILD;document.body.appendChild(s);
 fetch(location.pathname+'?chk='+Date.now(),{cache:'no-store'}).then(r=>r.text()).then(h=>{const m=h.match(/const BUILD='(\w+)'/);
  if(m&&m[1]!==BUILD){let k='bs_rl_'+m[1];if(!sessionStorage.getItem(k)){sessionStorage.setItem(k,1);location.replace(location.pathname+'?v='+m[1]+location.hash)}}}).catch(()=>{})}catch(e){}})();

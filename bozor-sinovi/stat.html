@@ -84,6 +84,7 @@ h1 span{background:linear-gradient(transparent 58%,var(--y) 58%)}
 .tip.on{opacity:1}
 .foot{color:var(--mut);font-size:12px;text-align:center;margin-top:16px}
 @media (prefers-reduced-motion:reduce){.sk{animation:none}}
+.pq{max-width:none;margin:0 0 10px}.seg.ps{margin:0 0 4px}.pl{padding:12px 0;border-top:1px solid var(--line)}.pl:first-child{border-top:0}.ph{display:flex;justify-content:space-between;align-items:center;gap:10px;width:100%;min-height:44px;padding:0;border:0;background:none;text-align:left}.ph b{display:block;font-weight:900;font-size:16px;overflow-wrap:anywhere}.ph small,.tgs small{color:var(--mut);font-size:12px}.pn{text-align:center;flex:none}.pn b{font-size:22px;line-height:1}.pc{display:flex;flex-wrap:wrap;gap:3px 12px;margin:4px 0 6px;font-size:13px}.tgs{display:flex;flex-wrap:wrap;align-items:center;gap:5px;margin-top:4px}.tgm{font-size:12px;font-weight:700;padding:3px 8px;border-radius:99px}.tgm.g{background:#dff1e5;color:#14602f}.tgm.b{background:#fbe2de;color:#97261b}.pd{margin-top:10px;padding:10px 12px;border-radius:12px;background:#faf6ec}.pd h3{margin:14px 0 6px;font-size:14px}.pd .bar{margin-bottom:6px}.pg{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}.pg small{display:block;color:var(--mut);font-size:11px;line-height:1.2}.pg b{font-size:19px;font-weight:900}
 .cmp th,.cmp td{padding:6px 4px;border-bottom:1px solid color-mix(in srgb,currentColor 12%,transparent);text-align:right}.cmp th:first-child,.cmp td:first-child{text-align:left}.cmp th{font-size:12px;opacity:.7;font-weight:700}</style>
 </head>
 <body>
@@ -93,7 +94,7 @@ h1 span{background:linear-gradient(transparent 58%,var(--y) 58%)}
 const URL_='https://script.google.com/macros/s/AKfycbwCoLsiflyuFSM6NxYINREsRskFYbWB_FiA4aewrrIB6IFSDU9mOeDaMy2dT1qHyc3fig/exec';
 const app=document.getElementById('app'),tip=document.getElementById('tip');
 let KEY='';try{const m=location.hash.match(/k=([A-Za-z0-9]+)/);if(m){KEY=m[1];localStorage.setItem('bs_admin',KEY);history.replaceState(null,'',location.pathname)}else KEY=localStorage.getItem('bs_admin')||''}catch(e){}
-let DATA=null,RANGE=localStorage.getItem('bs_rng')||'7',SHOW={games:8,sit:5};
+let DATA=null,RANGE=localStorage.getItem('bs_rng')||'7',SHOW={sit:5};
 const esc=s=>String(s==null?'':s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const nf=v=>Math.round(v).toLocaleString('ru-RU').replace(/\s/g,' ');
 const pct=v=>Math.round(v*100)+'%';
@@ -126,15 +127,45 @@ function barsHTML(list,{max,limit=6,unit='',cls='',fmt}={}){
  return `<div class="bars">${list.slice(0,limit).map(([n,v,extra])=>`<div class="bar ${cls}" data-tip="${esc(n)}: ${fmt?fmt(v):nf(v)+unit}${extra?' · '+esc(extra):''}"><span class="nm">${esc(n)}</span><span class="v">${fmt?fmt(v):nf(v)+unit}${extra?`<em>${esc(extra)}</em>`:''}</span><span class="tr"><span style="width:${mx?Math.max(2,v/mx*100):0}%"></span></span></div>`).join('')}</div>`
 }
 
+/* Mavzular: Google jadvaldagi “Hisob” varag‘i bilan bir xil ro‘yxat. Biri o‘zgarsa, ikkinchisi ham o‘zgarsin */
+const MAV=[["Narx va foyda", "narx|chegirma|aksiya|langar|paket|foyda|daromad|chek|ramka|to‘plam|xarajat|qiymat|moliya|pul|byudjet|arzon|qimmat|to‘lov|tannarx|avans"], ["Reklama va kontent", "reklama|kontent|video|bloger|instagram|tiktok|telegram|target|post|smm|sarlavha|auditoriya|kampaniya|efir|voronka|sahifa|trend|viral|kanal|ko‘rinish"], ["Raqib bilan kurash", "raqib|raqobat|pozitsiya|farqla|urush|hujum|nusxa|tarmoq"], ["Mijozni saqlab qolish", "sodiq|qayta|qaytish|eslat|ltv|umri|odat|obuna|klub|a'zo|saqla|doimiy|xizmat|tajriba|servis|shikoyat|tikla|unut|ketish|kechik|navbat"], ["Ishonch va obro‘", "ishonch|kafolat|sharh|isbot|obro|halol|shaffof|ochiq|va.da|xato|inqiroz|tan olish|rost"], ["Mijoz psixologiyasi", "psixolog|paradoks|taqchil|effekt|his|qo‘rquv|yo‘qotish|ta.sir|fogg|tanlov|qiziq|kutilma|ijtimoiy|sovg|idrok|hikoya|xotira|emotsi|gradient|illyuziya|cho‘qqi|marosim|shoshil"], ["Jamoa va boshqaruv", "jamoa|xodim|usta|boshqar|ustuvor|reja|topshir|tizim|nazorat|kengay|o‘sish|sig‘im|passiv|kechiktir|mentor|jarayon|hamkor|mas.uliyat|masshtab"], ["Mijozni tushunish", "segment|o‘rgan|so‘rov|maslahat|sinab|sinov|oson|to‘siq|aloqa|munosabat|format|menyu|ma.lumot|qadam"]].map(([n,p])=>[n,new RegExp(p)]);
+const mavzu=x=>{for(const t of [x.tool,x.s])for(const [n,p] of MAV)if(t&&p.test(String(t).toLowerCase()))return n;return ''};
+/* har o‘yinchi bitta: Telegram nomi bo‘lsa shu, bo‘lmasa qurilma kodi. O‘yin turi: yangi, davom (keyingi yil), qayta (shu biznes noldan) */
+let PF='',PS=12,PQ='',PSORT='n';
+function players(O,Q,TG){
+ const M=new Map(),G=new Map();
+ for(const x of O.slice().sort((a,b)=>a.ts-b.ts)){const k=x.tg||TG.get(x.pid)||x.pid;let p=M.get(k);if(!p){p={k,ism:'',tg:'',G:[],Q:[]};M.set(k,p)}if(x.ism)p.ism=x.ism;if(k[0]==='@'&&!/^@id\d+$/.test(k))p.tg=k;
+  const l=p.G[p.G.length-1],y=/-y(\d+)$/.exec(x.id);x.tur=y&&+y[1]>1||!y&&l&&l.biz===x.biz&&l.st==='Tugatdi'?'davom':p.G.some(g=>g.biz===x.biz)?'qayta':'yangi';p.G.push(x);G.set(x.id,p)}
+ for(const q of Q){const p=G.get(q.id);if(p)p.Q.push(q)}
+ for(const p of M.values()){const B=p.G.filter(x=>x.ball!=null).map(x=>x.ball),t=new Map();p.n=p.G.length;p.done=p.G.filter(x=>x.st==='Tugatdi').length;p.chala=p.n-p.done;p.qayta=p.G.filter(x=>x.tur==='qayta').length;p.davom=p.G.filter(x=>x.tur==='davom').length;
+  p.best=B.length?Math.max(...B):null;p.avg=B.length?B.reduce((a,b)=>a+b,0)/B.length:null;p.last=p.G[p.n-1].ts;p.days=new Set(p.G.map(x=>startOf(x.ts))).size;p.min=p.G.reduce((a,x)=>a+Math.min(x.min,30),0);p.sec=p.Q.length?p.Q.reduce((a,q)=>a+Math.min(q.sec,120),0)/p.Q.length:null;
+  p.ok=p.Q.length?p.Q.filter(q=>q.v==='To‘g‘ri').length/p.Q.length:null;p.xato=p.Q.length?p.Q.filter(q=>q.v==='Xato').length/p.Q.length:null;
+  for(const q of p.Q){const m=mavzu(q);if(!m)continue;const z=t.get(m)||[0,0];z[0]++;z[1]+=q.v==='To‘g‘ri'?1:q.v==='Xato'?0:.5;t.set(m,z)}
+  p.mv=[...t].filter(([,z])=>z[0]>=3).map(([m,z])=>[m,z[1]/z[0],z[0]]).sort((a,b)=>b[1]-a[1]);p.kuch=p.mv.filter(x=>x[1]>=.75).slice(0,2);p.ojiz=p.mv.filter(x=>x[1]<.75).reverse().slice(0,2);p.soha=count(p.G,x=>x.soha)}
+ return [...M.values()]}
+const nomi=p=>p.ism||p.tg||'Nomsiz #'+String(p.k).replace('@id','').slice(-4);
+function plHTML(P,when,stCol,stTxt){
+ const q=PQ.toLowerCase(),L=P.filter(p=>!q||(p.ism+' '+p.k).toLowerCase().normalize('NFKD').includes(q)).sort((a,b)=>PSORT==='t'?b.last-a.last:PSORT==='b'?(b.best||0)-(a.best||0):b.n-a.n||b.last-a.last);
+ const tg=(a,c)=>a.map(x=>`<span class="tgm ${c}">${esc(x[0])} ${pct(x[1])}</span>`).join('');
+ return `<div class="pls">${L.slice(0,PS).map(p=>`<div class="pl"><button class="ph" data-pl="${esc(p.k)}" aria-expanded="${PF===p.k}"><span><b>${esc(nomi(p))}</b><small>${esc(p.tg&&p.ism?p.tg+' · ':'')}${when(p.last)}</small></span><span class="pn"><b>${p.n}</b><small>o‘yin</small></span></button>
+  <p class="pc"><span>✅ ${p.done} tugatgan</span><span>⏸ ${p.chala} chala</span><span>🔁 ${p.qayta} qayta</span>${p.davom?`<span>📅 ${p.davom} keyingi yil</span>`:''}</p>
+  ${p.mv.length?`<div class="tgs">${p.kuch.length?'<small>Kuchli</small>'+tg(p.kuch,'g'):''}</div><div class="tgs">${p.ojiz.length?'<small>Ojiz</small>'+tg(p.ojiz,'b'):'<small>Ojiz mavzusi topilmadi</small>'}</div>`:'<div class="tgs"><small>Kuchli va ojiz tomoni uchun qarorlar hali kam</small></div>'}
+  ${PF===p.k?`<div class="pd"><div class="pg"><div><small>Eng yaxshi ball</small><b>${p.best??'—'}</b></div><div><small>O‘rtacha ball</small><b>${p.avg==null?'—':Math.round(p.avg)}</b></div><div><small>To‘g‘ri qaror</small><b>${p.ok==null?'—':pct(p.ok)}</b></div><div><small>Xato qaror</small><b>${p.xato==null?'—':pct(p.xato)}</b></div><div><small>Bir qarorga</small><b>${p.sec==null?'—':Math.round(p.sec)+' s'}</b></div><div><small>Kirgan kuni</small><b>${p.days}</b></div></div>
+   <h3>Mavzular</h3>${p.mv.length?p.mv.map(([m,v,n])=>`<div class="bar ${v<.75?'bad':''}"><span class="nm">${m}</span><span class="v">${pct(v)}<em>${n} qaror</em></span><span class="tr"><span style="width:${Math.max(2,v*100)}%"></span></span></div>`).join(''):'<div class="empty">Har mavzuda kamida 3 ta qaror kerak</div>'}
+   <h3>Tanlagan sohalari</h3>${barsHTML(p.soha,{limit:10})}
+   <h3>Hamma o‘yinlari</h3><div class="list">${p.G.slice().reverse().map(x=>`<div class="row"><span class="dot" style="background:${stCol(x.st)}"></span><span class="t">${esc(x.biz)}<small>${when(x.ts)} · ${esc(stTxt(x))}${x.tur==='yangi'?'':x.tur==='davom'?' · keyingi yil':' · qayta boshladi'}</small></span><span class="s">${x.ball!=null?x.ball:'—'}</span></div>`).join('')}</div></div>`:''}</div>`).join('')||'<div class="empty">Topilmadi</div>'}</div>${L.length>PS?'<button class="more" data-pmore="1">Yana ko‘rsatish</button>':''}`}
+
 function render(warn){
  const O=DATA.o.map(r=>({id:r[0],ts:T(r[1]),pid:r[2],n:+r[3],soha:r[4],biz:r[5],dev:r[6],src:r[7],st:r[8],step:+r[9]||0,min:+r[10]||0,ball:r[11]===''?null:+r[11],unvon:r[12],g:+r[16]||0,m:+r[17]||0,b:+r[18]||0,ism:r[19]||'',tg:r[20]||'',tap:+r[21]||0,tapMax:+r[22]||0})).filter(x=>x.soha!=='Sinov'&&inRange(x.ts));
  const ids=new Set(O.map(x=>x.id));
  const Q=DATA.q.map(r=>({ts:T(r[0]),id:r[1],step:+r[2],s:r[3],v:r[4],tool:r[5],sec:+r[6]||0,bad:+r[7]||0})).filter(x=>ids.has(x.id));
- const games=O.length,players=new Set(O.map(x=>x.pid)).size;
+ /* Telegram nomi butun tarixdan olinadi, shunda nomsiz yozilgan eski o‘yinlar ham egasiga qo‘shiladi */
+ const TG=new Map();for(const x of DATA.o)if(x[20])TG.set(x[2],x[20]);const PL=players(O,Q,TG);
+ const games=O.length,plN=PL.length;
  const done=O.filter(x=>x.st==='Tugatdi'),doneP=games?done.length/games:0;
  const avgMin=done.length?done.reduce((a,x)=>a+x.min,0)/done.length:0;
  const balls=done.filter(x=>x.ball!=null),avgBall=balls.length?balls.reduce((a,x)=>a+x.ball,0)/balls.length:0;
- const returning=(()=>{const c=count(O,x=>x.pid);return c.filter(x=>x[1]>1).length})();
+ const returning=PL.filter(p=>p.n>1).length;
  const tg=Q.filter(x=>x.v==='To‘g‘ri').length,tm=Q.filter(x=>x.v==='O‘rtacha').length,tb=Q.filter(x=>x.v==='Xato').length,tq=tg+tm+tb;
  const avgThink=Q.length?Q.reduce((a,x)=>a+Math.min(x.sec,300),0)/Q.length:0;
 
@@ -167,7 +198,6 @@ function render(warn){
  const tapVerdict=GT.n<5||GN.n<5?'Xulosa uchun hali ma’lumot kam: har guruhda kamida 5 ta o‘yin kerak.':GT.done>=GN.done+.05?'<b style="color:var(--good)">Foydaga ishlayapti:</b> personajga bosganlar o‘yinni oxirigacha ko‘proq o‘ynayapti.':GT.done<=GN.done-.05?'<b style="color:var(--bad)">Chalg‘itishi mumkin:</b> bosganlar o‘yinni oxirigacha kamroq o‘ynayapti.':'Sezilarli farq yo‘q: personaj o‘yinga xalal bermayapti.';
  const rngs=[['1','Bugun'],['7','7 kun'],['30','30 kun'],['all','Hammasi']];
  const upd=new Date(DATA.t);
- const recent=O.slice().sort((a,b)=>b.ts-a.ts);
  const stCol=s=>s==='Tugatdi'?'var(--good)':s==='Chiqib ketdi'?'var(--bad)':'var(--mid)';
  const stTxt=x=>x.st==='Tugatdi'?'Tugatdi':x.st==='Chiqib ketdi'?x.step+'-qadamda chiqdi':x.st==='Boshladi'?'Boshlab qo‘ydi':x.step+'-qadamda qoldi';
  const when=ts=>{const d=new Date(ts),n=new Date();const hm=d.getHours()+':'+String(d.getMinutes()).padStart(2,'0');if(startOf(ts)===startOf(n))return 'bugun '+hm;if(startOf(ts)===startOf(n)-DAY)return 'kecha '+hm;return dlab(ts)+' '+hm};
@@ -177,12 +207,16 @@ function render(warn){
  <div class="seg" role="group" aria-label="Davr">${rngs.map(([k,l])=>`<button data-r="${k}" aria-pressed="${RANGE===k}">${l}</button>`).join('')}</div>
  ${!games?`<div class="card"><h2>Hali o‘yinlar yo‘q</h2><p class="hint" style="margin:0">Bu davrda hech kim o‘ynamadi. Telegram'ga havola joylang: odamlar o‘ynashi bilan shu yerda ko‘rinadi.</p></div>`:`
  <div class="kpis">
-  <div class="kpi hero"><div><small>O‘yinlar</small><b>${nf(games)}</b></div><div style="text-align:right"><small>O‘yinchilar</small><b style="font-size:28px">${nf(players)}</b><i>${returning} kishi qayta o‘ynadi</i></div></div>
+  <div class="kpi hero"><div><small>O‘yinlar</small><b>${nf(games)}</b></div><div style="text-align:right"><small>O‘yinchilar</small><b style="font-size:28px">${nf(plN)}</b><i>${returning} kishi qayta o‘ynadi</i></div></div>
   <div class="kpi"><small>Oxirigacha o‘ynadi</small><b>${pct(doneP)}</b><i>${done.length} ta o‘yin</i></div>
   <div class="kpi"><small>O‘rtacha ball</small><b>${done.length?Math.round(avgBall):'—'}</b><i>tugatganlar orasida</i></div>
   <div class="kpi"><small>O‘yin davomiyligi</small><b>${done.length?avgMin.toFixed(1).replace('.',','):'—'}</b><i>daqiqa, o‘rtacha</i></div>
   <div class="kpi"><small>Bitta qarorga</small><b>${Q.length?Math.round(avgThink):'—'}</b><i>soniya o‘ylashadi</i></div>
  </div>
+
+ <div class="card"><h2>O‘yinchilar</h2><p class="hint">Har odam bitta qatorda. Ustiga bossangiz, hamma ko‘rsatkichi ochiladi</p>
+  <input class="kin pq" id="pq" type="search" placeholder="Ism yoki @telegram" value="${esc(PQ)}" aria-label="O‘yinchini qidirish">
+  <div class="seg ps">${[['n','Ko‘p o‘yin'],['t','Oxirgi'],['b','Eng kuchli']].map(([k,l])=>`<button data-ps="${k}" aria-pressed="${PSORT===k}">${l}</button>`).join('')}</div><div id="pls">${plHTML(PL,when,stCol,stTxt)}</div></div>
 
  ${days>1?`<div class="card"><h2>Kunlar bo‘yicha o‘yinlar</h2><p class="hint">Har bir ustun bitta kun</p>
   <div class="cols">${daily.map(([d,v])=>`<div class="c${v?'':' z'}" data-tip="${dlab(d)}: ${v} ta o‘yin"><span style="height:${v/dmx*100}%"></span>${v&&(v===dmx)?`<b style="bottom:${v/dmx*100}%">${v}</b>`:''}</div>`).join('')}</div>
@@ -227,13 +261,11 @@ function render(warn){
  </div>
  <div style="height:12px"></div>
 
- <div class="card"><h2>So‘nggi o‘yinlar</h2><p class="hint">Telegram bot orqali kirganlar ismi bilan, qolganlar anonim kod bilan</p>
-  <div class="list">${recent.slice(0,SHOW.games).map(x=>`<div class="row"><span class="dot" style="background:${stCol(x.st)}"></span><span class="t">${esc(x.biz)}<small>${when(x.ts)} · ${esc(stTxt(x))} · ${esc(x.dev)}${x.tap?' · 👆'+x.tap+(x.tapMax>1?' (ketma-ket '+x.tapMax+')':''):''} · ${x.ism||x.tg?esc([x.ism,x.tg].filter(Boolean).join(' ')):'#'+esc(String(x.pid).slice(0,4))}${x.n>1?' ('+x.n+'-o‘yini)':''}</small></span><span class="s">${x.ball!=null?x.ball:'—'}<small>${x.ball!=null?'ball':''}</small></span></div>`).join('')}</div>
-  ${recent.length>SHOW.games?`<button class="more" data-more="games">Yana ko‘rsatish</button>`:''}</div>
  `}
  <p class="foot">Ma’lumotlar Google jadvalingizdan olinadi · faqat siz ko‘rasiz</p>`;
  bind();
- app.querySelectorAll('[data-r]').forEach(b=>b.onclick=()=>{RANGE=b.dataset.r;try{localStorage.setItem('bs_rng',RANGE)}catch(e){}SHOW={games:8,sit:5};render()});
+ const pb=()=>{const e=document.getElementById('pls');if(!e)return;const rd=()=>{e.innerHTML=plHTML(PL,when,stCol,stTxt);pb()};e.querySelectorAll('[data-pl]').forEach(b=>b.onclick=()=>{PF=PF===b.dataset.pl?'':b.dataset.pl;rd()});e.querySelectorAll('[data-pmore]').forEach(b=>b.onclick=()=>{PS+=20;rd()});const i=document.getElementById('pq');i.oninput=()=>{PQ=i.value;PS=12;rd()};app.querySelectorAll('[data-ps]').forEach(b=>b.onclick=()=>{PSORT=b.dataset.ps;app.querySelectorAll('[data-ps]').forEach(y=>y.setAttribute('aria-pressed',y===b));rd()})};pb();
+ app.querySelectorAll('[data-r]').forEach(b=>b.onclick=()=>{RANGE=b.dataset.r;try{localStorage.setItem('bs_rng',RANGE)}catch(e){}SHOW={sit:5};PS=12;render()});
  app.querySelectorAll('[data-more]').forEach(b=>b.onclick=()=>{SHOW[b.dataset.more]+=b.dataset.more==='sit'?5:10;render()});
 }
 
