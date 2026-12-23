@@ -405,6 +405,8 @@ a.ig{display:block;margin-top:14px;font-weight:700;color:var(--ink)}
 <script src="marketing3.js?v=1"></script>
 <script src="marketing4.js?v=1"></script>
 <script src="savol.js?v=1"></script>
+<script src="savol2.js?v=1"></script>
+<script src="savol3.js?v=1"></script>
 <script>
 {
 const ICONS={
@@ -4160,6 +4162,8 @@ const pickOpts=n=>{const I=shuffle([...n.o.keys()]);if(!n.rot||I.length<4)return
 const mkd=x=>{if(!x.hard){x.hard=1;x.o.forEach(o=>{o.dressed=1;o.rw=1})}return x};const VZ_=b=>((window.VZ&&VZ[b.name])||[]).map(mkd);HUJUM.forEach(mkd);
 /* aniq savol va soddaroq matn (savol.js) */
 if(window.SV){const T=[...MKT_,...Object.values(window.MKS||{}).flat(),...Object.values(window.CHN||{})];for(const[k,q,v]of SV)for(const x of T)if(x.s.includes(k)){x.q=q;if(v)x.v=v}}
+if(window.SV2){const T=[...Object.values(window.VZ||{}).flat(),...HUJUM,...JAMOA,...(window.EVENTS||[])];for(const[k,q,v]of SV2){const x=T.find(y=>y.s.includes(k));if(x){x.q=q;if(v)x.v=v}}}
+if(window.SV3){const T=[...HUJUM,...(window.EVENTS||[]),...Object.values(CONSEQ).flat(),...GROW,...Object.keys(CRISIS).flatMap(k=>CRISL(k))].filter(x=>!x.q);for(const[k,q,v]of SV3)for(const x of T)if(x.s.includes(k)){x.q=q;if(v)x.v=v}}
 const savol=n=>n.q||(/\?[”"»]?\s*$/.test(n.s)?'':n.y?'Unga qanday javob berasiz?':'Nima qilasiz?');
 const lugat=t=>(window.LUG||[]).filter(l=>l[0].test(t)).slice(0,2).map(l=>`<b>${l[1]}</b>: ${l[2]}`).join('. ');
 /* soha bo'yicha marketing vaziyatlari (marketing3.js) */
@@ -4775,8 +4779,8 @@ function choose(i){
  RAQIB.drift(S.R,fx);
  if(n.y){const R=S.R.st,g=v==='good',k=v==='mid'?.4:1,z=g?[-4,-8,-3]:[2,Math.round(14*k),2];S.R.st=[Math.max(1,R[0]+z[0]),Math.max(0,R[1]+z[1]),Math.min(95,Math.max(5,R[2]+z[2]))];const a=g?[]:izFix([[n.iz,Math.max(1,(v==='bad'?4:2)-(rl('himoya')>2?1:0))]]);izAdd(a);izT+=izNew(a)}
  S.d=fx;{const sc_=o=>scF(adj(o,prev).fx);let best=S.cur[i],worst=S.cur[i];for(const j of S.shown||S.cur.keys()){const o=S.cur[j];if(sc_(o)>sc_(best))best=o;if(sc_(o)<sc_(worst))worst=o}const mine=S.cur[i];
- S.log.push({h:hid(n),xn:n.xn?[n.xn,S.cxr]:0,i,bi:S.cur.indexOf(best),al:(S.cur[i].alt?1:0)+(best.alt?2:0),s:strip(fill(n.s,S.b)),v,tool,w:w0,fx:full,t:fill(t,S.b),gap:sc_(best)-sc_(mine),q:sc_(best)>sc_(worst)?(sc_(mine)-sc_(worst))/(sc_(best)-sc_(worst)):1,bt:best===mine?'':fill(best[0],S.b),bw:best[4]||'',btool:best[3]||''})}
- {const net=fx[0]*2+fx[1]/5+fx[2]/2;AN.q(strip(fill(n.s,S.b)),v||(net>3?'good':net<-3?'bad':'mid'),tool,fill(t,S.b))}
+ S.log.push({h:hid(n),xn:n.xn?[n.xn,S.cxr]:0,i,bi:S.cur.indexOf(best),al:(S.cur[i].alt?1:0)+(best.alt?2:0),s:strip(fill(n.v||n.s,S.b)),v,tool,w:w0,fx:full,t:fill(t,S.b),gap:sc_(best)-sc_(mine),q:sc_(best)>sc_(worst)?(sc_(mine)-sc_(worst))/(sc_(best)-sc_(worst)):1,bt:best===mine?'':fill(best[0],S.b),bw:best[4]||'',btool:best[3]||''})}
+ {const net=fx[0]*2+fx[1]/5+fx[2]/2;AN.q(strip(fill(n.v||n.s,S.b)),v||(net>3?'good':net<-3?'bad':'mid'),tool,fill(t,S.b))}
  let warn='';
  if(S.step<N-1){
   let ins=S.cur[i].nx&&window.CHN&&CHN[S.cur[i].nx]||null;if(ins){S.nIns=(S.nIns||0)-1;warn='Bu hikoyaning davomi bor: keyingi vaziyat shu qaroringizdan boshlanadi.'}const prevIns=S.seq[S.step]&&S.seq[S.step].ins,cap=(S.nIns||0)>=3||prevIns;
@@ -4930,7 +4934,7 @@ home();cloudLoad();
 }
 </script>
 <script>
-const BUILD='r9';
+const BUILD='r10';
 (function(){try{const s=document.createElement('script');s.type='module';s.src='city.js?v='+BUILD;document.body.appendChild(s);
 fetch(location.pathname+'?chk='+Date.now(),{cache:'no-store'}).then(r=>r.text()).then(h=>{const m=h.match(/const BUILD='(\w+)'/);
  if(m&&m[1]!==BUILD){let k='bs_rl_'+m[1];if(!sessionStorage.getItem(k)){sessionStorage.setItem(k,1);location.replace(location.pathname+'?v='+m[1]+location.hash)}}}).catch(()=>{})}catch(e){}})();
