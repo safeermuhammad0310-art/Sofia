@@ -1,10 +1,13 @@
-/* PUL TOPISH va XODIM HODISALARI: faqat matnlar. Hisob-kitob index.html da (settle, hodisa, pulHTML). */
+/* AKSIYALAR va XODIM HODISALARI: faqat matnlar. Hisob-kitob index.html da (settle, hodisa, pulHTML). */
 window.DAR={
-/* aksiyalar. p: mijoz boshiga hozir tushadigan pul, m: mijozning necha foizi qo'shiladi, q: ishonch, k: keyingi oy savdo koeffitsienti */
+/* aksiyalar. p: mijoz boshiga hozir tushadigan pul, m: mijozning necha foizi qo'shiladi, q: ishonch, k: keyingi oy savdo koeffitsienti, s: to'liq ishlashi uchun nima kerak */
 AK:{
  foiz:{n:'20% chegirma',p:.075,m:.03,q:-3,k:.55,d:'Pul eng ko‘p tushadi, lekin keyingi oy savdo deyarli yarmiga tushadi',t:'Chegirma yangi savdo yaratmaydi, ko‘pincha ertangi savdoni bugunga ko‘chiradi.'},
- toplam:{n:'To‘plam qilib sotish',p:.035,m:0,q:1,k:.95,d:'Assortimentingiz bo‘lsa to‘liq ishlaydi, bo‘lmasa yarim kuch bilan',t:'To‘plamda har birining narxi ko‘rinmaydi, shuning uchun mijoz solishtirmaydi.'},
- ikki:{n:'2 ta olsa, 3-si tekin',p:.045,m:.07,q:-1,k:.75,d:'Mijozlar do‘stini boshlab keladi, keyingi oy savdo biroz sust',t:'“Tekin” degan so‘z bir xil arzonlikdagi chegirmadan kuchliroq ta’sir qiladi.'}},
+ toplam:{n:'To‘plam qilib sotish',p:.045,m:0,q:1,k:.95,d:'Bir nechta narsa bitta narxda sotiladi. Pul o‘rtacha, ishonch buzilmaydi',s:'assortimentingiz yo‘q',t:'To‘plamda har birining narxi ko‘rinmaydi, shuning uchun mijoz solishtirmaydi.'},
+ ikki:{n:'2 ta olsa, 3-si tekin',p:.055,m:.07,q:-1,k:.75,d:'Mijozlar do‘stini boshlab keladi, keyingi oy savdo biroz sust',t:'“Tekin” degan so‘z bir xil arzonlikdagi chegirmadan kuchliroq ta’sir qiladi.'},
+ dost:{n:'Do‘sting bilan kel',p:.025,m:.12,q:1,k:.95,d:'Do‘stini boshlab kelgan mijozga ham, do‘stiga ham sovg‘a. Pul kam, yangi mijoz ko‘p',s:'odamlar sizga hali ishonmaydi, do‘stiga aytishga uyaladi',t:'Odam reklamaga emas, tanishining gapiga ishonadi.'},
+ muddat:{n:'Faqat 3 kun',p:.08,m:.03,q:-1,k:.75,d:'Taklif uch kundan keyin yopiladi, ikkilanib yurganlar shoshiladi',s:'reklamangiz yo‘q, uch kunda ko‘pchilik eshitmay qoladi',t:'Odam foyda olishdan ko‘ra, qo‘ldan chiqarib qo‘yishdan ko‘proq qo‘rqadi. Lekin muddatni uzaytirsangiz, keyingi safar hech kim ishonmaydi.'},
+ karta:{n:'5 ta olsa, 6-si tekin',p:.03,m:0,q:2,k:1.2,d:'Mijozga belgi qo‘yiladigan karta beriladi. Hozir pul kam, keyingi oy savdo oshadi',s:'ishonch past, odamlar qaytib kelishni o‘ylamaydi',t:'Kartaga birinchi ikkita belgini o‘zingiz qo‘yib bering: boshlangan ishni odam oxiriga yetkazgisi keladi.'}},
 /* katta buyurtmalar: [kim, nima, qaysi xodim kerak] */
 BUY:{
  ovqat:[['To‘yxona','300 kishilik to‘yga yetkazib berish','taminot'],['Shahardagi maktab','bir oy davomida 120 bolaga tushlik','xizmat'],['Qurilish kompaniyasi','90 ishchiga har kuni issiq ovqat','taminot']],
@@ -17,16 +20,6 @@ BUY:{
  qurilish:[['Yangi turar joy','bitta uyning 24 ta xonadoni','taminot'],['Savdo markazi','bir qavatni ikki oyda topshirish','rahbar'],['Restoran tarmog‘i','uchta zalni bir xil uslubda qilish','brend']],
  xizmat:[['Biznes markaz','30 ta ofisga doimiy xizmat','xizmat'],['Yirik korxona','bir yillik kelishuv','sotuv'],['Festival tashkilotchilari','uch kunlik katta tadbir','rahbar']],
  turizm:[['Xorijiy turfirma','45 kishilik guruh','xizmat'],['Yirik korxona','xodimlariga jamoaviy sayohat','sotuv'],['Kino guruhi','ikki haftalik to‘liq xizmat','taminot']]},
-/* xodimga topshiriq: [nomi, chiqdi, chiqmadi] */
-VAZ:{
- sotuv:['Korxonalarga borib sotish','uchta korxona bilan kelishib qaytdi','o‘nta korxonaga kirdi, hammasi “o‘ylab ko‘ramiz” dedi'],
- hisob:['Ortiqcha to‘lovlarni qidirish','ikki yil ortiqcha to‘langan pulni topib, qaytartirdi','hamma hujjatni titdi, hisob to‘g‘ri ekan'],
- brend:['Brendli sovg‘alar sotish','logotipli sovg‘alarni sotib tugatdi','sovg‘alar chiroyli chiqdi, lekin hech kim pulga olmadi'],
- himoya:['Eng ko‘p oladigan mijozlarni topish','20 ta eng yaxshi mijozni topib, ularga alohida taklif sotdi','tahlil qalin chiqdi, foydasi esa ingichka'],
- smm:['Jonli efirda sotuv','efirda tovar 40 daqiqada tugadi','efirni 14 kishi ko‘rdi, uchtasi o‘zingizning xodim'],
- xizmat:['Ketgan mijozlarga qo‘ng‘iroq','ketgan mijozlarning bir qismini qaytardi','ko‘pi telefonni ko‘tarmadi'],
- taminot:['Ombordagi eski tovarni sotish','yotib qolgan tovarni ulgurji sotib yubordi','eski tovarni hech kim olmadi'],
- rahbar:['Boshqa bizneslarga pullik dars','ikkita biznesga dars berib, pul olib keldi','darsga hech kim yozilmadi']},
 /* javob so'rash: [bahonasi, yolg'on bo'lsa keyin nima bilinadi] */
 BAH:[
  ['Buvim kasal bo‘lib qoldi, qishloqqa borib kelishim kerak','o‘sha kuni {r} do‘konida choy ichib o‘tirgan ekan'],
