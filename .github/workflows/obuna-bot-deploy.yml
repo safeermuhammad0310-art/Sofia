@@ -2,6 +2,9 @@ name: Obuna bot - Cloudflare'ga joylash
 
 on:
   workflow_dispatch:
+  push:
+    branches: [main]
+    paths: ['obuna-bot/deploy.txt']  # shu faylni o'zgartirish = joylash
 
 jobs:
   deploy:
@@ -74,6 +77,11 @@ jobs:
           info = urllib.request.urlopen("https://api.telegram.org/bot" + tok + "/getWebhookInfo").read().decode()
           print(re.sub(r"bot\d+:[A-Za-z0-9_-]+", "bot***", info))
           PY
+      - name: O'yin botini sozlash
+        continue-on-error: true
+        env:
+          OYIN_BOT: ${{ secrets.OYIN_BOT }}
+        run: python3 oyin_bot.py
       - name: Eski GitHub botini o'chirish
         env:
           GH_TOKEN: ${{ github.token }}

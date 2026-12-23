@@ -4072,7 +4072,7 @@ const GATE='https://obuna-bot.safeeruz-fdfcca.workers.dev/auth',hsT=()=>{try{con
 const hsOn=()=>{const d=window.__APP;if(!d||!d.app||!hsT())return 0;if(!d.via)return 1;let t=0;try{t=+localStorage.getItem('bs_hs')||0}catch(e){}return(HS==='missed'||HS==='unknown')&&Date.now()-t>6048e5};
 function hsFill(){document.querySelectorAll('.hsx').forEach(e=>{e.innerHTML=hsOn()?'<button class="hsq"><img src="logo.png?v=1" alt="" width="52" height="52"><span><b>Telefon ekraniga chiqarish</b><small>Ilovadek turadi, bitta tegish bilan kirasiz</small></span></button>':'';const b=e.firstChild;if(b)b.onclick=()=>{play$('tap');hsGo()}})}
 function hsGo(){const w=hsT(),d=window.__APP;if(!w)return;
- if(!d.via){const go=()=>w.openTelegramLink('https://t.me/'+d.app+'?startapp=ekran');if(!SAVED)return go();
+ if(!d.via){const go=()=>w.openTelegramLink('https://t.me/'+d.app+'/Bozorsinovi?startapp=ekran');if(!SAVED)return go();
   return void fetch(GATE,{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({initData:w.initData,car:JSON.stringify(SAVED)})}).catch(()=>{}).then(go)}
  try{w.addToHomeScreen();localStorage.setItem('bs_hs',Date.now())}catch(e){}setTimeout(hsFill,1500)}
 window.__app=d=>{const w=hsT();
@@ -4974,7 +4974,7 @@ if(window.__APP)window.__app(window.__APP);
 }
 </script>
 <script>
-const BUILD='r15';
+const BUILD='r16';
 (function(){try{const s=document.createElement('script');s.type='module';s.src='city.js?v='+BUILD;document.body.appendChild(s);
 fetch(location.pathname+'?chk='+Date.now(),{cache:'no-store'}).then(r=>r.text()).then(h=>{const m=h.match(/const BUILD='(\w+)'/);
  if(m&&m[1]!==BUILD){let k='bs_rl_'+m[1];if(!sessionStorage.getItem(k)){sessionStorage.setItem(k,1);location.replace(location.pathname+'?v='+m[1]+location.hash)}}}).catch(()=>{})}catch(e){}})();

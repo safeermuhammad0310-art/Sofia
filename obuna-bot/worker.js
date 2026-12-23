@@ -26,7 +26,7 @@ export default {
       const st = (await env.DB.get("state", "json")) || { users: {} };
       let bot = await env.DB.get("botname");
       if (!bot) { const me = await tg(token, "getMe", {}); bot = me.ok ? me.result.username : ""; if (bot) await env.DB.put("botname", bot); }
-      if (url.pathname === "/bot") return new Response(JSON.stringify({ bot }), { headers: CORS });
+      if (url.pathname === "/bot") return new Response(JSON.stringify({ bot, v: 2, oyin: !!cleanToken(env.OYIN_TOKEN) }), { headers: CORS });
       let body = {}; try { body = await req.json(); } catch (e) {}
       const oyinToken = cleanToken(env.OYIN_TOKEN), init = String(body.initData || "");
       let via = "", user = await checkInitData(init, token);
