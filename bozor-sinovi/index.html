@@ -392,7 +392,7 @@ a.ig{display:block;margin-top:14px;font-weight:700;color:var(--ink)}
 <script src="biz3b.js?v=e1"></script>
 <script src="events.js?v=e1"></script>
 <script src="raqib.js?v=r3"></script>
-<script src="ovoz.js?v=z1"></script>
+<script src="ovoz.js?v=z2"></script>
 <script src="hujum.js?v=r5"></script>
 <script src="urush.js?v=z1"></script>
 <script src="jamoa.js?v=k1"></script>
@@ -4606,7 +4606,7 @@ const bindBuy=(el,md,again)=>{const bvb=el.querySelector('#bv');if(bvb)bvb.oncli
  el.querySelectorAll('.mks [data-p]').forEach(b=>b.onclick=()=>{play$('tap');person(b.dataset.p,md,again)});bindPul(el,md,again);office(el,md,again)};
 function manage(){if(NEWB){NEWB=false;try{localStorage.setItem('bs_mng','1')}catch(e){}}
  const ov=document.createElement('div');ov.className='ov';ov.innerHTML='<div class="ovb mg" role="dialog" aria-label="Jamoa va sarflash"></div>';document.body.appendChild(ov);const bx=ov.firstChild;
- const ad0=S.C.ads.length,close=()=>{ov.remove();if(S.C.ads.length>ad0&&Math.random()<.65){const k=rkBuy(1);izUpd();if(k)save(S.ph,SAVED&&SAVED.opt);setTimeout(()=>gap(k?pickS(['Endi hamma joyda men!','Reklamangizdagi har bir so‘zga javobim bor.','Reklama urushimi? Men tayyorman!','Bugun sotib olgan reklamangiz ertaga menga ishlaydi.','Bu reklama urushi! Yutgan hammasini oladi!']):'Siz reklama qiling, men esa mijozlarni kutib olaman.'),700)}else{izUpd();if(S.gq){const t=S.gq;setTimeout(()=>gap(t),700)}}S.gq='';try{City.officeStop()}catch(e){}const w=app.querySelector('.cityw .stats');{const g=document.getElementById('mng');if(g){g.classList.toggle('yon',Object.values(diq()).some(Boolean));g.textContent='💼 Jamoa va sarflash'+(S.C.staff.some(x=>x[7])?' ⚠️':'')}}S.d=S.ph==='q'?[0,0,0]:S.d;if(w)w.outerHTML=statsHTML();shareUpd();duel({f:S.foc,prev:null})};
+ const ad0=S.C.ads.length,close=()=>{ov.remove();if(S.C.ads.length>ad0&&Math.random()<.65){const k=rkBuy(1);izUpd();if(k)save(S.ph,SAVED&&SAVED.opt);setTimeout(()=>{const zg=k&&JANG.ZN[S.C.rk[S.C.rk.length-1][4]];gap(k?pickS([...(zg?[`${zg.n}ga reklama berdim. Qani, himoya qiling!`,`${zg.g} sizga berib qo‘ymayman!`]:[]),'Reklama urushimi? Men tayyorman!','Bugun sotib olgan reklamangiz ertaga menga ishlaydi.','Bu reklama urushi! Yutgan hammasini oladi!']):'Siz reklama qiling, men esa mijozlarni kutib olaman.')},700)}else{izUpd();if(S.gq){const t=S.gq;setTimeout(()=>gap(t),700)}}S.gq='';try{City.officeStop()}catch(e){}const w=app.querySelector('.cityw .stats');{const g=document.getElementById('mng');if(g){g.classList.toggle('yon',Object.values(diq()).some(Boolean));g.textContent='💼 Jamoa va sarflash'+(S.C.staff.some(x=>x[7])?' ⚠️':'')}}S.d=S.ph==='q'?[0,0,0]:S.d;if(w)w.outerHTML=statsHTML();shareUpd();duel({f:S.foc,prev:null})};
  const draw=()=>{const y=bx.scrollTop;bx.innerHTML=`<div class="pbar big"><h2>Kassada ${fmt(S.st[0])} mln<small class="${oy().net<0?'n':'p'}">oyiga ${sg(oy().net)||0} mln</small></h2><button class="xx" aria-label="Yopish">✕</button></div>${invHTML('q')}<button class="next" id="mx" style="animation:none">O‘yinga qaytish</button>`;
   bx.scrollTop=y;bindBuy(bx,'q',()=>{save(S.ph,SAVED&&SAVED.opt);draw()});bx.querySelector('.xx').onclick=bx.querySelector('#mx').onclick=close};
  ov.onclick=e=>{if(e.target===ov)close()};draw()}

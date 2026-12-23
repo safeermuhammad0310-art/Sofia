@@ -100,5 +100,15 @@ window.RVOZ={
 "Kuponingizni menga olib keling, ikki barobar qilib beraman!": "ovoz/b99.mp3",
 "Eshigingiz oldiga bilbord qo‘ydim. Menga yo‘l ko‘rsatib turibdi!": "ovoz/b100.mp3",
 "Xizmatingizni maqtashibdi. Men esa kamchiligingizni topdim!": "ovoz/b101.mp3",
-"Bu reklama urushi! Yutgan hammasini oladi!": "ovoz/b102.mp3"
+"Bu reklama urushi! Yutgan hammasini oladi!": "ovoz/b102.mp3",
+"Bozorga reklama berdim. Qani, himoya qiling!": "ovoz/b103.mp3",
+"Vokzalga reklama berdim. Qani, himoya qiling!": "ovoz/b104.mp3",
+"Universitetga reklama berdim. Qani, himoya qiling!": "ovoz/b105.mp3",
+"Yangi uylarga reklama berdim. Qani, himoya qiling!": "ovoz/b106.mp3",
+"Markazga reklama berdim. Qani, himoya qiling!": "ovoz/b107.mp3",
+"Bozorni sizga berib qo‘ymayman!": "ovoz/b108.mp3",
+"Vokzalni sizga berib qo‘ymayman!": "ovoz/b109.mp3",
+"Universitetni sizga berib qo‘ymayman!": "ovoz/b110.mp3",
+"Yangi uylarni sizga berib qo‘ymayman!": "ovoz/b111.mp3",
+"Markazni sizga berib qo‘ymayman!": "ovoz/b112.mp3"
 };
