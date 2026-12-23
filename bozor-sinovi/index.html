@@ -4068,16 +4068,20 @@ let NEWM=0;
 /* TELEFON EKRANIGA CHIQARISH (Telegram 8.0+). Belgining nomi va rasmi botnikidan olinadi, shuning uchun u o'yin boti (d.app) orqali chiqariladi.
    Obuna botida bosilsa: saqlangan biznes serverga vaqtincha qo'yiladi va o'yin boti ochiladi. O'yin botida bosilsa: Telegram ekranga chiqarishni so'raydi */
 let HS='';
-const GATE='https://obuna-bot.safeeruz-fdfcca.workers.dev/auth',hsT=()=>{try{const w=Telegram.WebApp;return w.initData&&w.isVersionAtLeast('8.0')?w:null}catch(e){return null}};
-const hsOn=()=>{const d=window.__APP;if(!d||!d.app||!hsT())return 0;if(!d.via)return 1;let t=0;try{t=+localStorage.getItem('bs_hs')||0}catch(e){}return(HS==='missed'||HS==='unknown')&&Date.now()-t>6048e5};
+const GATE='https://obuna-bot.safeeruz-fdfcca.workers.dev/auth',EKRAN='https://safeermuhammad0310-art.github.io/Sofia/bozor-sinovi/ekran.html',hsT=()=>{try{const w=Telegram.WebApp;return w.initData&&w.isVersionAtLeast('8.0')?w:null}catch(e){return null}};
+/* iPhone: Telegram o'zi Safari'ni ocholmay qolishi mumkin, shuning uchun ko'rsatmali ekran.html ochiladi. U holatni aytmaydi: belgidan bir marta kirilgach (start_param=belgi) tugma yo'qoladi. Android: Telegramning o'z so'rovi */
+const hsI=()=>{const w=hsT();return w&&w.platform==='ios'};
+const hsOn=()=>{const d=window.__APP,w=hsT();if(!d||!d.app||!w||!/^(ios|android)/.test(w.platform||''))return 0;try{if(localStorage.getItem('bs_belgi'))return 0}catch(e){}return hsI()||!d.via||HS==='missed'||HS==='unknown'};
 function hsFill(){document.querySelectorAll('.hsx').forEach(e=>{e.innerHTML=hsOn()?'<button class="hsq"><img src="logo.png?v=1" alt="" width="52" height="52"><span><b>Telefon ekraniga chiqarish</b><small>Ilovadek turadi, bitta tegish bilan kirasiz</small></span></button>':'';const b=e.firstChild;if(b)b.onclick=()=>{play$('tap');hsGo()}})}
 function hsGo(){const w=hsT(),d=window.__APP;if(!w)return;
+ const kv=()=>fetch(GATE,{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({initData:w.initData,car:JSON.stringify(SAVED)})}).catch(()=>{});
+ if(hsI()){if(!d.via&&SAVED)kv();return w.openLink(EKRAN)}
  if(!d.via){const go=()=>w.openTelegramLink('https://t.me/'+d.app+'/Bozorsinovi?startapp=ekran');if(!SAVED)return go();
-  return void fetch(GATE,{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({initData:w.initData,car:JSON.stringify(SAVED)})}).catch(()=>{}).then(go)}
- try{w.addToHomeScreen();localStorage.setItem('bs_hs',Date.now())}catch(e){}setTimeout(hsFill,1500)}
-window.__app=d=>{const w=hsT();
+  return void kv().then(go)}
+ try{w.addToHomeScreen()}catch(e){w.openLink(EKRAN)}}
+window.__app=d=>{const w=hsT();try{if(w&&w.initDataUnsafe.start_param==='belgi')localStorage.setItem('bs_belgi',1)}catch(e){}
  if(d.car&&!S)try{const x=JSON.parse(d.car);if(x&&x.biz&&(!SAVED||x.ts>SAVED.ts)){SAVED=x;put('bs_car',x);home()}}catch(e){}
- if(w&&d.via){const f=s=>{HS=s;hsFill()};try{w.onEvent('homeScreenAdded',()=>f('added'));w.checkHomeScreenStatus(f)}catch(e){}}hsFill()};
+ if(w&&d.via){const f=s=>{HS=s;hsFill()};try{w.onEvent('homeScreenAdded',()=>f('added'));w.onEvent('homeScreenFailed',()=>w.openLink(EKRAN));w.checkHomeScreenStatus(f)}catch(e){}}hsFill()};
 function home(){
  AN.quit();S=null;app.classList.remove('tight','tight2');app.classList.remove('g');
  app.innerHTML=top('@safeeruz','<span class="small">Marketing o‘yini</span>')+`<h1 class="mf"><img src="logo.png?v=1" alt="" width="84" height="84">Market<span>father</span></h1>
@@ -4974,7 +4978,7 @@ if(window.__APP)window.__app(window.__APP);
 }
 </script>
 <script>
-const BUILD='r16';
+const BUILD='r17';
 (function(){try{const s=document.createElement('script');s.type='module';s.src='city.js?v='+BUILD;document.body.appendChild(s);
 fetch(location.pathname+'?chk='+Date.now(),{cache:'no-store'}).then(r=>r.text()).then(h=>{const m=h.match(/const BUILD='(\w+)'/);
  if(m&&m[1]!==BUILD){let k='bs_rl_'+m[1];if(!sessionStorage.getItem(k)){sessionStorage.setItem(k,1);location.replace(location.pathname+'?v='+m[1]+location.hash)}}}).catch(()=>{})}catch(e){}})();

@@ -1,0 +1,32 @@
+<!DOCTYPE html>
+<html lang="uz"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Marketfather</title><meta name="robots" content="noindex">
+<!-- Telefon ekraniga chiqarish sahifasi. Brauzerda: ko'rsatma. Ekrandagi belgidan ochilganda: Telegramdagi o'yinni ochadi -->
+<meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Marketfather"><meta name="application-name" content="Marketfather">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="theme-color" content="#1b0d0a">
+<link rel="apple-touch-icon" href="logo.png?v=1"><link rel="icon" href="logo.png?v=1"><link rel="manifest" href="ekran.webmanifest">
+<style>
+*{box-sizing:border-box}html{height:100%;background:#1b0d0a}body{margin:0;min-height:100%;font:17px/1.45 system-ui,sans-serif;color:#F3E7CB;background:radial-gradient(circle at 50% 18%,#5a2417,#2c120d 45%,#150a08);-webkit-user-select:none;user-select:none}
+main{max-width:430px;min-height:100vh;margin:0 auto;padding:calc(26px + env(safe-area-inset-top)) 20px calc(100px + env(safe-area-inset-bottom));text-align:center}
+.lg{width:112px;height:112px;border-radius:26px;box-shadow:0 10px 30px #0008}h1{margin:14px 0 4px;font-size:27px;font-weight:900}p{margin:0 0 18px;color:#d9c6a4}
+ol{list-style:none;margin:0;padding:0;text-align:left;counter-reset:n}li{counter-increment:n;display:flex;gap:12px;align-items:center;margin:0 0 10px;padding:13px 14px;border-radius:16px;background:#ffffff14}li:before{content:counter(n);flex:none;width:32px;height:32px;border-radius:50%;background:#F2B92B;color:#111;font-weight:900;text-align:center;line-height:32px}
+li b{color:#fff}li small{display:block;color:#c9b592;font-size:14px;line-height:1.35}svg{width:25px;height:25px;vertical-align:-6px;color:#F2B92B}
+button,.go{display:block;width:100%;margin:16px 0 0;padding:15px;border:0;border-radius:16px;background:#F2B92B;color:#111;font:900 18px system-ui;text-decoration:none}
+.o{display:none}.st .o,.an .a,.ip .i{display:block}.a,.i{display:none}.st .i,.st .a{display:none!important}.st main{display:flex;flex-direction:column;align-items:center;justify-content:center}.st .go{max-width:300px}
+</style></head><body><main>
+<img class="lg" src="logo.png?v=1" alt="Marketfather" width="112" height="112"><h1>Marketfather</h1>
+<div class="o"><p>O‘yin ochilyapti…</p><a class="go" id="r" href="tg://resolve?domain=Bozorsinovibot&amp;appname=Bozorsinovi&amp;startapp=belgi">O‘yinni ochish</a></div>
+<div class="i"><p>Telefon ekraniga chiqarish uchun:</p><ol>
+<li><span><b>Ulashish</b> tugmasini bosing <svg viewBox="0 0 20 27"><path d="M5.200 22.800h9.600c1.800 0 2.700-.9 2.700-2.700V12c0-1.800-.9-2.700-2.700-2.700h-2.400v1.600h2.300c.8 0 1.200.4 1.200 1.200V20c0 .8-.4 1.200-1.200 1.200H5.300c-.8 0-1.200-.4-1.200-1.200v-7.900c0-.8.4-1.200 1.200-1.200h2.300V9.300H5.200c-1.800 0-2.700.9-2.700 2.700v8.100c0 1.800.9 2.700 2.700 2.700ZM10 16.200c.4 0 .8-.3.8-.8V7.100l1.600 1.600c.4.4.8.3 1.100 0 .2-.3.2-.8-.1-1.100L10.600 4.100c-.4-.4-.8-.4-1.200 0L6.600 7.300c-.3.300-.3.800 0 1.100.3.300.8.300 1.100 0l1.500-1.300v8.300c0 .5.400.8.800.8Z" fill="currentColor"/></svg><small>Ko‘rinmasa, avval pastdagi <b>•••</b> ni bosing</small></span></li>
+<li><span><b>“Bosh ekranga qo‘shish”</b><small>ruscha: «На экран „Домой“», inglizcha: Add to Home Screen. Pastroqqa suring, ro‘yxatda bo‘ladi</small></span></li>
+<li><span><b>“Qo‘shish”</b>ni bosing<small>ruscha: «Добавить». Tamom, boyqush ekraningizda</small></span></li></ol></div>
+<div class="a"><p>Telefon ekraniga chiqarish uchun:</p><button id="in" hidden>Ekranga chiqarish</button><ol id="ao">
+<li><span>Yuqoridagi <b>⋮</b> ni bosing</span></li><li><span><b>“Bosh ekranga qo‘shish”</b><small>ruscha: «Добавить на главный экран»</small></span></li><li><span><b>“Qo‘shish”</b>ni bosing</span></li></ol></div>
+</main><script>
+var R=document.documentElement,st=navigator.standalone||matchMedia('(display-mode: standalone)').matches;
+if(st){R.className='st';var go=function(){document.getElementById('r').click()};document.addEventListener('visibilitychange',function(){if(document.visibilityState==='visible')go()});go()}
+else{R.className=/Android/.test(navigator.userAgent)?'an':'ip';
+ addEventListener('beforeinstallprompt',function(e){e.preventDefault();var b=document.getElementById('in');b.hidden=false;document.getElementById('ao').hidden=true;b.onclick=function(){e.prompt()}})}
+</script></body></html>
