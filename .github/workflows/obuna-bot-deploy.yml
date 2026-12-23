@@ -71,11 +71,19 @@ jobs:
           tok = re.search(r"\d{6,}:[A-Za-z0-9_-]{30,}", raw).group(0)
           sec = hashlib.sha256(("obuna:" + tok).encode()).hexdigest()[:48]
           body = json.dumps({"url": sys.argv[1] + "/tg", "secret_token": sec, "max_connections": 1,
-                             "allowed_updates": ["message", "callback_query", "my_chat_member"]}).encode()
+                             "allowed_updates": ["message", "callback_query", "my_chat_member", "chat_member"]}).encode()
           r = urllib.request.urlopen(urllib.request.Request("https://api.telegram.org/bot" + tok + "/setWebhook", body, {"Content-Type": "application/json"}))
           print(r.read().decode())
           info = urllib.request.urlopen("https://api.telegram.org/bot" + tok + "/getWebhookInfo").read().decode()
           print(re.sub(r"bot\d+:[A-Za-z0-9_-]+", "bot***", info))
+          import time
+          for i in range(15):  # kanaldagi haqiqiy a'zolarni tekshirish (faqat sonlar chiqadi)
+              time.sleep(4)
+              try:
+                  q = urllib.request.Request(sys.argv[1] + "/sync", b"{}", {"Content-Type": "application/json", "User-Agent": "deploy", "X-Telegram-Bot-Api-Secret-Token": sec})
+                  d = json.loads(urllib.request.urlopen(q).read()); print("A'zolar:", d)
+                  if not d["qoldi"]: break
+              except Exception as e: print("sync:", e)
           PY
       - name: O'yin botini sozlash
         continue-on-error: true

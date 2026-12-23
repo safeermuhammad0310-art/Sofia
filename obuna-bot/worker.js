@@ -17,7 +17,7 @@ export default {
     if (url.pathname === "/setup") {
       const r = await tg(token, "setWebhook", {
         url: url.origin + "/tg", secret_token: secret, max_connections: 1,
-        allowed_updates: ["message", "callback_query", "my_chat_member"],
+        allowed_updates: ["message", "callback_query", "my_chat_member", "chat_member"],
       });
       return new Response(JSON.stringify(r), { headers: { "content-type": "application/json; charset=utf-8" } });
     }
@@ -45,6 +45,12 @@ export default {
         } catch (e) {}
       }
       return new Response(JSON.stringify(out), { headers: CORS });
+    }
+    // Joylashdan keyin a'zolikni to'liq tekshirish: har chaqiruvda 40 tadan (bepul rejada bitta so'rovda 50 ta chaqiruv). Faqat sonlar qaytadi.
+    if (url.pathname === "/sync" && req.method === "POST") {
+      if (req.headers.get("X-Telegram-Bot-Api-Secret-Token") !== secret) return new Response("forbidden", { status: 403 });
+      const b = await Bot(env, token);
+      return new Response(JSON.stringify(await b.sync()), { headers: { "content-type": "application/json" } });
     }
     if (url.pathname === "/tg" && req.method === "POST") {
       if (req.headers.get("X-Telegram-Bot-Api-Secret-Token") !== secret) return new Response("forbidden", { status: 403 });
@@ -112,6 +118,18 @@ const ym = (ts) => { const d = new Date((ts + 5 * 3600) * 1000); return d.getUTC
 async function Bot(env, token) {
   const st = (await env.DB.get("state", "json")) || { admin: null, channel: null, users: {}, payments: [] };
   const before = JSON.stringify(st);
+  // Kim haqiqatan kanalda: { id: [1 yoki 0, tekshirilgan vaqti] }. Alohida kalitda turadi, asosiy ma'lumotga tegmaydi.
+  const kan = (await env.DB.get("kanal", "json")) || {}, kanOldin = JSON.stringify(kan);
+  const ichida = (m) => ["creator", "administrator", "member"].includes(m.status) || (m.status === "restricted" && m.is_member) ? 1 : 0;
+  const tekshirilmagan = (eski) => Object.keys(st.users).filter((id) => !kan[id] || now() - kan[id][1] > eski);
+  async function kanalTekshir(nechta, eski) {
+    if (!st.channel) return;
+    await Promise.all(tekshirilmagan(eski).sort((a, b) => (kan[a] ? kan[a][1] : 0) - (kan[b] ? kan[b][1] : 0)).slice(0, nechta).map(async (id) => {
+      const x = await tg(token, "getChatMember", { chat_id: st.channel, user_id: Number(id) });
+      if (x.ok) kan[id] = [ichida(x.result), now()];
+      else if (/not found|PARTICIPANT_ID_INVALID/i.test(x.description || "")) kan[id] = [0, now()]; // boshqa xatoda (masalan, limit) keyin qayta so'raladi
+    }));
+  }
   const KARTA = String(env.KARTA || "").trim() || "[karta raqami kiritilmagan]";
   const call = (m, d) => tg(token, m, d);
   async function send(chat, text, extra) {
@@ -225,15 +243,37 @@ async function Bot(env, token) {
     }
     return g;
   }
-  function hisobot() {
-    const t = now(), g = guruhlar();
+  const qator = (id, r) => "• " + esc(r.name) + (r.username ? " @" + esc(r.username) : "") + " — " + (r.end ? fmt(r.end) : "sanasiz") + " — ID <code>" + id + "</code>";
+  // Bot ro'yxatini kanaldagi haqiqiy odamlar bilan solishtiradi
+  function solishtir() {
+    const z = { faol: 0, sinov: 0, yoq: [], ortiqcha: [], ichki: 0 };
+    for (const [id, r] of Object.entries(st.users)) {
+      const k = kan[id]; if (!k) continue;
+      const amalda = r.holat === "faol" || r.holat === "sinov";
+      if (k[0]) { z.ichki++; if (amalda) z[r.holat]++; else z.ortiqcha.push(qator(id, r)); }
+      else if (amalda) z.yoq.push(qator(id, r) + (r.holat === "sinov" ? " (sinov)" : " (faol)"));
+    }
+    return z;
+  }
+  async function kanalSoni() {
+    const [c, ad] = await Promise.all([call("getChatMemberCount", { chat_id: CH() }), call("getChatAdministrators", { chat_id: CH() })]);
+    return { jami: c.ok ? c.result : null, admin: ad.ok ? ad.result.filter((x) => !st.users[String(x.user.id)]).length : 0 };
+  }
+  async function hisobot() {
+    await kanalTekshir(35, DAY);
+    const t = now(), g = guruhlar(), z = solishtir(), n = await kanalSoni(), qoldi = tekshirilmagan(DAY).length;
+    const begona = n.jami == null || qoldi ? 0 : Math.max(0, n.jami - n.admin - z.ichki);
     const oy = st.payments.filter((p) => ym(p.t) === ym(t));
     const eo = eslJurnal().filter((e) => ym(e.t) === ym(t)), et = eo.filter((e) => e.tol).length, ec = eo.filter((e) => e.chiq && !e.tol).length;
     return "📊 <b>Hisobot</b>\n\n" +
-      "✅ Faol obunachilar: <b>" + g.faol.length + "</b>\n" +
-      "🎁 Bepul sinovda: <b>" + g.sinov.length + "</b>\n" +
+      "👥 <b>Kanalda jami: " + (n.jami == null ? "aniqlanmadi" : n.jami) + "</b>\n" +
+      "   ✅ obunachi: <b>" + z.faol + "</b>\n" +
+      "   🎁 bepul sinovda: <b>" + z.sinov + "</b>\n" +
+      (z.ortiqcha.length ? "   ❗ muddati yo‘q, lekin kanalda: <b>" + z.ortiqcha.length + "</b>\n" : "") +
+      (begona ? "   ❔ botda ro‘yxatdan o‘tmagan: <b>" + begona + "</b>\n" : "") +
+      "   🛡 siz va botlar: <b>" + n.admin + "</b>\n\n" +
+      "🚶 Havola olgan, lekin kanalda yo‘q: <b>" + z.yoq.length + "</b>\n\n" +
       "⏰ Muddati yaqin: <b>" + g.yaqin.length + "</b>\n" +
-      "🔔 Eslatilganlar: <b>" + g.esl.length + "</b>\n" +
       "🔴 To‘lamagan: <b>" + g.qarz.length + "</b>\n" +
       "🚪 Chiqarilganlar: <b>" + g.chiq.length + "</b>\n\n" +
       "💰 Shu oy: " + oy.length + " ta to‘lov = <b>" + som(oy.reduce((a, p) => a + p.sum, 0)) + "</b>\n\n" +
@@ -241,16 +281,24 @@ async function Bot(env, token) {
       "   ✅ to‘ladi: <b>" + et + "</b>\n" +
       "   ⏳ kutilmoqda: <b>" + (eo.length - et - ec) + "</b>\n" +
       "   🚪 to‘lamay chiqdi: <b>" + ec + "</b>\n\n" +
+      (qoldi ? "⏳ Yana " + qoldi + " kishi tekshirilmagan. Hisobotni qayta bosing.\n\n" : "") +
       "Ismlarni ko‘rish uchun 📋 Ro‘yxatlar tugmasini bosing.";
   }
-  const ROYXAT_NOMI = { faol: "✅ Faollar", sinov: "🎁 Sinovdagilar", yaqin: "⏰ Muddati yaqinlar", esl: "🔔 Eslatilganlar", qarz: "🔴 To‘lamaganlar", chiq: "🚪 Chiqarilganlar" };
+  // Faqat sonlar: joylash jurnali ochiq, ism va ID chiqmasin
+  async function sync() {
+    await kanalTekshir(40, 600); await saveKan();
+    const g = guruhlar(), z = solishtir(), n = CH() ? await kanalSoni() : {};
+    return { qoldi: tekshirilmagan(600).length, kanalda: n.jami, admin: n.admin, botda: { faol: g.faol.length, sinov: g.sinov.length }, amalda: { faol: z.faol, sinov: z.sinov }, kanaldaYoq: z.yoq.length, ortiqcha: z.ortiqcha.length };
+  }
+  const ROYXAT_NOMI = { faol: "✅ Faollar", sinov: "🎁 Sinovdagilar", yaqin: "⏰ Muddati yaqinlar", esl: "🔔 Eslatilganlar", qarz: "🔴 To‘lamaganlar", chiq: "🚪 Chiqarilganlar", yoq: "🚶 Kanalda yo‘qlar", ort: "❗ Muddatsiz, kanalda" };
+  const hammasi = () => { const z = solishtir(); return Object.assign(guruhlar(), { yoq: z.yoq, ort: z.ortiqcha }); };
   function royxatMenyu() {
-    const g = guruhlar();
+    const g = hammasi();
     const b = (k) => ({ text: ROYXAT_NOMI[k] + " (" + g[k].length + ")", callback_data: "r:" + k });
-    return send(ADMIN(), "📋 Qaysi ro‘yxatni ko‘rsatay?", { reply_markup: { inline_keyboard: [[b("faol"), b("sinov")], [b("yaqin"), b("esl")], [b("qarz"), b("chiq")]] } });
+    return send(ADMIN(), "📋 Qaysi ro‘yxatni ko‘rsatay?", { reply_markup: { inline_keyboard: [[b("faol"), b("sinov")], [b("yaqin"), b("esl")], [b("qarz"), b("chiq")], [b("yoq"), b("ort")]] } });
   }
   function royxat(k) {
-    const g = guruhlar();
+    const g = hammasi();
     if (!g[k]) return;
     return send(ADMIN(), "<b>" + ROYXAT_NOMI[k] + " (" + g[k].length + "):</b>\n\n" + (g[k].join("\n") || "Hozircha hech kim yo‘q."));
   }
@@ -268,7 +316,7 @@ async function Bot(env, token) {
     await adminMenyu();
     const t = TUGMALAR[t0] || t0;
     const a = t.split(/\s+/).filter(Boolean), chat = m.chat.id;
-    if (a[0] === "/hisobot") return send(chat, hisobot());
+    if (a[0] === "/hisobot") return send(chat, await hisobot());
     if (a[0] === "/royxat") return royxatMenyu();
     if (a[0] === "/oyin") return oyinYubor(chat);
     if (a[0] === "/faol") { const g = guruhlar(); return send(chat, "✅ <b>Faol obunachilar (" + g.faol.length + "):</b>\n" + (g.faol.join("\n") || "—")); }
@@ -310,6 +358,11 @@ async function Bot(env, token) {
         if (!st.admin) st.admin = m.from.id;
         await send(ADMIN(), "✅ Kanal ulandi: <b>" + esc(m.chat.title) + "</b>\nSiz bot egasisiz.\n\n" + YORDAM, { reply_markup: KLAVIATURA });
       }
+      return;
+    }
+    if (u.chat_member) { // kimdir kanalga kirdi yoki chiqdi
+      const m = u.chat_member;
+      if (m.chat.id === CH()) kan[String(m.new_chat_member.user.id)] = [ichida(m.new_chat_member), now()];
       return;
     }
     if (u.callback_query) {
@@ -376,12 +429,15 @@ async function Bot(env, token) {
         rep.push("🚪 Chiqarildi: " + esc(r.name));
       }
     }
+    await kanalTekshir(ish ? 5 : 30, DAY);
     if (rep.length) await send(ADMIN(), "📋 <b>Bot xabari</b>\n" + rep.join("\n"));
   }
 
+  async function saveKan() { const s = JSON.stringify(kan); if (s !== kanOldin) await env.DB.put("kanal", s); }
   async function save() {
+    await saveKan();
     const s = JSON.stringify(st);
     if (s !== before) await env.DB.put("state", s);
   }
-  return { onUpdate, check, save };
+  return { onUpdate, check, save, sync };
 }
