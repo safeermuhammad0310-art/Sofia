@@ -177,7 +177,7 @@ a.ig{display:block;margin-top:14px;font-weight:700;color:var(--ink)}
 .g .city .lvl{top:8px;left:8px;font-size:11.5px;padding:3px 9px}
 .g .city .lvlmsg{top:8px;font-size:13px;padding:4px 12px}
 .g .card{padding:14px 14px 16px;border-radius:16px;box-shadow:4px 4px 0 var(--sh)}
-.g .card h2{font-size:clamp(17px,4.6vw,21px);line-height:1.22;margin:0 0 4px}
+.vs{margin:0 0 8px;font-size:16.5px;line-height:1.38;font-weight:500}.lug{margin:9px 0 0;font-size:12.5px;line-height:1.35;color:#5d564c}.g.tight .vs{font-size:15px;line-height:1.3;margin-bottom:5px}.g.tight2 .vs{font-size:14px;line-height:1.26;margin-bottom:4px}.g.tight .lug{margin-top:6px;font-size:12px}.g .card h2{font-size:clamp(17px,4.6vw,21px);line-height:1.22;margin:0 0 4px}
 .g .card>.small:first-child{margin:0 0 4px;font-size:12px}
 .g .alert{font-size:12px;padding:3px 10px;margin-bottom:6px}
 .g .opts{gap:8px;margin-top:10px}
@@ -404,6 +404,7 @@ a.ig{display:block;margin-top:14px;font-weight:700;color:var(--ink)}
 <script src="marketing2.js?v=1"></script>
 <script src="marketing3.js?v=1"></script>
 <script src="marketing4.js?v=1"></script>
+<script src="savol.js?v=1"></script>
 <script>
 {
 const ICONS={
@@ -4157,6 +4158,10 @@ const markSeen=n=>{const seen=jget('bs_seen',{});seen[n.s]=Date.now();try{localS
 /* rot belgili vaziyatda 4+ javob bor: ekranga 3 tasi chiqadi (kamida bitta kuchli va bitta boshqa) */
 const pickOpts=n=>{const I=shuffle([...n.o.keys()]);if(!n.rot||I.length<4)return I;const g=I.find(i=>n.o[i][2]==='good'),x=I.find(i=>n.o[i][2]!=='good');return shuffle([g,x,I.find(i=>i!==g&&i!==x)])};
 const mkd=x=>{if(!x.hard){x.hard=1;x.o.forEach(o=>{o.dressed=1;o.rw=1})}return x};const VZ_=b=>((window.VZ&&VZ[b.name])||[]).map(mkd);HUJUM.forEach(mkd);
+/* aniq savol va soddaroq matn (savol.js) */
+if(window.SV){const T=[...MKT_,...Object.values(window.MKS||{}).flat(),...Object.values(window.CHN||{})];for(const[k,q,v]of SV)for(const x of T)if(x.s.includes(k)){x.q=q;if(v)x.v=v}}
+const savol=n=>n.q||(/\?[”"»]?\s*$/.test(n.s)?'':n.y?'Unga qanday javob berasiz?':'Nima qilasiz?');
+const lugat=t=>(window.LUG||[]).filter(l=>l[0].test(t)).slice(0,2).map(l=>`<b>${l[1]}</b>: ${l[2]}`).join('. ');
 /* soha bo'yicha marketing vaziyatlari (marketing3.js) */
 const MKS_=(c,b)=>((window.MKS&&MKS[c.k])||[]).filter(x=>(!x.b||x.b.includes(b.name))&&!(x.bx&&x.bx.includes(b.name)));
 const hardOf=(c,b)=>((window.HARDNEW&&HARDNEW[c.k])||[]).filter(x=>!x.b||x.b.includes(b.name)).map(x=>({s:x.s,hard:1,rot:x.rot,o:x.o.map(o=>{const a=o.slice();a.dressed=1;a.rw=1;return a})}));
@@ -4671,9 +4676,9 @@ function play(){
  if(window.__demo&&(S.step>=window.__demo.limit||S.C.year>1)){if(window.__demoLock)window.__demoLock(S);return}
  app.classList.add('g');S.ts=Date.now();
  const n=S.seq[S.step];setX(n.xn);markSeen(n);
- const isC=/^(Oqibat|Ogohlantirish):/.test(n.s);const txt=strip(fill(n.s,S.b));
- app.innerHTML=head()+`<div class="card${isC?' warn':''}${n.ev?' evc':''}${n.y?' rvc':''}"${n.y?` style="--rv:${S.R.color}"`:''}>${n.y?`<span class="alert hj">⚔ ${S.R.name} hujum qildi</span>`:''}${isC?`<span class="alert">⚠ ${n.s.startsWith('Ogoh')?'Ogohlantirish':'Oqibat'}</span>`:''}${n.dv?'<span class="alert ev">▶ Hikoya davomi</span>':''}${n.ev?'<span class="alert ev">⚡ Kutilmagan hodisa</span>':''}<h2>${txt}</h2>
- <div class="opts">${(S.cur=n.o.slice(),S.shown=pickOpts(n)).map(i=>`<button class="opt" data-i="${i}">${fill(S.cur[i][0],S.b)}</button>`).join('')}</div>${S.C.hint>0?`<button class="ghost sm" id="hint" style="margin-top:9px;width:100%">🔍 Bitta xato javobni o‘chirish · ${S.C.hint} ta qoldi</button>`:''}</div>`;
+ const isC=/^(Oqibat|Ogohlantirish):/.test(n.s);const txt=strip(fill(n.v||n.s,S.b)),sq=savol(n);
+ app.innerHTML=head()+`<div class="card${isC?' warn':''}${n.ev?' evc':''}${n.y?' rvc':''}"${n.y?` style="--rv:${S.R.color}"`:''}>${n.y?`<span class="alert hj">⚔ ${S.R.name} hujum qildi</span>`:''}${isC?`<span class="alert">⚠ ${n.s.startsWith('Ogoh')?'Ogohlantirish':'Oqibat'}</span>`:''}${n.dv?'<span class="alert ev">▶ Hikoya davomi</span>':''}${n.ev?'<span class="alert ev">⚡ Kutilmagan hodisa</span>':''}${sq?`<p class="vs">${txt}</p><h2>${sq}</h2>`:`<h2>${txt}</h2>`}
+ <div class="opts">${(S.cur=n.o.slice(),S.shown=pickOpts(n)).map(i=>`<button class="opt" data-i="${i}">${fill(S.cur[i][0],S.b)}</button>`).join('')}</div>${S.C.hint>0?`<button class="ghost sm" id="hint" style="margin-top:9px;width:100%">🔍 Bitta xato javobni o‘chirish · ${S.C.hint} ta qoldi</button>`:''}${(z=>z?`<p class="lug">${z}</p>`:'')(lugat(txt+' '+S.shown.map(i=>S.cur[i][0]).join(' ')))}</div>`;
  {const h=document.getElementById('hint');if(h)h.onclick=()=>{if(S.busy)return;const z=S.cur.map((o,i)=>[scF(adj(o,S.st).fx),i]).sort((a,b)=>a[0]-b[0]).map(x=>x[1]).find(i=>app.querySelector(`[data-i="${i}"]`)),L=app.querySelectorAll('[data-i]');if(L.length<3)return;app.querySelector(`[data-i="${z}"]`).remove();S.C.hint--;save('q');h.remove();play$('gain')}}
  fitScreen();
  document.getElementById('quit').onclick=home;
@@ -4925,7 +4930,7 @@ home();cloudLoad();
 }
 </script>
 <script>
-const BUILD='r8';
+const BUILD='r9';
 (function(){try{const s=document.createElement('script');s.type='module';s.src='city.js?v='+BUILD;document.body.appendChild(s);
 fetch(location.pathname+'?chk='+Date.now(),{cache:'no-store'}).then(r=>r.text()).then(h=>{const m=h.match(/const BUILD='(\w+)'/);
  if(m&&m[1]!==BUILD){let k='bs_rl_'+m[1];if(!sessionStorage.getItem(k)){sessionStorage.setItem(k,1);location.replace(location.pathname+'?v='+m[1]+location.hash)}}}).catch(()=>{})}catch(e){}})();
