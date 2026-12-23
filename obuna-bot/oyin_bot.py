@@ -3,7 +3,10 @@ import json, os, re, urllib.request, urllib.error
 
 m = re.search(r"\d{6,}:[A-Za-z0-9_-]{30,}", re.sub(r"\s+", "", os.environ.get("OYIN_BOT", "")))
 if not m:
-    print("OYIN_BOT siri yo'q, o'yin boti sozlanmadi"); raise SystemExit
+    x = re.sub(r"\s+", "", os.environ.get("OYIN_BOT", ""))
+    q = x.split(":")  # qiymatning o'zi emas, faqat shakli chiqadi
+    print("Token shakli noto'g'ri: uzunligi", len(x), "| ikki nuqta:", len(q) - 1, "| bo'laklar uzunligi:", [len(i) for i in q][:4], "| boshi raqammi:", q[0].isdigit(), "| lotindan boshqa belgi:", bool(re.search(r"[^A-Za-z0-9_:-]", x)))
+    raise SystemExit
 API = "https://api.telegram.org/bot" + m.group(0) + "/"
 GAME = "https://safeermuhammad0310-art.github.io/Sofia/bozor-sinovi/"
 
