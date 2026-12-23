@@ -131,7 +131,7 @@ async function tg(token, method, data) {
 }
 const esc = (s) => String(s == null ? "" : s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
 const now = () => Math.floor(Date.now() / 1000);
-const som = (n) => String(n).replace(/\B(?=(\d{3})+(?!\d))/g, " ") + " so‘m";
+const som = (n) => String(n).replace(/\B(?=(\d{3})+(?!\d))/g, "\u00a0") + "\u00a0so‘m";
 function fmt(ts) {
   const d = new Date((ts + 5 * 3600) * 1000);
   const p = (x) => String(x).padStart(2, "0");
@@ -196,7 +196,7 @@ async function Bot(env, token) {
   }
   const km = KARTA.match(/^([\d\s-]{12,}?)\s+(\D.*)$/);
   const kartaHtml = km ? "<code>" + esc(km[1].trim()) + "</code>\n" + esc(km[2].trim()) : "<code>" + esc(KARTA) + "</code>";
-  const tolov = (nega) => (nega || "Kanalda qolish") + " uchun " + som(NARX) + " ni shu kartaga o‘tkazing:\n\n💳 " + kartaHtml +
+  const tolov = (nega) => (nega || "Kanalda qolish") + " uchun " + som(NARX) + "ni shu kartaga o‘tkazing:\n\n💳 " + kartaHtml +
     "\n\n<i>(Karta raqami ustiga bossangiz, nusxalanadi)</i>\n\nSo‘ng to‘lov chekini (skrinshot) shu botga yuboring.";
   function welcome(r) {
     let s;

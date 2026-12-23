@@ -67,24 +67,27 @@ button:focus-visible{outline:3px solid var(--y);outline-offset:3px}
  var kut=0;
  /* kanalga kirgach o'yin o'zi ochiladi: sahifa ko'rinib turganda 3 soniyada bir tekshiradi (2 daqiqa) */
  function kutish(){clearInterval(kut);var n=0;kut=setInterval(function(){if(document.hidden)return;if(++n>40)return clearInterval(kut);api('/auth').then(function(d){if(d.ok&&window.__demo)ochildi(d)}).catch(function(){})},3000)}
- function kanalEkran(h,p,link){b.innerHTML='<div style="font-size:50px">📢</div><h2 style="margin:6px 0 8px;font-weight:900;font-size:23px;line-height:1.2">'+h+'</h2><p style="color:#6b655a;font-size:16px;line-height:1.45;margin:0">'+p+'</p>';
+ function kanalEkran(h,p,link){b.innerHTML='<div style="font-size:50px">📢</div><h2 style="margin:6px 0 8px;font-weight:900;font-size:23px;line-height:1.2;text-wrap:balance">'+h+'</h2>'+matn(p);
   tugma('📢 Kanalga kirish',function(ok){
    function och(l){ok();tg.openTelegramLink(l);kutish()}
    if(link)return och(link);
    api('/amal',{act:'kanal'}).then(function(j){if(j.link){link=j.link;och(link)}else{ok();izoh('Havola ochilmadi. Birozdan keyin qayta urinib ko‘ring.')}}).catch(function(){ok();izoh('Internet aloqasini tekshirib, qayta urinib ko‘ring.')})});
-  tugma('✅ Kirdim, o‘yinni davom ettirish',function(ok){api('/auth').then(function(d){ok();if(d.ok)ochildi(d);else izoh('Kanalda hali ko‘rinmayapsiz. Avval “Kanalga kirish” tugmasini bosing.')}).catch(function(){ok();izoh('Internet aloqasini tekshirib, qayta urinib ko‘ring.')})},1)}
+  tugma('✅ Kirdim, davom etish',function(ok){api('/auth').then(function(d){ok();if(d.ok)ochildi(d);else izoh('Kanalda hali ko‘rinmayapsiz. Avval “Kanalga kirish” tugmasini bosing.')}).catch(function(){ok();izoh('Internet aloqasini tekshirib, qayta urinib ko‘ring.')})},1)}
  function tolovga(ok){api('/amal',{act:'tolov'}).then(function(j){if(j.xato)throw 1;izoh('Karta raqami botga yuborildi.');
    tg.openTelegramLink('https://t.me/'+D.bot+(j.yubor?'':'?start=tolov'));setTimeout(function(){ok();tg.close()},400)}).catch(function(){ok();izoh('Internet aloqasini tekshirib, qayta urinib ko‘ring.')})}
  var D={bot:'Safeeruz_bot',narx:'200 000 so‘m',kun:3};
+ function matn(t){return '<p style="color:#6b655a;font-size:16px;line-height:1.45;margin:0;text-wrap:balance">'+t+'</p>'}
  window.__demoLock=function(S){
   var nm=String((S&&S.b&&S.b.name)||'Biznesingiz').replace(/[&<>]/g,''),st=(S&&S.st)||[0,0,0],B='<b style="color:#111">';
   g.style.display='flex';window.scrollTo(0,0);
   if(D.reason==='kanal')return kanalEkran('Kanalga hali kirmagansiz','Bepul sinovingiz '+B+(D.end||'')+'</b> gacha ochiq. O‘yinni davom ettirish uchun yopiq kanalga kiring.');
-  function chip(t){return '<span style="background:#fff;border:2.5px solid #111;border-radius:12px;padding:6px 10px;font-weight:900">'+t+'</span>'}
-  b.innerHTML='<div style="font-size:50px">🔒</div><h2 style="margin:6px 0 8px;font-weight:900;font-size:23px;line-height:1.2">'+nm+' o‘smoqda!</h2>'+
+  function chip(t){return '<span style="background:#fff;border:2.5px solid #111;border-radius:12px;padding:6px 10px;font-weight:900;white-space:nowrap">'+t+'</span>'}
+  b.innerHTML='<div style="font-size:50px">🔒</div><h2 style="margin:6px 0 8px;font-weight:900;font-size:23px;line-height:1.2;text-wrap:balance">'+nm+' o‘smoqda!</h2>'+
    '<div style="display:flex;gap:8px;justify-content:center;margin:0 0 12px;flex-wrap:wrap">'+chip('💰 '+nf(st[0])+' mln')+chip('👥 '+nf(st[1])+' mijoz')+chip('⭐ '+nf(st[2])+'%')+'</div>'+
-   '<p style="color:#6b655a;font-size:16px;line-height:1.45;margin:0">'+(D.eski?'Obuna muddatingiz tugagan. Davom etish uchun yopiq kanalga qayta obuna bo‘ling: '+B+D.narx+' / oy</b>. To‘lovdan keyin kanalga qaytasiz va o‘yin to‘liq ochiladi.':
-    'Bepul '+DEMO+' ta vaziyat tugadi. O‘yinning davomi yopiq kanal obunachilari uchun.<br><br>Kanalni '+B+D.kun+' kun bepul</b> sinab ko‘ring, keyin obuna '+B+D.narx+' / oy</b>.')+'</p>';
+   matn(D.eski?'Obuna muddatingiz tugagan. To‘lov qilsangiz, kanalga qaytasiz va o‘yin to‘liq ochiladi.':
+    'Bepul '+DEMO+' ta vaziyat tugadi. O‘yinning davomi yopiq kanal obunachilari uchun.')+
+   '<div style="margin:16px 0 4px;white-space:nowrap"><span style="font-weight:900;font-size:30px;line-height:1;background:linear-gradient(transparent 60%,#FFD233 60%);padding:0 4px">'+(D.eski?D.narx:D.kun+' kun bepul')+'</span>'+
+   '<div style="color:#6b655a;font-size:15px;margin-top:8px">'+(D.eski?'1 oylik obuna':'keyin oyiga '+B+D.narx+'</b>')+'</div></div>';
   if(!init){b.appendChild(btn('Telegram botda ochish','https://t.me/'+D.bot+'?start=oyin'));return}
   if(!D.eski)tugma('🎁 '+D.kun+' kun bepul boshlash',function(ok){api('/amal',{act:'sinov'}).then(function(j){
     if(j.chipta)try{localStorage.setItem('bs_chipta',j.chipta)}catch(e){}
@@ -93,7 +96,7 @@ button:focus-visible{outline:3px solid var(--y);outline-offset:3px}
     else{ok();izoh('Hozir ochilmadi. Birozdan keyin qayta urinib ko‘ring.')}}).catch(function(){ok();izoh('Internet aloqasini tekshirib, qayta urinib ko‘ring.')})});
   tugma(D.eski?'💳 To‘lov qilib qaytish':'💳 Darhol obuna bo‘lish',tolovga,!D.eski);
  };
- function demo(d){if(d)for(var k in d)if(d[k])D[k]=d[k];window.__demo={limit:DEMO};g.style.display='none'}
+ function demo(d){if(d)for(var k in d)if(d[k])D[k]=d[k];D.narx=String(D.narx).replace(/ /g,'\u00a0');window.__demo={limit:DEMO};g.style.display='none'}
  api('/auth').then(function(d){if(d.ok){window.__APP=d;window.__app&&window.__app(d);g.remove()}else demo(d)}).catch(function(){demo(null)});
 })();
 </script>
@@ -5020,7 +5023,7 @@ if(window.__APP)window.__app(window.__APP);
 }
 </script>
 <script>
-const BUILD='r26';
+const BUILD='r27';
 (function(){try{const s=document.createElement('script');s.type='module';s.src='city.js?v='+BUILD;document.body.appendChild(s);
 fetch(location.pathname+'?chk='+Date.now(),{cache:'no-store'}).then(r=>r.text()).then(h=>{const m=h.match(/const BUILD='(\w+)'/);
  if(m&&m[1]!==BUILD){let k='bs_rl_'+m[1];if(!sessionStorage.getItem(k)){sessionStorage.setItem(k,1);location.replace(location.pathname+'?v='+m[1]+location.hash)}}}).catch(()=>{})}catch(e){}})();
