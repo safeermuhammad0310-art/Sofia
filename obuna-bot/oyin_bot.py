@@ -3,6 +3,8 @@ import json, os, re, sys, unicodedata, urllib.request, urllib.error
 
 # telefon klaviaturasi chiziqchani uzunrog'iga almashtirib qo'yadi: qaytaramiz
 XOM = re.sub(r"\s+", "", re.sub("[\u2010-\u2015\u2212\ufe58\ufe63\uff0d]", "-", os.environ.get("OYIN_BOT", "")))
+# rasmdan ko'chirilganda lotin harfi o'xshash kirill harfiga aylanib qoladi
+XOM = XOM.translate(str.maketrans("АВЕКМНОРСТУХІЈЅаеорсухіјѕ", "ABEKMHOPCTYXIJSaeopcyxijs"))
 m = re.search(r"\d{6,}:[A-Za-z0-9_-]{30,}", XOM)
 if "--tozala" in sys.argv:  # workflow uchun: to'g'rilangan token (faqat quvurga)
     sys.stdout.write(m.group(0) if m else ""); raise SystemExit
