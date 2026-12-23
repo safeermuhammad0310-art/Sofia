@@ -2,6 +2,8 @@
 // Kerakli sozlamalar: BOT_TOKEN va KARTA (Secret), DB (KV namespace), Cron: har soatda.
 const NARX = 200000, SINOV_KUN = 3, KUN = 30, ESLATMA_KUN = 3, IMKON_KUN = 2, DAY = 86400;
 const GAME_URL = "https://safeermuhammad0310-art.github.io/Sofia/bozor-sinovi/";
+// O‘yinning o‘z boti (telefon ekranidagi belgi uchun). OYIN_TOKEN (Secret) bo‘lmasa, bu qism o‘chiq turadi.
+const GAME_BOT = "Bozorsinovibot";
 const GAME_ORIGIN = "https://safeermuhammad0310-art.github.io";
 const CORS = { "Access-Control-Allow-Origin": GAME_ORIGIN, "Access-Control-Allow-Methods": "GET, POST, OPTIONS", "Access-Control-Allow-Headers": "content-type", "content-type": "application/json; charset=utf-8" };
 
@@ -26,11 +28,23 @@ export default {
       if (!bot) { const me = await tg(token, "getMe", {}); bot = me.ok ? me.result.username : ""; if (bot) await env.DB.put("botname", bot); }
       if (url.pathname === "/bot") return new Response(JSON.stringify({ bot }), { headers: CORS });
       let body = {}; try { body = await req.json(); } catch (e) {}
-      const user = await checkInitData(String(body.initData || ""), token);
+      const oyinToken = cleanToken(env.OYIN_TOKEN), init = String(body.initData || "");
+      let via = "", user = await checkInitData(init, token);
+      if (!user && oyinToken) { user = await checkInitData(init, oyinToken); if (user) via = "app"; }
       if (!user) return new Response(JSON.stringify({ ok: false, reason: "no_tg", bot }), { headers: CORS });
       const r = st.users && st.users[String(user.id)];
       const ok = user.id === st.admin || (r && (r.holat === "faol" || r.holat === "sinov"));
-      return new Response(JSON.stringify({ ok, reason: ok ? "" : "not_sub", bot }), { headers: CORS });
+      const out = { ok, reason: ok ? "" : "not_sub", bot };
+      if (oyinToken) {
+        out.app = GAME_BOT; out.via = via;
+        // obuna botidagi biznesni o‘yin botiga ko‘chirish: tugma bosilganda bir marta yoziladi, 7 kun turadi
+        const key = "car:" + user.id;
+        try {
+          if (ok && !via && typeof body.car === "string" && body.car.length < 30000) await env.DB.put(key, body.car, { expirationTtl: 7 * DAY });
+          else if (via) { const c = await env.DB.get(key); if (c) out.car = c; }
+        } catch (e) {}
+      }
+      return new Response(JSON.stringify(out), { headers: CORS });
     }
     if (url.pathname === "/tg" && req.method === "POST") {
       if (req.headers.get("X-Telegram-Bot-Api-Secret-Token") !== secret) return new Response("forbidden", { status: 403 });
@@ -149,12 +163,12 @@ async function Bot(env, token) {
     else s = "Yopiq kanalga obuna: <b>" + som(NARX) + " / oy</b>\n\n";
     return "👋 Assalomu alaykum!\n\n" + s + tolov();
   }
-  const OYIN = { inline_keyboard: [[{ text: "🎮 Bozor sinovi o‘yini", web_app: { url: GAME_URL } }]] };
-  const oyinYubor = (uid) => send(uid, "🎮 <b>Bozor sinovi</b> — biznesni boshqarib ko‘ring. O‘yin faqat obunachilar uchun ochiq:", { reply_markup: OYIN });
+  const OYIN = { inline_keyboard: [[{ text: "🎮 Marketfather o‘yini", web_app: { url: GAME_URL } }]] };
+  const oyinYubor = (uid) => send(uid, "🎮 <b>Marketfather</b> — biznesni boshqarib ko‘ring. O‘yin faqat obunachilar uchun ochiq:", { reply_markup: OYIN });
   async function menyuTugma() {
     if (st.oyinMenyu === GAME_URL) return;
     await call("setChatMenuButton", { menu_button: { type: "web_app", text: "🎮 O‘yin", web_app: { url: GAME_URL } } });
-    await call("setMyCommands", { commands: [{ command: "start", description: "Boshlash / obuna holati" }, { command: "oyin", description: "Bozor sinovi o‘yini" }] });
+    await call("setMyCommands", { commands: [{ command: "start", description: "Boshlash / obuna holati" }, { command: "oyin", description: "Marketfather o‘yini" }] });
     st.oyinMenyu = GAME_URL;
   }
   const trialOffer = (uid) => send(uid, "👋 Assalomu alaykum!\n\nYopiq kanalni <b>" + SINOV_KUN + " kun bepul</b> sinab ko‘ring. Keyin obuna: <b>" + som(NARX) + " / oy</b>.",

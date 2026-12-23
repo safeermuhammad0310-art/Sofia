@@ -38,9 +38,11 @@ jobs:
         env:
           BOT_TOKEN: ${{ secrets.SAFEERUZ_BOT }}
           KARTA: ${{ secrets.KARTA }}
+          OYIN_BOT: ${{ secrets.OYIN_BOT }}
         run: |
           printf '%s' "$BOT_TOKEN" | npx -y wrangler@4 secret put BOT_TOKEN
           printf '%s' "$KARTA" | npx -y wrangler@4 secret put KARTA
+          if [ -n "$OYIN_BOT" ]; then printf '%s' "$OYIN_BOT" | npx -y wrangler@4 secret put OYIN_TOKEN; fi
       - name: Eski ma'lumotni ko'chirish
         env:
           BOT_TOKEN: ${{ secrets.SAFEERUZ_BOT }}

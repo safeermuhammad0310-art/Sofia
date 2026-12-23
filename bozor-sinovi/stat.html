@@ -6,7 +6,7 @@
 <meta name="color-scheme" content="light">
 <meta name="theme-color" content="#F4EFE4">
 <meta name="robots" content="noindex,nofollow">
-<title>Bozor sinovi · Statistika</title>
+<title>Marketfather · Statistika</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Rubik:wght@400;500;700;900&display=swap" rel="stylesheet">
 <style>
@@ -98,7 +98,7 @@ let DATA=null,RANGE=localStorage.getItem('bs_rng')||'7',SHOW={sit:5};
 const esc=s=>String(s==null?'':s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const nf=v=>Math.round(v).toLocaleString('ru-RU').replace(/\s/g,' ');
 const pct=v=>Math.round(v*100)+'%';
-const topBar=()=>`<div class="top"><a class="brand" href="./" style="text-decoration:none">← O‘yin</a><button class="ref" id="ref">Yangilash</button></div><h1>Bozor <span>sinovi</span></h1>`;
+const topBar=()=>`<div class="top"><a class="brand" href="./" style="text-decoration:none">← O‘yin</a><button class="ref" id="ref">Yangilash</button></div><h1>Market<span>father</span></h1>`;
 
 function gate(){app.innerHTML=topBar()+`<div class="gate"><p>Bu sahifa faqat o‘yin egasi uchun.<br>Maxfiy kalitni kiriting:</p><input id="kin" class="kin" type="text" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="Kalit"><button class="ref" id="kok" style="margin-top:12px;padding:10px 18px">Ochish</button></div>`;bind();
  const go=()=>{const v=(document.getElementById('kin').value||'').trim().replace(/^.*k=/,'');if(!v)return;KEY=v;try{localStorage.setItem('bs_admin',KEY)}catch(e){}load()};

@@ -6,13 +6,14 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate"><meta http-equiv="Pragma" content="no-cache"><meta http-equiv="Expires" content="0">
-<title>Bozor sinovi</title>
+<title>Marketfather</title>
+<link rel="icon" type="image/png" href="logo.png?v=1"><link rel="apple-touch-icon" href="logo.png?v=1">
 <meta name="description" content="Marketing o‘yini: biznes tanlang va 10 ta vaziyatda qaror qabul qiling. Muallif: Safeer Muhammad">
 <meta property="og:type" content="website">
-<meta property="og:title" content="Bozor sinovi — marketing o‘yini">
+<meta property="og:title" content="Marketfather — marketing o‘yini">
 <meta property="og:description" content="10 soha, 101 biznes. Har qaror keyingi vaziyatni o‘zgartiradi. To‘g‘ri javob faqat oxirida ochiladi.">
-<meta property="og:image" content="https://safeermuhammad0310-art.github.io/Sofia/bozor-sinovi/og.png">
-<meta property="og:image:width" content="640"><meta property="og:image:height" content="360">
+<meta property="og:image" content="https://safeermuhammad0310-art.github.io/Sofia/bozor-sinovi/og.png?v=2">
+<meta property="og:image:width" content="1280"><meta property="og:image:height" content="720">
 <meta property="og:url" content="https://safeermuhammad0310-art.github.io/Sofia/bozor-sinovi/">
 <meta name="twitter:card" content="summary_large_image">
 
@@ -56,7 +57,7 @@ button:focus-visible{outline:3px solid var(--y);outline-offset:3px}
  function btn(txt,href){var a=document.createElement('a');a.textContent=txt;a.href=href;a.style.cssText='display:inline-block;margin-top:14px;background:#FFD233;color:#111;font-weight:900;padding:14px 22px;border-radius:999px;border:3px solid #111;text-decoration:none;font-size:17px';
   a.onclick=function(e){if(init&&tg.openTelegramLink&&/^https:\/\/t\.me\//.test(href)){e.preventDefault();tg.openTelegramLink(href)}};return a}
  function yopiq(bot,reason){var link='https://t.me/'+(bot||'')+'?start=oyin';
-  b.innerHTML='<div style="font-size:54px">🔒</div><h2 style="margin:8px 0 6px;font-weight:900;font-size:24px">Bozor sinovi — yopiq klub o‘yini</h2><p style="color:#6b655a;font-size:16px;line-height:1.45;margin:0">O‘yin faqat yopiq kanal obunachilari uchun.<br><b style="color:#111">3 kun bepul</b> sinab ko‘ring!</p>'+(reason==='no_tg'?'<p style="color:#6b655a;font-size:14px;line-height:1.4;margin:12px 0 0">Obunachimisiz? O‘yinni bot ichidagi 🎮 tugmasi orqali oching.</p>':'');
+  b.innerHTML='<div style="font-size:54px">🔒</div><h2 style="margin:8px 0 6px;font-weight:900;font-size:24px">Marketfather — yopiq klub o‘yini</h2><p style="color:#6b655a;font-size:16px;line-height:1.45;margin:0">O‘yin faqat yopiq kanal obunachilari uchun.<br><b style="color:#111">3 kun bepul</b> sinab ko‘ring!</p>'+(reason==='no_tg'?'<p style="color:#6b655a;font-size:14px;line-height:1.4;margin:12px 0 0">Obunachimisiz? O‘yinni bot ichidagi 🎮 tugmasi orqali oching.</p>':'');
   b.appendChild(btn('🎁 3 kun bepul boshlash',link))}
  function xato(){b.innerHTML='<p style="font-weight:700;font-size:17px">Ulanishda xatolik bo‘ldi.</p>';var r=btn('Qayta urinish','#');r.onclick=function(e){e.preventDefault();location.reload()};b.appendChild(r)}
  var DEMO=3;
@@ -75,7 +76,7 @@ button:focus-visible{outline:3px solid var(--y);outline-offset:3px}
  };
  function demo(d){window.__demo={limit:DEMO,bot:d&&d.bot};g.style.display='none'}
  fetch(API+'/auth',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({initData:init})})
-  .then(function(r){return r.json()}).then(function(d){if(d.ok)g.remove();else demo(d)}).catch(function(){demo(null)});
+  .then(function(r){return r.json()}).then(function(d){if(d.ok){window.__APP=d;window.__app&&window.__app(d);g.remove()}else demo(d)}).catch(function(){demo(null)});
 })();
 </script>
 <style>
@@ -100,7 +101,7 @@ h2{font-weight:900;font-size:clamp(24px,5.5vw,32px);line-height:1.1;margin:0 0 1
 </style>
 <main class="wrap" id="app" aria-live="polite">
   <div class="top"><span class="brand">@safeeruz</span><span class="small">Marketing o‘yini</span></div>
-  <h1>Bozor <span>sinovi</span></h1>
+  <h1>Market<span>father</span></h1>
   <p class="lead">Soha va biznes tanlang, keyin uni 10 ta vaziyatdan olib o‘ting. Har bir qaroringiz pulga, mijozlarga va ishonchga ta'sir qiladi. Oxirida qaysi marketing instrumentlarini to‘g‘ri ishlatganingizni ko‘rasiz.</p>
   <p class="small">O‘yin yuklanmoqda… Agar bu yozuv o‘zgarmasa, faylni Telegram ichida emas, brauzerda (Safari yoki Chrome) oching.</p>
 </main>
@@ -330,7 +331,7 @@ a.ig{display:block;margin-top:14px;font-weight:700;color:var(--ink)}
 /* === MARTABA === */
 .cont{display:block;width:100%;text-align:left;background:var(--y);color:#111;border:3px solid #111;border-radius:18px;box-shadow:5px 5px 0 #111;padding:16px 18px;margin:18px 0 10px}
 .cont b{display:block;font-size:22px;font-weight:900;line-height:1.2}.cont span{display:block;font-size:15px;margin-top:4px}
-.rec{margin:10px 0 0;font-size:14px;font-weight:700}
+.hsq{display:flex;align-items:center;gap:12px;width:100%;min-height:56px;margin:14px 0 0;padding:10px 14px;border:3px solid #111;border-radius:16px;background:#fff;color:#111;text-align:left;box-shadow:4px 4px 0 #111}.hsq img{flex:none;border-radius:13px}.hsq b{display:block;font-size:16px;font-weight:900;line-height:1.2}.hsq small{font-size:13px;color:#5d564c}.mf{display:flex;flex-wrap:wrap;align-items:center;font-size:clamp(29px,8.4vw,46px)!important}.mf img{border-radius:20px;border:3px solid #111;margin-right:12px;width:clamp(58px,17vw,84px);height:auto}.rec{margin:10px 0 0;font-size:14px;font-weight:700}
 .recbar{height:10px;border:2px solid var(--ink);border-radius:9px;overflow:hidden;margin:5px 0 0;background:var(--card)}.recbar i{display:block;height:100%;background:var(--y)}
 .yr{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:10px 0}
 .yr div{border:2px solid var(--ink);border-radius:11px;padding:6px 4px;text-align:center}.yr small{display:block;font-size:12px;color:var(--mut);line-height:1.2}.yr b{font-size:18px;font-weight:900}
@@ -4064,18 +4065,32 @@ const top=(l,r)=>`<div class="top"><span class="brand">${l}</span>${r}</div>`;
 let ADM=[];
 function admTap(){const n=Date.now();ADM=ADM.filter(t=>n-t<3000);ADM.push(n);if(ADM.length>=5){ADM=[];location.href='stat.html?v='+Date.now()}}
 let NEWM=0;
+/* TELEFON EKRANIGA CHIQARISH (Telegram 8.0+). Belgining nomi va rasmi botnikidan olinadi, shuning uchun u o'yin boti (d.app) orqali chiqariladi.
+   Obuna botida bosilsa: saqlangan biznes serverga vaqtincha qo'yiladi va o'yin boti ochiladi. O'yin botida bosilsa: Telegram ekranga chiqarishni so'raydi */
+let HS='';
+const GATE='https://obuna-bot.safeeruz-fdfcca.workers.dev/auth',hsT=()=>{try{const w=Telegram.WebApp;return w.initData&&w.isVersionAtLeast('8.0')?w:null}catch(e){return null}};
+const hsOn=()=>{const d=window.__APP;if(!d||!d.app||!hsT())return 0;if(!d.via)return 1;let t=0;try{t=+localStorage.getItem('bs_hs')||0}catch(e){}return(HS==='missed'||HS==='unknown')&&Date.now()-t>6048e5};
+function hsFill(){document.querySelectorAll('.hsx').forEach(e=>{e.innerHTML=hsOn()?'<button class="hsq"><img src="logo.png?v=1" alt="" width="52" height="52"><span><b>Telefon ekraniga chiqarish</b><small>Ilovadek turadi, bitta tegish bilan kirasiz</small></span></button>':'';const b=e.firstChild;if(b)b.onclick=()=>{play$('tap');hsGo()}})}
+function hsGo(){const w=hsT(),d=window.__APP;if(!w)return;
+ if(!d.via){const go=()=>w.openTelegramLink('https://t.me/'+d.app+'?startapp=ekran');if(!SAVED)return go();
+  return void fetch(GATE,{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({initData:w.initData,car:JSON.stringify(SAVED)})}).catch(()=>{}).then(go)}
+ try{w.addToHomeScreen();localStorage.setItem('bs_hs',Date.now())}catch(e){}setTimeout(hsFill,1500)}
+window.__app=d=>{const w=hsT();
+ if(d.car&&!S)try{const x=JSON.parse(d.car);if(x&&x.biz&&(!SAVED||x.ts>SAVED.ts)){SAVED=x;put('bs_car',x);home()}}catch(e){}
+ if(w&&d.via){const f=s=>{HS=s;hsFill()};try{w.onEvent('homeScreenAdded',()=>f('added'));w.checkHomeScreenStatus(f)}catch(e){}}hsFill()};
 function home(){
  AN.quit();S=null;app.classList.remove('tight','tight2');app.classList.remove('g');
- app.innerHTML=top('@safeeruz','<span class="small">Marketing o‘yini</span>')+`<h1>Bozor <span>sinovi</span></h1>
+ app.innerHTML=top('@safeeruz','<span class="small">Marketing o‘yini</span>')+`<h1 class="mf"><img src="logo.png?v=1" alt="" width="84" height="84">Market<span>father</span></h1>
  <p class="lead">Biznes oching, raqibni yenging va har yili kengaying. Har qaror uni o‘stiradi yoki yiqitadi.</p>
  ${SAVED&&!NEWM?`<button class="cont" id="cont"><b>Davom ettirish</b><span>${SAVED.biz} · ${SAVED.C.year}-yil · ${SAVED.C.br} ta filial${SAVED.ph==='e'||SAVED.ph==='s'?' · yil yakunlandi':` · ${Math.min(N,SAVED.step+(SAVED.ph==='q'?1:2))}-vaziyat`}</span></button><button class="ghost sm" id="newc">Yangi boshlash</button>`:''}
  ${REC?`<p class="rec">🏆 Rekordingiz: ${recTxt(REC)}</p>`:''}
  ${SAVED&&!NEWM?'<!--':''}<button class="next quick" id="quick">Tez o‘ynash<span>tasodifiy biznes bilan darhol boshlash</span></button>${gender()?`<button class="ghost sm" id="gsw" style="margin-top:10px">Personaj: ${gender()==='f'?'Ayol':'Erkak'} · almashtirish</button>`:''}
- <p class="small" style="margin:18px 0 0">yoki sohani o‘zingiz tanlang · ${CATS.length} ta soha · ${CATS.reduce((a,c)=>a+c.biz.length,0)} ta biznes</p><div class="biz">${CATS.map((c,i)=>`<button class="bizbtn" data-c="${i}" style="--i:${i}"><span class="ico">${ICONS[c.k]}</span><span><b>${c.name}</b><span class="small">${c.biz.length} ta biznes · ${c.sub}</span></span></button>`).join('')}</div>${SAVED&&!NEWM?'-->':''}
+ ${SAVED&&!NEWM?'':'<div class="hsx"></div>'}<p class="small" style="margin:18px 0 0">yoki sohani o‘zingiz tanlang · ${CATS.length} ta soha · ${CATS.reduce((a,c)=>a+c.biz.length,0)} ta biznes</p><div class="biz">${CATS.map((c,i)=>`<button class="bizbtn" data-c="${i}" style="--i:${i}"><span class="ico">${ICONS[c.k]}</span><span><b>${c.name}</b><span class="small">${c.biz.length} ta biznes · ${c.sub}</span></span></button>`).join('')}</div>${SAVED&&!NEWM?'-->':''}
 
+ ${SAVED&&!NEWM?'<div class="hsx"></div>':''}
  <div class="rules"><div><b>30 mln so‘m</b>boshlang‘ich pul</div><div><b>10 vaziyat</b>bir yilni tashkil qiladi</div><div><b>💼 Sarflash</b>pulni savdo yo‘liga, tovarga va jamoaga tikasiz</div></div>
  <p class="small" style="margin-top:18px">Barcha vaziyatlar va raqamlar o‘ylab topilgan, ular o‘quv maqsadida. O‘yin natijalari statistika uchun saqlanadi.</p>`;
- app.querySelectorAll('[data-c]').forEach(b=>b.onclick=()=>pickBiz(+b.dataset.c));
+ hsFill();app.querySelectorAll('[data-c]').forEach(b=>b.onclick=()=>pickBiz(+b.dataset.c));
  {const q=document.getElementById('quick');if(q)q.onclick=()=>{play$('tap');quickStart()}}
  {const q=document.getElementById('cont');if(q)q.onclick=()=>{play$('tap');resume()};const w=document.getElementById('newc');if(w)w.onclick=()=>ask('Yangi biznes boshlaysizmi?',`${SAVED.biz}, ${SAVED.C.year}-yil: yangi biznesni tanlaganingizda o‘chib ketadi. Rekordingiz saqlanib qoladi.`,'Ha, yangi boshlayman',()=>{NEWM=1;home()})}
  {const gs=document.getElementById('gsw');if(gs)gs.onclick=()=>{try{localStorage.setItem('bs_g',gender()==='f'?'m':'f')}catch(e){}home()}}
@@ -4623,7 +4638,7 @@ function statsHTML(){
 const HOME_I='<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 11l8-7 8 7v9h-5v-6H9v6H4z"/></svg>';
 const head=()=>top(S.b.name+' · '+S.C.year+'-yil','<span class="tr">'+sndBtn()+'<button class="ghost sm hm" id="quit" aria-label="Bosh sahifa">'+HOME_I+'</button></span>')+`<div class="step">${[...Array(N).keys()].map(i=>`<span class="${i<=S.step?'on':''}"></span>`).join('')}</div><div class="cityw"><div class="city" id="city"></div>${statsHTML()}</div>${shareHTML()}<div class="brow"><button class="mng${NEWB?' new':''}${yon(Object.values(diq()).some(Boolean))}" id="mng">💼 Jamoa va sarflash${S.C.staff.some(x=>x[7])?' ⚠️':''}</button><div class="izs" id="izs">${izHTML()}</div></div>`;
 function gender(){try{return localStorage.getItem('bs_g')}catch(e){return null}}
-function pickGender(cb){app.classList.remove('g');app.innerHTML=top('Bozor sinovi','')+`<h2>Kim bo‘lib o‘ynaysiz?</h2><div class="gpick"><button class="gbtn" data-g="m">${window.BSChar?BSChar.preview('m'):''}<b>Erkak</b></button><button class="gbtn" data-g="f">${window.BSChar?BSChar.preview('f'):''}<b>Ayol</b></button></div>`;app.querySelectorAll('[data-g]').forEach(b=>b.onclick=()=>{play$('tap');try{localStorage.setItem('bs_g',b.dataset.g)}catch(e){}cb()});window.scrollTo({top:0})}
+function pickGender(cb){app.classList.remove('g');app.innerHTML=top('Marketfather','')+`<h2>Kim bo‘lib o‘ynaysiz?</h2><div class="gpick"><button class="gbtn" data-g="m">${window.BSChar?BSChar.preview('m'):''}<b>Erkak</b></button><button class="gbtn" data-g="f">${window.BSChar?BSChar.preview('f'):''}<b>Ayol</b></button></div>`;app.querySelectorAll('[data-g]').forEach(b=>b.onclick=()=>{play$('tap');try{localStorage.setItem('bs_g',b.dataset.g)}catch(e){}cb()});window.scrollTo({top:0})}
 function charShow(el,prev){if(!window.BSChar)return;const stage=BSChar.stageOf(vis(S.st));let react=null;let say=null;if(prev){const n=S.d[0]*2+S.d[1]/5+S.d[2]/2;react=n>3?'joy':n<-3?'cry':'annoyed';if(S.hg&&gender()==='f'){react='joy';say='Yording galin!'}}else if(S.final)react=stage>=2?'joy':null;BSChar.show(el,{g:gender()||'m',k:S.c.k,stage,react,say,reset:!prev&&!S.final&&S.step===0})}
 /* ---------- RAQIB: ikki xona, ulush chizig'i va raqib yurishi ---------- */
 const SH=()=>RAQIB.share(S.st,S.R.st),SF=()=>RAQIB.shareF(S.st,S.R.st),pf=v=>String(Math.round(v*10)/10).replace('.',',');
@@ -4938,15 +4953,15 @@ function end(){
  const {sc,R}=S.rep,t=R[0],PCT=pctBetter(sc),bank=S.rep.bank;S.d=[0,0,0];S.foc=null;
  if(bank)drop();else save('e');
  const good=S.log.filter(x=>x.v==='good').length;
- const share=`Men "Bozor sinovi" o‘yinida ${S.b.name.toLowerCase()} biznesini boshqardim: ${sc} ball, "${t}". Siz ham sinab ko‘ring, @safeeruz`;
+ const share=`Men "Marketfather" o‘yinida ${S.b.name.toLowerCase()} biznesini boshqardim: ${sc} ball, "${t}". Siz ham sinab ko‘ring, @safeeruz`;
  app.innerHTML=top(S.b.name+' · '+S.C.year+'-yil','<span class="small">Yillik hisobot</span>')+'<div class="cityw big"><div class="city big" id="city"></div>'+statsHTML()+'</div>'+(S.sh=null,shareHTML())+`<div class="card res"><p class="won">${wonLine()}</p>${yearHTML(S.rep)}<button class="next" id="go" style="margin:12px 0 16px">${bank?'Noldan boshlash':'Keyingi yilga o‘tish'}</button><p class="small" style="margin:0">Sizning balingiz</p><div class="score" id="sc">0</div><div class="title">${R[2]} ${t}</div><p class="rdesc">${R[1]}</p><p class="pct">${pctLine(PCT)}</p>
- <button class="next story" id="story">📸 Story uchun natija kartasi</button>
+ <button class="next story" id="story">📸 Story uchun natija kartasi</button><div class="hsx"></div>
  ${missHTML()}
  ${toolsHTML()}
  <details class="dlog"><summary>Mening ${N} ta qarorim</summary><ul class="log">${S.log.map((x,li)=>{const net=x.fx[0]*2+x.fx[1]/5+x.fx[2]/2;const c=net>3?'good':net<-3?'bad':'mid';return `<li><span class="dot" style="background:var(--${c})">${net>3?'+':net<-3?'−':'~'}</span><span style="font-size:14px">${x.t}</span></li>`}).join('')}</ul></details>
  <button class="ghost" id="home" style="width:100%;margin-top:12px">Bosh sahifa</button>
  <a class="ig" href="https://www.instagram.com/safeeruz/">Ko‘proq instrumentlar: Instagram @safeeruz</a></div>`;
- S.final=1;city();setTimeout(()=>play$('end'),300);
+ S.final=1;hsFill();city();setTimeout(()=>play$('end'),300);
  countUp(document.getElementById('sc'),sc);if(sc>=60)setTimeout(()=>coinBurst(document.getElementById('sc'),16),1200);
  document.getElementById('story').onclick=()=>makeStory(sc,R,PCT);
  {const mm=document.getElementById('mmore');if(mm)mm.onclick=()=>{app.querySelectorAll('.mc.more').forEach(e=>e.classList.remove('more'));mm.remove()}}
@@ -4955,10 +4970,11 @@ function end(){
  window.scrollTo({top:0,behavior:'smooth'});
 }
 home();cloudLoad();
+if(window.__APP)window.__app(window.__APP);
 }
 </script>
 <script>
-const BUILD='r14';
+const BUILD='r15';
 (function(){try{const s=document.createElement('script');s.type='module';s.src='city.js?v='+BUILD;document.body.appendChild(s);
 fetch(location.pathname+'?chk='+Date.now(),{cache:'no-store'}).then(r=>r.text()).then(h=>{const m=h.match(/const BUILD='(\w+)'/);
  if(m&&m[1]!==BUILD){let k='bs_rl_'+m[1];if(!sessionStorage.getItem(k)){sessionStorage.setItem(k,1);location.replace(location.pathname+'?v='+m[1]+location.hash)}}}).catch(()=>{})}catch(e){}})();
