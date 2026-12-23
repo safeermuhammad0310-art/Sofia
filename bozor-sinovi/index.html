@@ -47,7 +47,7 @@ button:focus-visible{outline:3px solid var(--y);outline-offset:3px}
 </head>
 <body>
 <!-- OBUNA DARVOZASI: obunachilarga to'liq o'yin, qolganlarga 3 vaziyatlik bepul demo (tekshiruv: obuna-bot Cloudflare worker /auth). play() boshida window.__demo tekshiriladi. -->
-<div id="gate" style="position:fixed;inset:0;z-index:99999;background:#F4EFE4;display:flex;align-items:center;justify-content:center;padding:24px;font-family:Rubik,Arial,sans-serif;text-align:center;color:#111"><div id="gatebox" style="max-width:380px"><p style="font-weight:700;font-size:18px">Tekshirilmoqda…</p></div></div>
+<div id="gate" style="position:fixed;inset:0;z-index:99999;background:#F4EFE4;display:flex;align-items:center;justify-content:center;padding:24px;overflow:auto;font-family:Rubik,Arial,sans-serif;text-align:center;color:#111"><div id="gatebox" style="max-width:380px;margin:auto"><p style="font-weight:700;font-size:18px">Tekshirilmoqda…</p></div></div>
 <script>
 (function(){
  var API='https://obuna-bot.safeeruz-fdfcca.workers.dev';
@@ -67,20 +67,50 @@ button:focus-visible{outline:3px solid var(--y);outline-offset:3px}
  var kut=0;
  /* kanalga kirgach o'yin o'zi ochiladi: sahifa ko'rinib turganda 3 soniyada bir tekshiradi (2 daqiqa) */
  function kutish(){clearInterval(kut);var n=0;kut=setInterval(function(){if(document.hidden)return;if(++n>40)return clearInterval(kut);api('/auth').then(function(d){if(d.ok&&window.__demo)ochildi(d)}).catch(function(){})},3000)}
- function kanalEkran(h,p,link){b.innerHTML='<div style="font-size:50px">📢</div><h2 style="margin:6px 0 8px;font-weight:900;font-size:23px;line-height:1.2;text-wrap:balance">'+h+'</h2>'+matn(p);
+ function kanalEkran(h,p,link,em){b.innerHTML='<div style="font-size:50px">'+(em||'📢')+'</div><h2 style="margin:6px 0 8px;font-weight:900;font-size:23px;line-height:1.2;text-wrap:balance">'+h+'</h2>'+matn(p);
   tugma('📢 Kanalga kirish',function(ok){
    function och(l){ok();tg.openTelegramLink(l);kutish()}
    if(link)return och(link);
    api('/amal',{act:'kanal'}).then(function(j){if(j.link){link=j.link;och(link)}else{ok();izoh('Havola ochilmadi. Birozdan keyin qayta urinib ko‘ring.')}}).catch(function(){ok();izoh('Internet aloqasini tekshirib, qayta urinib ko‘ring.')})});
   tugma('✅ Kirdim, davom etish',function(ok){api('/auth').then(function(d){ok();if(d.ok)ochildi(d);else izoh('Kanalda hali ko‘rinmayapsiz. Avval “Kanalga kirish” tugmasini bosing.')}).catch(function(){ok();izoh('Internet aloqasini tekshirib, qayta urinib ko‘ring.')})},1)}
- function tolovga(ok){api('/amal',{act:'tolov'}).then(function(j){if(j.xato)throw 1;izoh('Karta raqami botga yuborildi.');
-   tg.openTelegramLink('https://t.me/'+D.bot+(j.yubor?'':'?start=tolov'));setTimeout(function(){ok();tg.close()},400)}).catch(function(){ok();izoh('Internet aloqasini tekshirib, qayta urinib ko‘ring.')})}
+ /* TO'LOV O'YIN ICHIDA: karta, nusxalash, chek yuklash. Odam o'yindan chiqarilmaydi */
+ function tolovga(ok){api('/amal',{act:'tolov'}).then(function(j){if(!j.karta)throw 1;tolovEkran(j)}).catch(function(){ok();izoh('Internet aloqasini tekshirib, qayta urinib ko‘ring.')})}
+ function nusxa(t){function eski(){var x=document.createElement('textarea');x.value=t;x.style.cssText='position:fixed;opacity:0';document.body.appendChild(x);x.select();x.setSelectionRange(0,99);try{document.execCommand('copy')}catch(e){}x.remove()}
+  try{navigator.clipboard.writeText(t).catch(eski)}catch(e){eski()}}
+ function qadam(n,t){return '<div style="display:flex;gap:10px;align-items:center;text-align:left;margin:16px 0 8px;font-weight:700;font-size:16px;line-height:1.3"><span style="flex:none;width:28px;height:28px;border-radius:50%;background:#111;color:#FFD233;display:grid;place-items:center;font-weight:900">'+n+'</span><span>'+t+'</span></div>'}
+ function tolovEkran(j,xabar){
+  function e(t){return String(t||'').replace(/[&<>]/g,'')}
+  b.innerHTML='<h2 style="margin:0;font-weight:900;font-size:25px">Obunani to‘lash</h2>'+(xabar?'<p style="margin:8px 0 0;font-weight:700;font-size:15px;color:#B3261E">'+xabar+'</p>':'')+
+   qadam(1,'Shu kartaga <span style="white-space:nowrap">'+e(j.narx).replace(/ /g,'\u00a0')+'</span> o‘tkazing')+
+   '<div style="background:#fff;border:3px solid #111;border-radius:18px;padding:16px 12px 14px;box-shadow:4px 4px 0 #111"><div style="font-weight:900;font-size:clamp(19px,6.1vw,24px);white-space:nowrap;letter-spacing:.3px">'+e(j.karta).replace(/ /g,'\u00a0')+'</div><div style="font-size:15px;color:#6b655a;margin-top:4px">'+e(j.ega)+'</div><div id="gnus"></div></div>'+
+   qadam(2,'To‘lov chekini (skrinshot) shu yerga yuklang');
+  var asl=b,q=document.getElementById('gnus');b=q;var t=tugma('📋 Raqamni nusxalash',function(ok){nusxa(j.karta.replace(/\s/g,''));t.textContent='✅ Nusxalandi';ok()},1);t.style.padding='10px 14px';t.style.fontSize='16px';b=asl;
+  var f=document.createElement('input');f.type='file';f.accept='image/*,application/pdf';f.style.display='none';b.appendChild(f);
+  var y=tugma('🧾 Chekni yuklash',function(ok){ok();f.value='';f.click()});y.id='gyuk';
+  f.onchange=function(){var x=f.files&&f.files[0];if(!x)return;y.disabled=true;y.style.opacity=.55;y.textContent='Yuborilmoqda…';
+   function xt(m){y.disabled=false;y.style.opacity=1;y.textContent='🧾 Chekni yuklash';izoh(m||'Chek yuborilmadi. Internetni tekshirib, qayta urinib ko‘ring.')}
+   kichik(x,function(z){var d=new FormData();d.append('initData',init);try{d.append('chipta',localStorage.getItem('bs_chipta')||'')}catch(e){}d.append('rasm',z,'chek');
+    fetch(API+'/chek',{method:'POST',body:d}).then(function(r){return r.json()}).then(function(r){if(r.ok){D.chek='kut';kutEkran()}else xt(r.xato==='tur'?'Bu fayl to‘g‘ri kelmadi. Chekning skrinshotini yuklang.':r.xato==='katta'?'Fayl juda katta. Chekning skrinshotini yuklang.':'')}).catch(function(){xt()})})};
+  var o=document.createElement('button');o.textContent='Orqaga';o.style.cssText='margin-top:12px;background:none;border:0;font:700 15px Rubik,Arial,sans-serif;color:#6b655a;padding:10px 20px;text-decoration:underline;cursor:pointer';o.onclick=function(){D.chek='';window.__demoLock(OXIRGI)};b.appendChild(o);g.scrollTop=0}
+ /* suratni kichraytirib yuboradi (sekin internet uchun); ocholmasa o'zini yuboradi */
+ function kichik(x,cb){if(!/^image\//.test(x.type))return cb(x);var u=URL.createObjectURL(x),m=new Image();
+  m.onload=function(){try{var k=Math.min(1,1800/Math.max(m.naturalWidth,m.naturalHeight)),c=document.createElement('canvas');c.width=Math.round(m.naturalWidth*k);c.height=Math.round(m.naturalHeight*k);var z=c.getContext('2d');z.fillStyle='#fff';z.fillRect(0,0,c.width,c.height);z.drawImage(m,0,0,c.width,c.height);c.toBlob(function(q){cb(q||x)},'image/jpeg',.88)}catch(e){cb(x)}URL.revokeObjectURL(u)};m.onerror=function(){cb(x)};m.src=u}
+ function kutEkran(){b.innerHTML='<div style="font-size:50px">🕐</div><h2 style="margin:6px 0 8px;font-weight:900;font-size:23px;line-height:1.2">Chekingiz yuborildi</h2>'+matn('To‘lov tekshirilmoqda. Tasdiqlangach, shu yerda kanalga kirish tugmasi chiqadi, keyin o‘yin joyidan davom etadi.');
+  tugma('🔄 Tekshirish',function(ok){api('/auth').then(function(d){ok();if(!chekJavob(d))izoh('Hali tasdiqlanmadi. O‘yinni yopib, keyinroq qaytsangiz ham bo‘ladi.')}).catch(function(){ok();izoh('Internet aloqasini tekshirib, qayta urinib ko‘ring.')})},1);
+  clearInterval(kut);var n=0;kut=setInterval(function(){if(document.hidden)return;if(++n>180)return clearInterval(kut);api('/auth').then(chekJavob).catch(function(){})},8000)}
+ function chekJavob(d){if(!window.__demo)return 1;
+  if(d.ok){ochildi(d);return 1}
+  if(d.reason==='kanal'){clearInterval(kut);D.chek='';D.reason='kanal';D.end=d.end;D.tolagan=1;kanalEkran('To‘lov tasdiqlandi!','Oxirgi qadam: yopiq kanalga kiring. Shundan keyin o‘yin shu joyidan davom etadi.',0,'🎉');return 1}
+  if(d.chek==='rad'&&D.chek!=='rad'){clearInterval(kut);D.chek='rad';api('/amal',{act:'tolov'}).then(function(j){tolovEkran(j,RAD)});return 1}}
+ var RAD='Chekingiz tasdiqlanmadi. To‘g‘ri chekni qayta yuklang.',OXIRGI;
  var D={bot:'Safeeruz_bot',narx:'200 000 so‘m',kun:3};
  function matn(t){return '<p style="color:#6b655a;font-size:16px;line-height:1.45;margin:0;text-wrap:balance">'+t+'</p>'}
  window.__demoLock=function(S){
   var nm=String((S&&S.b&&S.b.name)||'Biznesingiz').replace(/[&<>]/g,''),st=(S&&S.st)||[0,0,0],B='<b style="color:#111">';
   g.style.display='flex';window.scrollTo(0,0);
-  if(D.reason==='kanal')return kanalEkran('Kanalga hali kirmagansiz','Bepul sinovingiz '+B+(D.end||'')+'</b> gacha ochiq. O‘yinni davom ettirish uchun yopiq kanalga kiring.');
+  OXIRGI=S;clearInterval(kut);
+  if(D.chek==='kut')return kutEkran();
+  if(D.reason==='kanal')return kanalEkran('Kanalga hali kirmagansiz',(D.tolagan?'Obunangiz ':'Bepul sinovingiz ')+B+(D.end||'')+'</b> gacha ochiq. O‘yinni davom ettirish uchun yopiq kanalga kiring.');
   function chip(t){return '<span style="background:#fff;border:2.5px solid #111;border-radius:12px;padding:6px 10px;font-weight:900;white-space:nowrap">'+t+'</span>'}
   b.innerHTML='<div style="font-size:50px">🔒</div><h2 style="margin:6px 0 8px;font-weight:900;font-size:23px;line-height:1.2;text-wrap:balance">'+nm+' o‘smoqda!</h2>'+
    '<div style="display:flex;gap:8px;justify-content:center;margin:0 0 12px;flex-wrap:wrap">'+chip('💰 '+nf(st[0])+' mln')+chip('👥 '+nf(st[1])+' mijoz')+chip('⭐ '+nf(st[2])+'%')+'</div>'+
@@ -92,7 +122,7 @@ button:focus-visible{outline:3px solid var(--y);outline-offset:3px}
   if(!D.eski)tugma('🎁 '+D.kun+' kun bepul boshlash',function(ok){api('/amal',{act:'sinov'}).then(function(j){
     if(j.chipta)try{localStorage.setItem('bs_chipta',j.chipta)}catch(e){}
     if(j.link)kanalEkran('Bepul sinov ochildi!','Sinov '+B+j.end+'</b> gacha. Endi kanalga kiring, o‘yin shu joyidan davom etadi.',j.link);
-    else if(j.tolov){tg.openTelegramLink('https://t.me/'+D.bot);tg.close()}
+    else if(j.karta)tolovEkran(j);
     else{ok();izoh('Hozir ochilmadi. Birozdan keyin qayta urinib ko‘ring.')}}).catch(function(){ok();izoh('Internet aloqasini tekshirib, qayta urinib ko‘ring.')})});
   tugma(D.eski?'💳 To‘lov qilib qaytish':'💳 Darhol obuna bo‘lish',tolovga,!D.eski);
  };
@@ -5023,7 +5053,7 @@ if(window.__APP)window.__app(window.__APP);
 }
 </script>
 <script>
-const BUILD='r27';
+const BUILD='r28';
 (function(){try{const s=document.createElement('script');s.type='module';s.src='city.js?v='+BUILD;document.body.appendChild(s);
 fetch(location.pathname+'?chk='+Date.now(),{cache:'no-store'}).then(r=>r.text()).then(h=>{const m=h.match(/const BUILD='(\w+)'/);
  if(m&&m[1]!==BUILD){let k='bs_rl_'+m[1];if(!sessionStorage.getItem(k)){sessionStorage.setItem(k,1);location.replace(location.pathname+'?v='+m[1]+location.hash)}}}).catch(()=>{})}catch(e){}})();
