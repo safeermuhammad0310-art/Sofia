@@ -362,7 +362,16 @@ async function Bot(env, token) {
     }
     if (u.chat_member) { // kimdir kanalga kirdi yoki chiqdi
       const m = u.chat_member;
-      if (m.chat.id === CH()) kan[String(m.new_chat_member.user.id)] = [ichida(m.new_chat_member), now()];
+      if (m.chat.id !== CH()) return;
+      const x = m.new_chat_member.user, id = String(x.id), endi = ichida(m.new_chat_member), oldin = m.old_chat_member ? ichida(m.old_chat_member) : 0;
+      kan[id] = [endi, now()];
+      // o'zi chiqib ketdi (bot yoki admin chiqargan bo'lsa, from boshqa odam bo'ladi va xabar kerak emas)
+      if (oldin && !endi && m.from && m.from.id === x.id && !x.is_bot) {
+        const r = st.users[id];
+        const holat = !r ? "botda ro‘yxatdan o‘tmagan" : r.holat === "faol" ? "✅ obunachi, " + fmt(r.end) + " gacha to‘lagan" : r.holat === "sinov" ? "🎁 bepul sinovda, " + fmt(r.end) + " gacha" : "obunasi yo‘q";
+        const n = await call("getChatMemberCount", { chat_id: CH() });
+        await send(ADMIN(), "🚶 <b>Kanaldan chiqib ketdi:</b> " + who(x) + "\nHolati: " + holat + "\nID: <code>" + id + "</code>" + (n.ok ? "\n\nKanalda qoldi: <b>" + n.result + "</b>" : ""));
+      }
       return;
     }
     if (u.callback_query) {
