@@ -35,6 +35,7 @@ export default {
       const r = st.users && st.users[String(user.id)];
       const ok = user.id === st.admin || (r && (r.holat === "faol" || r.holat === "sinov"));
       const out = { ok, reason: ok ? "" : "not_sub", bot };
+      if (!ok && r && r.holat === "chiqarildi") out.eski = 1; // bepul sinovini ishlatib bo'lgan: o'yin "3 kun bepul" demaydi
       if (oyinToken) {
         out.app = GAME_BOT; out.via = via;
         // obuna botidagi biznesni o‘yin botiga ko‘chirish: tugma bosilganda bir marta yoziladi, 7 kun turadi
@@ -182,6 +183,9 @@ async function Bot(env, token) {
     return "👋 Assalomu alaykum!\n\n" + s + tolov();
   }
   const OYIN = { inline_keyboard: [[{ text: "🎮 Marketfather o‘yini", web_app: { url: GAME_URL } }]] };
+  // Obunasi yo'q odam: o'yin o'zi 3 vaziyatlik sinovni ochadi (/auth ok:false qaytaradi)
+  const SINAB = [{ text: "🎮 O‘yinni bepul sinab ko‘rish", web_app: { url: GAME_URL } }];
+  const oyinSinab = (uid) => send(uid, "🎮 <b>Marketfather</b> — biznesni boshqarib ko‘ring. Birinchi 3 ta vaziyat bepul:", { reply_markup: { inline_keyboard: [SINAB] } });
   const oyinYubor = (uid) => send(uid, "🎮 <b>Marketfather</b> — biznesni boshqarib ko‘ring. O‘yin faqat obunachilar uchun ochiq:", { reply_markup: OYIN });
   async function menyuTugma() {
     if (st.oyinMenyu === GAME_URL) return;
@@ -189,8 +193,8 @@ async function Bot(env, token) {
     await call("setMyCommands", { commands: [{ command: "start", description: "Boshlash / obuna holati" }, { command: "oyin", description: "Marketfather o‘yini" }] });
     st.oyinMenyu = GAME_URL;
   }
-  const trialOffer = (uid) => send(uid, "👋 Assalomu alaykum!\n\nYopiq kanalni <b>" + SINOV_KUN + " kun bepul</b> sinab ko‘ring. Keyin obuna: <b>" + som(NARX) + " / oy</b>.",
-    { reply_markup: { inline_keyboard: [[{ text: "🎁 " + SINOV_KUN + " kun bepul boshlash", callback_data: "sinov:" + uid }]] } });
+  const trialOffer = (uid) => send(uid, "👋 Assalomu alaykum!\n\nYopiq kanalni <b>" + SINOV_KUN + " kun bepul</b> sinab ko‘ring. Keyin obuna: <b>" + som(NARX) + " / oy</b>.\n\nAvval o‘yinimizni bepul sinab ko‘rishingiz ham mumkin 👇",
+    { reply_markup: { inline_keyboard: [[{ text: "🎁 " + SINOV_KUN + " kun bepul boshlash", callback_data: "sinov:" + uid }], SINAB] } });
 
   async function startTrial(u) {
     if (!CH()) return send(u.id, "Bot hali sozlanmagan, birozdan keyin urinib ko‘ring.");
@@ -323,7 +327,7 @@ async function Bot(env, token) {
     if (a[0] === "/sinov") { const g = guruhlar(); return send(chat, "🎁 <b>Bepul sinovda (" + g.sinov.length + "):</b>\n" + (g.sinov.join("\n") || "—")); }
     if (a[0] === "/korish") {
       await send(chat, "👀 Obunachi botga kirganda shuni ko‘radi:");
-      await send(chat, "👋 Assalomu alaykum!\n\nYopiq kanalni <b>" + SINOV_KUN + " kun bepul</b> sinab ko‘ring. Keyin obuna: <b>" + som(NARX) + " / oy</b>.");
+      await send(chat, "👋 Assalomu alaykum!\n\nYopiq kanalni <b>" + SINOV_KUN + " kun bepul</b> sinab ko‘ring. Keyin obuna: <b>" + som(NARX) + " / oy</b>.\n\nAvval o‘yinimizni bepul sinab ko‘rishingiz ham mumkin 👇", { reply_markup: { inline_keyboard: [SINAB] } });
       return send(chat, "Sinov tugashidan oldin esa shu xabar boradi:\n\n⏰ Bepul sinovingiz tugaydi.\n\n" + tolov());
     }
     if (a[0] === "/qosh") {
@@ -406,9 +410,11 @@ async function Bot(env, token) {
     }
     const isNew = !st.users[String(uid)];
     const r = user(m.from);
-    if ((t === "/oyin" || t === "/start oyin") && (r.holat === "faol" || r.holat === "sinov")) return oyinYubor(uid);
+    const azo = r.holat === "faol" || r.holat === "sinov";
+    if ((t === "/oyin" || t === "/start oyin") && azo) return oyinYubor(uid);
+    if (t === "/oyin" && !isNew) return oyinSinab(uid);
     if (r.holat === "yangi") await trialOffer(uid);
-    else await send(uid, welcome(r), (r.holat === "faol" || r.holat === "sinov") ? { reply_markup: OYIN } : undefined);
+    else await send(uid, welcome(r), { reply_markup: azo ? OYIN : { inline_keyboard: [SINAB] } });
     if (isNew) await send(ADMIN(), "👤 Botga yangi odam kirdi: " + who(m.from) + "\nID: <code>" + uid + "</code>");
   }
 

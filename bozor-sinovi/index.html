@@ -71,10 +71,10 @@ button:focus-visible{outline:3px solid var(--y);outline-offset:3px}
    '<span style="background:#fff;border:2.5px solid #111;border-radius:12px;padding:6px 10px;font-weight:900">👥 '+nf(st[1])+' mijoz</span>'+
    '<span style="background:#fff;border:2.5px solid #111;border-radius:12px;padding:6px 10px;font-weight:900">⭐ '+nf(st[2])+'%</span></div>'+
    '<p style="color:#6b655a;font-size:16px;line-height:1.45;margin:0">Bepul '+DEMO+' ta vaziyat tugadi. Qolgan <b style="color:#111">'+(10-DEMO)+' ta vaziyat</b> va yakuniy natijangiz — yopiq klubda.</p>';
-  b.appendChild(btn('🎁 3 kun bepul davom etish',link));
+  b.appendChild(btn(window.__demo&&window.__demo.eski?'🔓 Klubga qaytish':'🎁 3 kun bepul davom etish',link));
   g.style.display='flex';window.scrollTo(0,0);
  };
- function demo(d){window.__demo={limit:DEMO,bot:d&&d.bot};g.style.display='none'}
+ function demo(d){window.__demo={limit:DEMO,bot:d&&d.bot,eski:d&&d.eski};g.style.display='none'}
  fetch(API+'/auth',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({initData:init})})
   .then(function(r){return r.json()}).then(function(d){if(d.ok){window.__APP=d;window.__app&&window.__app(d);g.remove()}else demo(d)}).catch(function(){demo(null)});
 })();
@@ -5001,7 +5001,7 @@ if(window.__APP)window.__app(window.__APP);
 }
 </script>
 <script>
-const BUILD='r24';
+const BUILD='r25';
 (function(){try{const s=document.createElement('script');s.type='module';s.src='city.js?v='+BUILD;document.body.appendChild(s);
 fetch(location.pathname+'?chk='+Date.now(),{cache:'no-store'}).then(r=>r.text()).then(h=>{const m=h.match(/const BUILD='(\w+)'/);
  if(m&&m[1]!==BUILD){let k='bs_rl_'+m[1];if(!sessionStorage.getItem(k)){sessionStorage.setItem(k,1);location.replace(location.pathname+'?v='+m[1]+location.hash)}}}).catch(()=>{})}catch(e){}})();
