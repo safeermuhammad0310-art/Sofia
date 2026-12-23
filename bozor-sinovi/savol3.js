@@ -1,7 +1,7 @@
 /* TUSHUNARLILIK, 3-qism: qo‘shimcha hujumlar, hodisalar, oqibat va ogohlantirishlar. parcha|savol|(ixtiyoriy) soddaroq matn */
 window.SV3=`
-Raqibimning vizitkasini|Unga qanday javob berasiz?|{r} eshigiga yozibdi: “{nom} vizitkasini olib kelganga 20% chegirma”. Endi sizning vizitkangiz unga mijoz olib kelyapti.
-shu flayer bilan kelganga|Unga qanday javob berasiz?|Siz 5 000 ta flayer tarqatdingiz. {r} esa “{nom} flayerini olib kelganga yarim narx” deb e’lon qildi. Flayerga siz pul to‘ladingiz, mijoz unga ketyapti.
+Raqibimning vizitkasini|Unga qanday javob berasiz?|{r} siz haqingizda eshigiga yozibdi: “Uning vizitkasini olib kelganga 20% chegirma”. Endi sizning vizitkangiz unga mijoz olib kelyapti.
+shu flayer bilan kelganga|Unga qanday javob berasiz?|Siz 5 000 ta flayer tarqatdingiz. {r} esa “Uning flayerini olib kelganga yarim narx” deb e’lon qildi. Flayerga siz pul to‘ladingiz, mijoz unga ketyapti.
 Odam ham yo‘q|Unga qanday javob berasiz?
 Bu yer yoqmadimi|Unga qanday javob berasiz?
 tekin choy berib|Navbatdagi mijozlarni qanday saqlab qolasiz?
@@ -14,12 +14,12 @@ Uydagidan yaxshiroq|Unga qanday javob berasiz?|Sizning shioringiz: “Bizda uyda
 200 metr yaqin kelgan|Mijozlaringizni qanday saqlab qolasiz?|Odam do‘koningizga yaqinlashsa, telefoniga {r}dan xabar keladi: “Hozir bizga burilsangiz, deyarli tekin”.
 Biz bu yerda ikkinchimiz|Bu reklamaga qanday javob berasiz?
 Farqni o‘zingiz ko‘ring|Bunga qanday javob berasiz?|{r} narxlarni solishtirib jadval chiqardi. Lekin sizning eng qimmat mahsulotingizni o‘zining eng arzoni bilan yonma-yon qo‘ygan.
-Sizni izlagan har to‘rtinchi|Bunga qanday javob berasiz?|Odam internetda “{nom}” deb qidirsa, {r}ning reklamasi chiqadi. Sizni qidirgan 4 kishidan bittasi unga kirib ketyapti.
-yopilyapti ekan|Mijozlarni qanday tinchlantirasiz?
+Sizni izlagan har to‘rtinchi|Bunga qanday javob berasiz?|Odam internetda sizning nomingizni qidirsa, {r}ning reklamasi chiqadi. Sizni qidirgan 4 kishidan bittasi unga kirib ketyapti.
+yopilyapti ekan|Mijozlarni qanday tinchlantirasiz?|{r} siz haqingizda “U yopilyapti ekan” degan gap tarqatdi. Mijozlar oldindan pul to‘lashdan qo‘rqib qoldi.
 yosh onalar uchun alohida|Yosh onalarni qanday jalb qilasiz?|Siz yosh onalarni mijoz qilmoqchi edingiz. {r} oldinroq ular uchun alohida yo‘nalish ochdi va eng katta onalar chatiga homiy bo‘ldi.
 Ichkaridan kimdir aytgan|Endi nima qilasiz?|Aksiyangizni soat 12 da e’lon qilmoqchi edingiz. {r} xuddi shuni soat 10 da chiqardi. Demak, sizdan kimdir unga aytgan.
 eng yaxshi 5 ta blogerni|Endi kim siz haqingizda gapiradi?|{r} shahardagi eng yaxshi 5 ta bloger bilan bir yilga kelishdi. Ular endi sizni reklama qila olmaydi.
-sodiqlik kartangizni|Unga qanday javob berasiz?|Doimiy mijozlaringizda sizning ball yig‘iladigan kartangiz bor. {r} esa “{nom} kartasidagi ballaringiz bizda ikki baravar” deyapti.
+sodiqlik kartangizni|Unga qanday javob berasiz?|Doimiy mijozlaringizda sizning ball yig‘iladigan kartangiz bor. {r} esa “Uning kartasidagi ballar bizda ikki baravar” deyapti.
 xayriya aksiyasi bilan|Mijozlarga nima deysiz?
 SMM menejeringizni oldi|Birinchi navbatda nima qilasiz?|Sahifalaringizni yuritadigan xodim {r}ga ishga o‘tdi. U rejalaringizni, reklama sozlamalarini va parollaringizni biladi.
 birinchi bo‘lib hazil izoh|Bu izohlar bilan nima qilasiz?
@@ -34,7 +34,7 @@ mahsulotimiz zararli|Birinchi navbatda nima qilasiz?|Kimdir sun’iy intellekt b
 butunlay boshqa maqsadda|Bundan qanday foydalanasiz?
 eng katta bilbord egasi|Bilbordni olasizmi?|Shahar markazidagi eng katta reklama taxtasi 3 kun bo‘sh qoldi, uni 2 mln ga berishyapti. Lekin rasmini tayyorlashga atigi 5 soat bor.
 xaridor niqobida|Dushanbagacha nima qilasiz?|Talabalar oddiy xaridor bo‘lib kirib, shahar bizneslarini tekshirdi. Sizga 10 dan 4 qo‘yishdi. Natija dushanba kuni hammaga chiqadi.
-muxlislari|Bu guruh bilan nima qilasiz?|Mijozlaringiz o‘zlari “{nom} muxlislari” degan guruh ochibdi, 700 kishi bor. Sizdan ruxsat so‘ramagan, ichida shikoyatlar ham bor.
+muxlislari|Bu guruh bilan nima qilasiz?|Mijozlaringiz o‘zlari siz uchun muxlislar guruhini ochibdi, 700 kishi bor. Sizdan ruxsat so‘ramagan, ichida shikoyatlar ham bor.
 40 ta besh yulduzli|Bu sharhlar bilan nima qilasiz?|Google xaritada bir kechada 40 ta a’lo sharh paydo bo‘ldi. Siz ularni so‘ramagansiz, hammasi bir xil yozilgan, soxtaga o‘xshaydi.
 Mashhur podkast|Taklifga rozi bo‘lasizmi?|Mashhur suhbat dasturi sizni tekin mehmonga chaqirdi, uni 80 ming kishi tinglaydi. Lekin savollarni oldindan bermaydi va hech bir gapingizni kesmaydi.
 oy oxirida foyda deyarli nolga|Foydani qanday qaytarasiz?

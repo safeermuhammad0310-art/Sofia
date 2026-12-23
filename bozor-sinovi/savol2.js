@@ -255,7 +255,7 @@ choychining hikoyasini|Ekskursiyani qanday o‘zgartirasiz?|Hamma gid bir xil ga
 Khiva City Tour|Sayyoh sizni tanlashi uchun nima qilasiz?|Sayyohlar saytida “Khiva City Tour” degan 26 ta bir xil nomli tur bor. Sizniki 19-o‘rinda, bahosi ham boshqalarniki bilan bir xil.
 tannarxidan ham past qildi|Unga qanday javob berasiz?|{r} narxni juda tushirdi, zarariga sotyapti. U shunday uch oy chiday oladi, siz esa undan kamroq.
 ikkita eng kuchli xodimingizga|Xodimlaringizga nima deysiz?
-Mahalla guruhida sizdan zaharlangan|Nima qilasiz?|Mahalla guruhida kimdir “{nom} meni aldadi” deb yozdi. Tekshirdingiz: bunday mijozingiz yo‘q. Buni {r} uyushtirganga o‘xshaydi.
+Mahalla guruhida sizdan zaharlangan|Nima qilasiz?|Mahalla guruhida kimdir siz haqingizda “meni aldadi” deb yozdi. Tekshirdingiz: bunday mijozingiz yo‘q. Buni {r} uyushtirganga o‘xshaydi.
 ijaraga olgan binoni|Nima qilasiz?|{r} siz ijarada o‘tirgan binoni sotib oldi. 4 oydan keyin shartnoma tugaydi va u ijarani ikki barobar qilmoqchi.
 Siz o‘ylab topgan xizmatni|Unga qanday javob berasiz?
 yakka shartnoma tuzdi|Tovarni qayerdan olasiz?|Sizga tovar yetkazib beradigan firma endi faqat {r} bilan ishlaydi. Omboringizda ikki haftalik tovar qoldi.

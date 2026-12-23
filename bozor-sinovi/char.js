@@ -293,10 +293,10 @@ function say(){
   if(R&&R.type==='sniper')return;
   speak(nextGap());
 }
-/* yozib olingan ovoz (ixtiyoriy): window.RVOZ = {matn: fayl}. Bo'lmasa, odatdagi g'o'ng'illash ishlaydi */
-const VB={};
-function voz(txt){const u=RV&&window.RVOZ&&RVOZ[txt],c=u&&sndOn()&&ac();if(!c)return false;
-  const play=b=>{const s=c.createBufferSource();s.buffer=b;s.connect(c.destination);s.start();if(R&&R.type==='talk')R.td=b.duration;};
+/* yozib olingan ovoz (ixtiyoriy): window.RVOZ = {matn: fayl}. Raqibning yozuvi bo'lmasa, u jim turadi: g'o'ng'illash faqat o'yinchi personajining ovozi */
+const VB={};let VS=null,VN=0; // VS: hozir yangrayotgan ovoz. Yangi gap boshlansa, eskisi to'xtaydi
+function voz(txt){const u=RV&&window.RVOZ&&RVOZ[txt],c=u&&sndOn()&&ac();if(!c)return false;const n=++VN;
+  const play=b=>{if(n!==VN)return;const s=c.createBufferSource();s.buffer=b;s.connect(c.destination);try{VS&&VS.stop()}catch(e){}VS=s;s.start();if(R&&R.type==='talk')R.td=b.duration;};
   if(VB[u])play(VB[u]);else fetch(u).then(r=>r.arrayBuffer()).then(a=>c.decodeAudioData(a)).then(b=>{VB[u]=b;play(b);}).catch(()=>{});return true;}
 /* Pufak sahna (.city, overflow:hidden) ichida emas, uning ustidagi qatlamda turadi: kesilmaydi.
    Har doim ekran chegarasida qoladi, dumi esa personaj boshini ko'rsatadi. */
@@ -317,8 +317,8 @@ function speak(txt,big){
   parts.forEach((p,i)=>{const n=p.length,show=sn?4.6:big?4.5:Math.min(10,Math.max(3.5,2.2+n*.055)),td=Math.min(3.6,Math.max(1.2,n*.055));
     bubTs.push(setTimeout(()=>{
       bub.textContent=p;bub.className='bsbub'+(big?' big':n>80?' xl':n>40?' l':'');{const c=box.parentNode,h=c&&c.parentNode;if(!h)return;if(getComputedStyle(h).position==='static')h.style.position='relative';if(bub.parentNode!==h)h.appendChild(bub);bub.style.maxWidth=n>80?Math.min(340,document.documentElement.clientWidth-28)+'px':'';}hold();void bub.offsetWidth;bub.classList.add('on');
-      if(sn){R={type:'sniper',t0:now,f:{}};babble(1.05,false);}
-      else{if(!R||R.type==='talk')R={type:'talk',t0:now,f:{},td};if(!voz(p))babble(td,/\?\s*\S*$/.test(p)&&/\?/.test(p));}
+      if(sn){R={type:'sniper',t0:now,f:{}};if(!RV)babble(1.05,false);}
+      else{if(!R||R.type==='talk')R={type:'talk',t0:now,f:{},td};if(!voz(p)&&!RV)babble(td,/\?\s*\S*$/.test(p)&&/\?/.test(p));}
       if(i===parts.length-1)bubT=setTimeout(()=>bub.classList.remove('on'),show*1000);
     },at*1000));
     at+=show;});

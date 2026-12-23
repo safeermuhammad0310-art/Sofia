@@ -132,7 +132,7 @@ window.SV=[
 ["Mijozlar “keyingi oy olaman”","Bu 180 kishiga nima taklif qilasiz?"],
 ["“Mijoz har doim haq” degan","Shu paytda nima qilasiz?"],
 ["Mahsulotingiz bolalar uchun","Reklama kimga gapirsin?","Mahsulotingizni bola xohlaydi, pulini ota-ona to‘laydi. Reklamangiz esa faqat ota-onaga gapiradi: “foydali, xavfsiz”."],
-["2 yilda buzadigan 3 xato","Sarlavhani qanday yozasiz?","Ikki sarlavhani sinadingiz: “Mebel parvarishi” va “Mebelni buzadigan 3 xato”. Ikkinchisini to‘rt barobar ko‘p ochishdi, lekin “qo‘rqityapsiz” deyishdi."],
+["pulni kuydiradigan 3 xato","Sarlavhani qanday yozasiz?","Bitta maslahatni ikki xil sarlavha bilan chiqardingiz: “Foydali maslahat” va “Pulni kuydiradigan 3 xato”. Ikkinchisini to‘rt barobar ko‘p ochishdi, lekin “qo‘rqityapsiz” deyishdi."],
 ["bitta eski maqoladan","Maqola bilan nima qilasiz?"],
 ["ustida “Torting” yozuvi","Eshik bilan nima qilasiz?","Eshigingizda “Torting” deb yozilgan, lekin kuniga 60 kishi uni itaradi. Ochilmagach, uyaladi, ba’zilari kirmay ketadi."],
 ["100 mijozdan 70 tasi bir xil","Javobni mijozga qanday yetkazasiz?"],

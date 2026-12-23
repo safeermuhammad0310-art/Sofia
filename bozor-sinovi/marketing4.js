@@ -129,9 +129,9 @@ Q("Mahsulotingiz bolalar uchun, pulini esa ota-ona to‘laydi. Reklamangiz faqat
  b("Faqat bolalarga qaratamiz: bola yig‘lasa, ota-ona baribir oladi",[3,7,-13],"Bola orqali bosim","Oldi. Va boshqa bu qatordan o‘tmaydigan bo‘ldi."),
  m("Ota-onaga ko‘proq dalil beramiz: sertifikat, laboratoriya xulosasi va shifokor maslahati, pulni baribir u to‘laydi",[-2,5,7],"Ko‘proq dalil","Ona ishondi. Bola esa boshqa rangli qutini ko‘rsatdi."),
  m("Reklamani buvi va buvilarga qaratamiz, ular nevaraga pul ayamaydi",[-2,8,3],"Uchinchi odam","Zo‘r topilma. Faqat buvilar sizning kanalingizda emas ekan."));
-Q("Ikki xil sarlavha: “Mebelingiz uchun parvarish” va “Mebelingizni 2 yilda buzadigan 3 xato”. Ikkinchisini to‘rt barobar ko‘p ochishdi, lekin izohda “qo‘rqityapsiz” deyishdi.",
+Q("Kanalda bitta maslahatni ikki xil sarlavha bilan chiqardingiz: “Foydali maslahat” va “pulni kuydiradigan 3 xato”. Ikkinchisini to‘rt barobar ko‘p ochishdi, lekin izohda “qo‘rqityapsiz” deyishdi.",
  g("Xatoni aytgan zahoti yechimini ham beramiz va ohangni yumshatamiz",[2,12,9],"Yo‘qotishdan qochish, yechim bilan","Qo‘rquv ochirdi, yechim esa ishontirdi."),
- b("Yanada qo‘rqinchlirog‘ini yozamiz: “Uyingiz zaharlanyapti”, raqam ko‘rsatdi-ku: qo‘rqqan odam bosadi",[0,7,-14],"Qo‘rquvni oshirish","Bosish ko‘paydi. Sanitariya xizmatidan ham bosishdi."),
+ b("Yanada qo‘rqinchlirog‘ini yozamiz: “Buni bilmasangiz, hammasidan ayrilasiz!”, raqam ko‘rsatdi-ku: qo‘rqqan odam bosadi",[0,7,-14],"Qo‘rquvni oshirish","Bosish ko‘paydi. Ochib, oddiy maslahatni ko‘rganlar esa boshqa ishonmadi."),
  m("Birinchi, xotirjam sarlavhaga qaytamiz, izohlar tinchiydi",[0,-2,3],"Xavfsiz sarlavha","Izohlar tinchidi. Hamma tinchidi."),
  m("Ikkalasini navbat bilan ishlatamiz",[0,5,2],"Navbat","O‘rtacha natija. O‘rtacha hayajon."));
 Q("Yangi mijozlarning 40% i bitta eski maqoladan keladi: uch yil oldin yozilgan, narxlari eskirgan, suratlari yo‘q.",
