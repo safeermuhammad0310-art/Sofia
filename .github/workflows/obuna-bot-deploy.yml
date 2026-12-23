@@ -45,7 +45,7 @@ jobs:
         run: |
           printf '%s' "$BOT_TOKEN" | npx -y wrangler@4 secret put BOT_TOKEN
           printf '%s' "$KARTA" | npx -y wrangler@4 secret put KARTA
-          T=$(python3 oyin_bot.py --tozala); if [ -n "$T" ]; then echo "::add-mask::$T"; printf '%s' "$T" | npx -y wrangler@4 secret put OYIN_TOKEN; fi
+          T=$(python3 oyin_bot.py --tozala); [ "$T" = yoq ] || echo "::add-mask::$T"; printf '%s' "$T" | npx -y wrangler@4 secret put OYIN_TOKEN
       - name: Eski ma'lumotni ko'chirish
         env:
           BOT_TOKEN: ${{ secrets.SAFEERUZ_BOT }}

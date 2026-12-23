@@ -6,8 +6,12 @@ XOM = re.sub(r"\s+", "", re.sub("[\u2010-\u2015\u2212\ufe58\ufe63\uff0d]", "-", 
 # rasmdan ko'chirilganda lotin harfi o'xshash kirill harfiga aylanib qoladi
 XOM = XOM.translate(str.maketrans("АВЕКМНОРСТУХІЈЅаеорсухіјѕ", "ABEKMHOPCTYXIJSaeopcyxijs"))
 m = re.search(r"\d{6,}:[A-Za-z0-9_-]{30,}", XOM)
-if "--tozala" in sys.argv:  # workflow uchun: to'g'rilangan token (faqat quvurga)
-    sys.stdout.write(m.group(0) if m else ""); raise SystemExit
+if "--tozala" in sys.argv:  # workflow uchun: Telegram tan olgan token yoki "yoq" (shunda o'yindagi tugma yashirin turadi)
+    try:
+        u = json.loads(urllib.request.urlopen("https://api.telegram.org/bot" + m.group(0) + "/getMe", timeout=30).read())["result"]["username"]
+    except Exception:
+        u = ""
+    sys.stdout.write(m.group(0) if u == "Bozorsinovibot" else "yoq"); raise SystemExit
 if not m:
     x = XOM
     q = x.split(":")  # qiymatning o'zi emas, faqat shakli chiqadi
