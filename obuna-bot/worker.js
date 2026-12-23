@@ -209,12 +209,12 @@ async function Bot(env, token) {
   const kartaHtml = km ? "<code>" + esc(km[1].trim()) + "</code>\n" + esc(km[2].trim()) : "<code>" + esc(KARTA) + "</code>";
   const tolov = (nega) => (nega || "Kanalda qolish") + " uchun " + som(NARX) + "ni shu kartaga o‘tkazing:\n\n💳 " + kartaHtml +
     "\n\n<i>(Karta raqami ustiga bossangiz, nusxalanadi)</i>\n\nSo‘ng to‘lov chekini (skrinshot) shu botga yuboring.";
-  function welcome(r) {
+  function welcome(r, uid) {
     let s;
     if ((r.holat === "faol" || r.holat === "sinov") && r.end)
       s = (r.holat === "faol" ? "✅ Obunangiz" : "🎁 Bepul sinovingiz") + " <b>" + fmt(r.end) + "</b> gacha.\n\nUzaytirish uchun:\n";
     else s = "Yopiq kanalga obuna: <b>" + som(NARX) + " / oy</b>\n\n";
-    if (r.holat === "chiqarildi") s = "Muddatingiz tugagan va to‘lov bo‘lmagani uchun yopiq kanaldan chiqarilgansiz. To‘lov qilsangiz, kanalga qaytasiz va o‘yin ham to‘liq ochiladi.\n\n";
+    if (r.holat === "chiqarildi") s = (uid && ozi(uid) ? "Obuna muddatingiz tugagan." : "Muddatingiz tugagan va to‘lov bo‘lmagani uchun yopiq kanaldan chiqarilgansiz.") + " To‘lov qilsangiz, kanalga qaytasiz va o‘yin ham to‘liq ochiladi.\n\n";
     return "👋 Assalomu alaykum!\n\n" + s + tolov(r.holat === "chiqarildi" ? "Kanalga qaytish" : r.end ? "" : "Kanalga kirish");
   }
   const OYIN = { inline_keyboard: [[{ text: "🎮 Marketfather o‘yini", web_app: { url: GAME_URL } }]] };
@@ -234,7 +234,7 @@ async function Bot(env, token) {
   async function startTrial(u) {
     if (!CH()) return send(u.id, "Bot hali sozlanmagan, birozdan keyin urinib ko‘ring.");
     const r = user(u);
-    if (r.holat !== "yangi") return send(u.id, "Bepul sinov faqat bir marta beriladi.\n\n" + welcome(r));
+    if (r.holat !== "yangi") return send(u.id, "Bepul sinov faqat bir marta beriladi.\n\n" + welcome(r, String(u.id)));
     const x = await sinovBosh(u);
     if (!x) return;
     Object.assign(r, { holat: "sinov", end: x.end, reminded: false });
@@ -350,8 +350,8 @@ async function Bot(env, token) {
     for (const [id, r] of Object.entries(st.users)) { if (qaytKerak(id, r)) o.m2n++; if (taklifKerak(id, r)) o.m3n++; }
     return o;
   }
-  const qaytKerak = (id, r) => r.holat === "chiqarildi" && !r.qayt && r.end && now() - r.end >= DAY && kan[id] && !kan[id][0];
-  const taklifKerak = (id, r) => r.holat === "sinov" && !r.taklif && r.end < TAKLIF_CHEGARA && r.end - now() > 2 * 3600 && kan[id] && !kan[id][0];
+  const qaytKerak = (id, r) => ozi(id) !== "qol" && r.holat === "chiqarildi" && !r.qayt && r.end && now() - r.end >= DAY && kan[id] && !kan[id][0];
+  const taklifKerak = (id, r) => ozi(id) !== "qol" && r.holat === "sinov" && !r.taklif && r.end < TAKLIF_CHEGARA && r.end - now() > 2 * 3600 && kan[id] && !kan[id][0];
   function eslHisobot() {
     const o = eslatmalar(), n = (x) => "<b>" + x + "</b>";
     return send(ADMIN(), "🔔 <b>Eslatmalar</b> (oxirgi 30 kun)\n\n" +
@@ -364,7 +364,7 @@ async function Bot(env, token) {
   function guruhlar() {
     const t = now(), g = { faol: [], yaqin: [], esl: [], qarz: [], sinov: [], chiq: [] };
     for (const [id, r] of Object.entries(st.users)) {
-      if (r.holat === "chiqarildi") { g.chiq.push("• " + esc(r.name) + (r.username ? " @" + esc(r.username) : "") + " — ID <code>" + id + "</code>"); continue; }
+      if (r.holat === "chiqarildi") { if (ozi(id)) continue; g.chiq.push("• " + esc(r.name) + (r.username ? " @" + esc(r.username) : "") + " — ID <code>" + id + "</code>"); continue; }
       if (!r.end) continue;
       const line = "• " + esc(r.name) + (r.username ? " @" + esc(r.username) : "") + " — " + fmt(r.end);
       if (r.reminded) g.esl.push(line + (r.holat === "sinov" ? " (sinov)" : ""));
@@ -378,13 +378,18 @@ async function Bot(env, token) {
   }
   const qator = (id, r) => "• " + esc(r.name) + (r.username ? " @" + esc(r.username) : "") + " — " + (r.end ? fmt(r.end) : "sanasiz") + " — ID <code>" + id + "</code>";
   // Bot ro'yxatini kanaldagi haqiqiy odamlar bilan solishtiradi
+  const ozi = (id) => { const o = st.oz && st.oz[id]; return o && !(kan[id] && kan[id][0]) ? o.k : ""; }; // "oz" | "qol" | ""
+  function ketganlar(k) {
+    return Object.entries(st.oz || {}).filter(([id]) => ozi(id) === k).sort((a, b) => b[1].t - a[1].t).map(([id, o]) =>
+      "• " + esc(o.name || "—") + (o.username ? " @" + esc(o.username) : "") + " — " + fmt(o.t) + " da chiqqan" + (o.h === "faol" ? ", ✅ to‘lagan edi" : o.h === "sinov" ? ", 🎁 sinovda edi" : "") + " — ID <code>" + id + "</code>");
+  }
   function solishtir() {
     const z = { faol: 0, sinov: 0, yoq: [], ortiqcha: [], ichki: 0 };
     for (const [id, r] of Object.entries(st.users)) {
       const k = kan[id]; if (!k) continue;
       const amalda = r.holat === "faol" || r.holat === "sinov";
       if (k[0]) { z.ichki++; if (amalda) z[r.holat]++; else z.ortiqcha.push(qator(id, r)); }
-      else if (amalda) z.yoq.push(qator(id, r) + (r.holat === "sinov" ? " (sinov)" : " (faol)"));
+      else if (amalda && !ozi(id)) z.yoq.push(qator(id, r) + (r.holat === "sinov" ? " (sinov)" : " (faol)"));
     }
     return z;
   }
@@ -405,10 +410,11 @@ async function Bot(env, token) {
       (z.ortiqcha.length ? "   ❗ muddati yo‘q, lekin kanalda: <b>" + z.ortiqcha.length + "</b>\n" : "") +
       (begona ? "   ❔ botda ro‘yxatdan o‘tmagan: <b>" + begona + "</b>\n" : "") +
       "   🛡 siz va botlar: <b>" + n.admin + "</b>\n\n" +
-      "🚶 Havola olgan, lekin kanalda yo‘q: <b>" + z.yoq.length + "</b>\n\n" +
+      "🚶 O‘zi chiqib ketgan: <b>" + ketganlar("oz").length + "</b>\n" +
+      "❔ Havola olgan, kanalga kirmagan: <b>" + z.yoq.length + "</b>\n\n" +
       "⏰ Muddati yaqin: <b>" + g.yaqin.length + "</b>\n" +
       "🔴 To‘lamagan: <b>" + g.qarz.length + "</b>\n" +
-      "🚪 Chiqarilganlar: <b>" + g.chiq.length + "</b>\n\n" +
+      "🚪 Bot chiqargan: <b>" + g.chiq.length + "</b>\n\n" +
       "💰 Shu oy: " + oy.length + " ta to‘lov = <b>" + som(oy.reduce((a, p) => a + p.sum, 0)) + "</b>\n\n" +
       "🔔 <b>Shu oy eslatildi: " + eo.length + "</b>\n" +
       "   ✅ to‘ladi: <b>" + et + "</b>\n" +
@@ -423,12 +429,12 @@ async function Bot(env, token) {
     const g = guruhlar(), z = solishtir(), n = CH() ? await kanalSoni() : {};
     return { qoldi: tekshirilmagan(600).length, kanalda: n.jami, admin: n.admin, botda: { faol: g.faol.length, sinov: g.sinov.length }, amalda: { faol: z.faol, sinov: z.sinov }, kanaldaYoq: z.yoq.length, ortiqcha: z.ortiqcha.length };
   }
-  const ROYXAT_NOMI = { faol: "✅ Faollar", sinov: "🎁 Sinovdagilar", yaqin: "⏰ Muddati yaqinlar", esl: "🔔 Eslatilganlar", qarz: "🔴 To‘lamaganlar", chiq: "🚪 Chiqarilganlar", m1: "⏰ To‘lovga oz qolgani eslatilgan", m2: "🚪 Chiqarilgani eslatilgan", m3: "📢 Kanalga havola yuborilgan", yoq: "🚶 Kanalda yo‘qlar", ort: "❗ Muddatsiz, kanalda" };
-  const hammasi = () => { const z = solishtir(); return Object.assign(guruhlar(), { yoq: z.yoq, ort: z.ortiqcha }); };
+  const ROYXAT_NOMI = { faol: "✅ Faollar", sinov: "🎁 Sinovdagilar", yaqin: "⏰ Muddati yaqinlar", esl: "🔔 Eslatilganlar", qarz: "🔴 To‘lamaganlar", chiq: "🚪 Bot chiqarganlar", m1: "⏰ To‘lovga oz qolgani eslatilgan", m2: "🚪 Chiqarilgani eslatilgan", m3: "📢 Kanalga havola yuborilgan", yoq: "❔ Kanalga kirmaganlar", oz: "🚶 O‘zi chiqib ketganlar", qol: "✋ Siz chiqarganlar", ort: "❗ Muddatsiz, kanalda" };
+  const hammasi = () => { const z = solishtir(); return Object.assign(guruhlar(), { yoq: z.yoq, ort: z.ortiqcha, oz: ketganlar("oz"), qol: ketganlar("qol") }); };
   function royxatMenyu() {
     const g = hammasi();
     const b = (k) => ({ text: ROYXAT_NOMI[k] + " (" + g[k].length + ")", callback_data: "r:" + k });
-    return send(ADMIN(), "📋 Qaysi ro‘yxatni ko‘rsatay?", { reply_markup: { inline_keyboard: [[b("faol"), b("sinov")], [b("yaqin"), b("esl")], [b("qarz"), b("chiq")], [b("yoq"), b("ort")]] } });
+    return send(ADMIN(), "📋 Qaysi ro‘yxatni ko‘rsatay?", { reply_markup: { inline_keyboard: [[b("faol"), b("sinov")], [b("yaqin"), b("esl")], [b("qarz"), b("chiq")], [b("oz"), b("qol")], [b("yoq"), b("ort")]] } });
   }
   function royxat(k) {
     const g = /^m\d$/.test(k) ? eslatmalar() : hammasi();
@@ -479,7 +485,9 @@ async function Bot(env, token) {
       const idm = t.match(/\d{5,}/);
       if (!idm) return send(chat, "Shunday yozing:\n<code>/chiqar 123456789</code>");
       await kick(idm[0]);
-      if (st.users[idm[0]]) st.users[idm[0]].holat = "chiqarildi";
+      const cr = st.users[idm[0]];
+      if (cr) cr.holat = "chiqarildi";
+      (st.oz = st.oz || {})[idm[0]] = { t: now(), k: "qol", name: cr ? cr.name : "", username: cr ? cr.username : "", h: cr ? cr.holat : "", end: cr ? cr.end : null };
       return send(chat, "🚪 Chiqarildi: ID " + idm[0]);
     }
     return send(chat, YORDAM, { reply_markup: KLAVIATURA });
@@ -501,6 +509,12 @@ async function Bot(env, token) {
       const x = m.new_chat_member.user, id = String(x.id), endi = ichida(m.new_chat_member), oldin = m.old_chat_member ? ichida(m.old_chat_member) : 0;
       kan[id] = [endi, now()];
       await sinovOl(id);
+      st.oz = st.oz || {};
+      if (endi) delete st.oz[id]; // qaytib kirdi
+      else if (oldin && !x.is_bot && m.from && !m.from.is_bot) { // k: "oz" — o'zi chiqdi, "qol" — admin qo'lda chiqardi (bot chiqarsa yozilmaydi)
+        const r = st.users[id];
+        st.oz[id] = { t: now(), k: m.from.id === x.id ? "oz" : "qol", name: [x.first_name, x.last_name].filter(Boolean).join(" "), username: x.username || "", h: r ? r.holat : "", end: r ? r.end : null };
+      }
       // o'zi chiqib ketdi (bot yoki admin chiqargan bo'lsa, from boshqa odam bo'ladi va xabar kerak emas)
       if (oldin && !endi && m.from && m.from.id === x.id && !x.is_bot) {
         const r = st.users[id];
@@ -553,11 +567,11 @@ async function Bot(env, token) {
     if ((t === "/oyin" || t === "/start oyin") && azo) return oyinYubor(uid);
     if (t === "/oyin" && !isNew) return oyinSinab(uid);
     if (r.holat === "yangi") await trialOffer(uid);
-    else await send(uid, welcome(r), { reply_markup: azo ? OYIN : { inline_keyboard: [SINAB] } });
+    else await send(uid, welcome(r, String(uid)), { reply_markup: azo ? OYIN : { inline_keyboard: [SINAB] } });
     if (isNew) await send(ADMIN(), "👤 Botga yangi odam kirdi: " + who(m.from) + "\nID: <code>" + uid + "</code>");
   }
 
-  const QAYT = () => "👋 Assalomu alaykum!\n\nObuna muddatingiz tugagani va to‘lov qilinmagani uchun yopiq kanaldan chiqarilgansiz.\n\nTo‘lov qilsangiz, sizni kanalga qaytaramiz, o‘yin ham to‘liq ochiladi.\n\n" + tolov("Kanalga qaytish");
+  const QAYT = (uid) => "👋 Assalomu alaykum!\n\n" + (ozi(uid) ? "Yopiq kanaldagi muddatingiz tugagan." : "Obuna muddatingiz tugagani va to‘lov qilinmagani uchun yopiq kanaldan chiqarilgansiz.") + "\n\nTo‘lov qilsangiz, sizni kanalga qaytaramiz, o‘yin ham to‘liq ochiladi.\n\n" + tolov("Kanalga qaytish");
   async function check() {
     if (!CH()) return;
     await sinovHammasi();
@@ -576,15 +590,15 @@ async function Bot(env, token) {
         rep.push("⏰ Eslatildi: " + esc(r.name));
       }
       if (t - r.end > grace) {
-        const was = r.holat;
+        const was = r.holat, yoq = ozi(uid) || (kan[uid] && !kan[uid][0]); // muddati tugaganda kanalda yo'q edi
         await kick(uid);
         r.holat = "chiqarildi"; ish++;
         eslBelgi(uid, "chiq");
         r.qayt = t; // quyidagi xabarning o'zi bir martalik eslatma
         const kx = await send(uid, (was === "sinov" ? "Bepul sinov tugadi" : "Obunangiz muddati tugadi") +
-          " va kanaldan chiqarildingiz. To‘lov qilsangiz, sizni kanalga qaytaramiz.\n\n" + tolov("Kanalga qaytish"));
+          (yoq ? "." : " va kanaldan chiqarildingiz.") + " To‘lov qilsangiz, sizni kanalga qaytaramiz.\n\n" + tolov("Kanalga qaytish"));
         jurnal("chiq", uid, kx);
-        rep.push("🚪 Chiqarildi: " + esc(r.name));
+        rep.push((yoq ? "⌛ Muddati tugadi (kanalda yo‘q edi): " : "🚪 Chiqarildi: ") + esc(r.name));
       }
     }
     // Chiqarilganlarga BIR MARTA eslatma: faqat kunduzi (10:00–20:00), kanalda yo'qligi aniq bo'lsa, chiqarilganidan kamida 1 kun keyin
@@ -609,7 +623,7 @@ async function Bot(env, token) {
     if (soat >= 10 && soat < 20) for (const [uid, r] of Object.entries(st.users)) {
       if (ish >= 10 || chaq > 42) break;
       if (!qaytKerak(uid, r)) continue;
-      const y = await send(uid, QAYT());
+      const y = await send(uid, QAYT(uid));
       ish++;
       if (y && !y.ok && ![400, 403].includes(y.error_code)) continue; // vaqtinchalik xato: keyin qayta urinadi
       r.qayt = t; jurnal("chiq", uid, y);
