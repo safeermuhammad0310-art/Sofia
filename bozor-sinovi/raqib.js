@@ -153,7 +153,8 @@ const GAP=["Ha-ha-ha! Bozor torlik qilyaptimi?","Mijozlaringizdan salom!","Narxi
 /* Safir Muhammad haqidagi gaplari va o'yinchi uzoq o'ylaganda aytadiganlari */
 const REK=["Safir Muhammadning Telegram kanaliga obuna sotib oldim. Endi sizni osonlik bilan sindiraman!","Safir Muhammadning Instagramdagi videolaridan yangi usul o‘rgandim. Endi sizni yanchib tashlayman!","Safir Muhammad aytgan usulni sinab ko‘rdim. Mijozlaringiz darrov menga keldi!","Safir Muhammadning yangi videosi chiqibdi. Men uni sizdan oldin ko‘rib bo‘ldim!"],KUT=["O‘ylab o‘tiravering. Vaqt menga ishlayapti.","Foizlarga qarang. Sekin-sekin hammasi meniki bo‘ladi."];
 const RED={onlayn:1,talim:1,turizm:1};
-const sc=s=>s[0]*.6+s[1]*.08+s[2]*.4,clamp=(v,a,b)=>Math.min(b,Math.max(a,v));
+/* 60 mln dan ortiq pul ulushga sekinroq ta'sir qiladi: pul yildan yilga yig'iladi */
+const sc=s=>(s[0]<60?s[0]:60+(s[0]-60)*.25)*.6+s[1]*.08+s[2]*.4,clamp=(v,a,b)=>Math.min(b,Math.max(a,v));
 const share=(me,r)=>{const a=Math.pow(Math.max(5,sc(me)),1.5),b=Math.pow(Math.max(5,sc(r)),1.5);return clamp(Math.round(100*a/(a+b)),4,96)};
 const shareF=(me,r)=>{const a=Math.pow(Math.max(5,sc(me)),1.5),b=Math.pow(Math.max(5,sc(r)),1.5);return clamp(Math.round(1000*a/(a+b))/10,4,96)};
 return{NAMES,GAP,REK,KUT,M,TYPES,IZ,share,shareF,
