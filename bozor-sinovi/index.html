@@ -400,6 +400,7 @@ a.ig{display:block;margin-top:14px;font-weight:700;color:var(--ink)}
 <script src="marketing.js?v=m1"></script>
 <script src="vaziyat5.js?v=n2"></script>
 <script src="marketing2.js?v=1"></script>
+<script src="marketing3.js?v=1"></script>
 <script>
 {
 const ICONS={
@@ -4138,10 +4139,10 @@ const MKR=/reklam|market|\bpost|video|bloger|obunach|instagram|telegram|sahifa|b
 const isMk=x=>{if(x.mk||(window.MKT||[]).includes(x))return true;let v=MKC.get(x);if(v==null){const n=t=>new Set((String(t||'').toLowerCase().match(MKR)||[])).size;v=n(x.s)>=2||n(x.s)+x.o.filter(o=>n(o[0]+' '+o[3])>=1).length>=3;MKC.set(x,v)}return v},mkF=a=>a.filter(isMk).concat(a.filter(x=>!isMk(x)));
 let RES={};
 function resolver(c,b){const key=b.name;if(RES[key])return RES[key];const m=new Map(),P=splitPools()[c.k],ad=a=>(a||[]).forEach(x=>x&&x.s&&!m.has(hid(x))&&m.set(hid(x),x));
- ad([b.u]);ad(EXTRA[b.name]);ad(window.BIZ2&&BIZ2[b.name]);ad(P.own[b.name]);ad(P.sec);ad(P.gen);ad(hardOf(c,b));ad(VZ_(b));ad(HUJUM);ad(JAMOA);ad(MKT_);for(const k in CONSEQ)ad(CONSEQ[k]);ad(GROW);ad(window.EVENTS);for(const k in CRISIS)ad(CRISL(k));
+ ad([b.u]);ad(EXTRA[b.name]);ad(window.BIZ2&&BIZ2[b.name]);ad(P.own[b.name]);ad(P.sec);ad(P.gen);ad(hardOf(c,b));ad(VZ_(b));ad(HUJUM);ad(JAMOA);ad(MKT_);ad(MKS_(c,b));for(const k in CONSEQ)ad(CONSEQ[k]);ad(GROW);ad(window.EVENTS);for(const k in CRISIS)ad(CRISL(k));
  return RES[key]=m}
 /* marketing.js dagi yangi to'plamlar umumiy havzalarga qo'shiladi */
-if(window.CONS2)for(const k in CONS2)CONSEQ[k]=CONSEQ[k].concat(CONS2[k]);if(window.GROW2)GROW.push(...GROW2);
+if(window.CONS3)for(const k in CONS3)CONSEQ[k]=CONSEQ[k].concat(CONS3[k]);if(window.CONS2)for(const k in CONS2)CONSEQ[k]=CONSEQ[k].concat(CONS2[k]);if(window.GROW2)GROW.push(...GROW2);
 if(window.QOSH2)QOSH2([...(window.EVENTS||[]),...JAMOA]);if(window.QOSH)QOSH([...HUJUM,...(window.EVENTS||[]),CRISIS.pul,CRISIS.ishonch]);
 const CRISL=k=>[CRISIS[k],...((window.CRIS2&&CRIS2[k])||[])],MKT_=window.MKT||[];
 /* avval ko'rilmagani, bo'lmasa eng uzoq vaqt oldin ko'rilgani */
@@ -4150,6 +4151,8 @@ const markSeen=n=>{const seen=jget('bs_seen',{});seen[n.s]=Date.now();try{localS
 /* rot belgili vaziyatda 4+ javob bor: ekranga 3 tasi chiqadi (kamida bitta kuchli va bitta boshqa) */
 const pickOpts=n=>{const I=shuffle([...n.o.keys()]);if(!n.rot||I.length<4)return I;const g=I.find(i=>n.o[i][2]==='good'),x=I.find(i=>n.o[i][2]!=='good');return shuffle([g,x,I.find(i=>i!==g&&i!==x)])};
 const mkd=x=>{if(!x.hard){x.hard=1;x.o.forEach(o=>{o.dressed=1;o.rw=1})}return x};const VZ_=b=>((window.VZ&&VZ[b.name])||[]).map(mkd);HUJUM.forEach(mkd);
+/* soha bo'yicha marketing vaziyatlari (marketing3.js) */
+const MKS_=(c,b)=>((window.MKS&&MKS[c.k])||[]).filter(x=>(!x.b||x.b.includes(b.name))&&!(x.bx&&x.bx.includes(b.name)));
 const hardOf=(c,b)=>((window.HARDNEW&&HARDNEW[c.k])||[]).filter(x=>!x.b||x.b.includes(b.name)).map(x=>({s:x.s,hard:1,rot:x.rot,o:x.o.map(o=>{const a=o.slice();a.dressed=1;a.rw=1;return a})}));
 /* ph: 'q' vaziyat, 'a' javob berilgan, 'r' raqib yurgan, 'e' yil hisoboti, 's' sarflash */
 function save(ph,opt){if(!S)return;S.ph=ph;const R=S.R,hs=x=>[...(x||[])].map(hid);
@@ -4183,9 +4186,9 @@ function logRow(n,i,bi,fx,gap,q,al){const z=(o,y)=>y&&o[5]?[o[0],o[5][1],o[5][2]
 function yearSeq(c,b,year,dry){
  const seen=jget('bs_seen',{}),P=splitPools()[c.k],fresh=a=>shuffle(a.filter(x=>!seen[x.s]));
  const uniq=a=>[...new Map(a.filter(x=>x&&x.s).map(x=>[x.s,x])).values()];
- const own=uniq([...VZ_(b),b.u,...(EXTRA[b.name]||[]),...((window.BIZ2&&BIZ2[b.name])||[]),...P.own[b.name]]),hard=hardOf(c,b);
- /* har yili asosan marketing: 3 ta shu biznesniki, 5 ta umumiy, keyin qolganlari */
- let L=mkF(fresh(VZ_(b))).slice(0,3).concat(fresh(MKT_).slice(0,5));const add=(a,n)=>{for(const x of a){if(L.length>=n)break;if(!L.some(y=>y.s===x.s))L.push(x)}};
+ const own=uniq([...VZ_(b),...MKS_(c,b),b.u,...(EXTRA[b.name]||[]),...((window.BIZ2&&BIZ2[b.name])||[]),...P.own[b.name]]),hard=hardOf(c,b);
+ /* har yili asosan marketing: 3 ta shu biznesniki, 2 ta shu sohaniki, 4 ta umumiy, keyin qolganlari */
+ let L=mkF(fresh(VZ_(b))).slice(0,3).concat(fresh(MKS_(c,b)).slice(0,2),fresh(MKT_).slice(0,4));const add=(a,n)=>{for(const x of a){if(L.length>=n)break;if(!L.some(y=>y.s===x.s))L.push(x)}};
  const fo=mkF(fresh([...own,...hard])),u=year===1&&fo.includes(b.u)?b.u:null;if(u)L.splice(1,0,u);
  add(fo.filter(isMk),N);add(fresh(MKT_),N);add(mkF(fresh([...P.sec,...P.gen])),N);add(fo,N);
  if(L.length<N)add(mkF([...own,...hard,...MKT_,...P.sec,...P.gen].sort((x,y)=>(seen[x.s]||0)-(seen[y.s]||0)).slice(0,40)),N);
@@ -4880,7 +4883,7 @@ home();cloudLoad();
 }
 </script>
 <script>
-const BUILD='r3';
+const BUILD='r4';
 (function(){try{const s=document.createElement('script');s.type='module';s.src='city.js?v='+BUILD;document.body.appendChild(s);
 fetch(location.pathname+'?chk='+Date.now(),{cache:'no-store'}).then(r=>r.text()).then(h=>{const m=h.match(/const BUILD='(\w+)'/);
  if(m&&m[1]!==BUILD){let k='bs_rl_'+m[1];if(!sessionStorage.getItem(k)){sessionStorage.setItem(k,1);location.replace(location.pathname+'?v='+m[1]+location.hash)}}}).catch(()=>{})}catch(e){}})();
