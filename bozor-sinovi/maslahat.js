@@ -124,8 +124,8 @@ window.maslTop=(o,n)=>{const t=mNrm(o[3]),v=MASL_OV.find(z=>z[1].test(t));let m=
 
 /* ---------- EKRAN: dumaloq surat, narx, ovoz va subtitr ---------- */
 (function(){
-/* narx: kassaning ulushi. Oddiy savol 12%, hodisa va oqibat 16%, raqib hujumi 20%. Kamida 3 mln */
-window.maslNarx=(kassa,n)=>Math.max(3,Math.round(kassa*(n.y?.2:n.ev||/^(Oqibat|Ogohlantirish):/.test(n.s)?.16:.12)));
+/* narx: kassaning ulushi. Oddiy savol 5%, hodisa va oqibat 6%, raqib hujumi 8%. Kamida 2, ko'pi bilan 10 mln */
+window.maslNarx=(kassa,n)=>Math.min(10,Math.max(2,Math.round(kassa*(n.y?.08:n.ev||/^(Oqibat|Ogohlantirish):/.test(n.s)?.06:.05))));
 const A=new Audio();A.preload='auto';let tm=[],cur=0;
 const stop=()=>{cur++;tm.forEach(clearTimeout);tm=[];try{A.pause()}catch(e){}};
 /* gaplarni ketma-ket aytadi. on(so'z): subtitrda navbatdagi so'z, tugadi(): oxiri. Ovoz o'chiq yoki yuklanmasa, subtitr o'zi yuradi */
