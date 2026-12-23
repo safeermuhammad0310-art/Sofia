@@ -180,6 +180,7 @@ async function Bot(env, token) {
   const ADMIN = () => st.admin, CH = () => st.channel;
 
   const YORDAM = "🛠 <b>Admin buyruqlari</b>\n\n" +
+    "/rahmat — obuna olganlarga boradigan rahmat videosi\n" +
     "/hisobot — qisqa hisobot: sonlar, muddati yaqinlar, to‘lamaganlar, tushum\n" +
     "/royxat — faollar, sinovdagilar, to‘lamaganlar ro‘yxatlari\n" +
     "/eslatma — kimga nima eslatilgani va natijasi\n" +
@@ -308,6 +309,14 @@ async function Bot(env, token) {
     await env.DB.put(key, JSON.stringify({ t: now(), name: [u.first_name, u.last_name].filter(Boolean).join(" "), username: u.username || "" }), { expirationTtl: 14 * DAY });
     return { ok: 1 };
   }
+  // To'lov tasdiqlanganda boradigan rahmat videosi: admin botga yuboradi, bu yerda faqat Telegram file_id saqlanadi
+  const VIDEO = { v: ["sendVideo", "video"], a: ["sendAnimation", "animation"], d: ["sendDocument", "document"] };
+  async function rahmat(uid, x, name) {
+    if (!x) return;
+    const [m, k] = VIDEO[x.k], y = await call(m, { chat_id: uid, [k]: x.id, caption: "🎉 " + (name && name !== "—" ? name + ", o" : "O") + "buna bo‘lganingiz uchun rahmat!" });
+    if (!y.ok) console.log("Rahmat videosi ketmadi", y.description);
+    return y;
+  }
   async function approve(uid) {
     await sinovOl(String(uid));
     const ck = await env.DB.get("chek:" + uid, "json");
@@ -323,6 +332,7 @@ async function Bot(env, token) {
     const e2 = (st.esl2 || []).findLast((x) => x.id === String(uid) && x.k === "chiq"); if (e2) e2.tol = t;
     st.payments.push({ t, id: String(uid), name: r.name, sum: NARX });
     st.payments = st.payments.slice(-500);
+    await rahmat(uid, st.rahmat, r.name);
     if (inCh) await send(uid, "✅ To‘lov qabul qilindi! Obunangiz <b>" + fmt(r.end) + "</b> gacha uzaytirildi.");
     else {
       const l = await havola(uid, "ID " + uid);
@@ -456,6 +466,16 @@ async function Bot(env, token) {
     await sinovHammasi();
     const t = TUGMALAR[t0] || t0;
     const a = t.split(/\s+/).filter(Boolean), chat = m.chat.id;
+    const vd = m.video ? { k: "v", id: m.video.file_id } : m.animation ? { k: "a", id: m.animation.file_id } : m.document && /^video\//.test(m.document.mime_type || "") ? { k: "d", id: m.document.file_id } : null;
+    if (vd) {
+      st.rahmat2 = vd;
+      return send(chat, "🎬 Video keldi. Uni rahmat videosi qilaymi?\n\nTo‘lovini tasdiqlagan har bir obunachiga shu video avtomatik boradi.", { reply_markup: { inline_keyboard: [[{ text: "🎉 Ha, shu bo‘lsin", callback_data: "rv:ha" }], [{ text: "Yo‘q", callback_data: "rv:yoq" }]] } });
+    }
+    if (a[0] === "/rahmat") {
+      if (!st.rahmat) return send(chat, "Rahmat videosi hali yo‘q. Videoni shu yerga yuboring.");
+      await rahmat(chat, st.rahmat, m.from.first_name);
+      return send(chat, "Obunachi shuni ko‘radi 👆\nAlmashtirish uchun yangi video yuboring.", { reply_markup: { inline_keyboard: [[{ text: "🗑 O‘chirish", callback_data: "rv:ochir" }]] } });
+    }
     if (a[0] === "/hisobot") return send(chat, await hisobot());
     if (a[0] === "/royxat") return royxatMenyu();
     if (a[0] === "/eslatma") { await kanalTekshir(30, 3600); return eslHisobot(); }
@@ -532,6 +552,13 @@ async function Bot(env, token) {
       if (data.startsWith("sinov:")) { await sinovOl(String(q.from.id)); return startTrial(q.from); }
       if (q.from.id !== ADMIN()) return;
       const [act, uid] = data.split(":");
+      if (act === "rv") {
+        if (uid === "ochir") { delete st.rahmat; return send(ADMIN(), "🗑 Rahmat videosi o‘chirildi."); }
+        const y = st.rahmat2; delete st.rahmat2;
+        if (uid !== "ha" || !y) return send(ADMIN(), "Mayli, hech narsa o‘zgarmadi.");
+        st.rahmat = y;
+        return send(ADMIN(), "✅ Tayyor! Endi to‘lovini tasdiqlagan har bir odamga shu video boradi.\n\nQanday ko‘rinishini tekshirish: /rahmat");
+      }
       if (act === "ok") return approve(uid);
       if (act === "no") {
         if (await env.DB.get("chek:" + uid)) await env.DB.put("chek:" + uid, JSON.stringify({ t: now(), rad: 1 }), { expirationTtl: 3 * DAY });
