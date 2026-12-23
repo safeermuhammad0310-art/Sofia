@@ -3,7 +3,7 @@
    Ta'sir: [pul, mijoz, ishonch]. c = {p,m,q, net, streak, narx, passiv, share} */
 window.RAQIB=(()=>{
 const NAMES={
-"Kofexona":"Barista Club","Restoran":"Shohona Taom","Somsaxona":"Tandir Usta","Pitsa va fastfud":"Tezkor Pitsa","Osh markazi":"Zarcha Osh","To‘yxona":"Oq Saroy","Nonvoyxona":"Issiq Non","Qandolat va tort sexi":"Shirin Dunyo","Shashlikxona":"Cho‘g‘ Kabob","Yetkazib berish oshxonasi":"Uchqur Taom","Choyxona":"Ko‘k Choynak",
+"Kofexona":"Barista Club","Restoran":"Shohona Taom","Somsaxona":"Tandir Usta","Pitsa va fastfud":"Tezkor Pitsa","Osh markazi":"Zarcha Osh","To‘yxona":"Karnay-Surnay","Nonvoyxona":"Issiq Non","Qandolat va tort sexi":"Shirin Dunyo","Shashlikxona":"Cho‘g‘ Kabob","Yetkazib berish oshxonasi":"Uchqur Taom","Choyxona":"Ko‘k Choynak",
 "Ayollar kiyimi":"Nafis Libos","Erkaklar kiyimi":"Janob Style","Bolalar kiyimi":"Bijir Kids","Kosmetika":"Oyna Beauty","Aksessuar va zargarlik":"Yaltiroq","Uy tekstili":"Mayin Uy","Sport ozuqasi":"Polvon Fit","Qo‘l mehnati buyumlari":"Oltin Igna","Uzum Market sotuvchisi":"Hammasi Bor","Xitoydan mahsulot keltiruvchi":"Ipak Kargo",
 "Minimarket":"Qo‘shni Market","Uy-ro‘zg‘or texnikasi":"Texno Uy","Telefon do‘koni":"Mobil Dunyo","Mebel salon":"Yangi Mebel","Qurilish mollari do‘koni":"Usta Bozor","Gul do‘koni":"Lola Gul","Kitob do‘koni":"Varaq","O‘yinchoq do‘koni":"Quvnoq Ayiq","Dorixona":"Shifo Plus","Optika":"Tiniq Ko‘z",
 "Ayollar go‘zallik saloni":"Malika Salon","Barbershop":"Ustara","Manikyur studiyasi":"Pushti Tirnoq","Kosmetolog":"Yosh Teri","Fitnes zal":"Temir Zal","Yoga studiyasi":"Sokin Nafas","Massaj saloni":"Yengil Tana","Sauna va hammom":"Issiq Bug‘","Tatu studiyasi":"Qora Siyoh","Kipriklar studiyasi":"Uzun Kiprik",

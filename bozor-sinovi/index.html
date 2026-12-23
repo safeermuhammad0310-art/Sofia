@@ -374,7 +374,7 @@ a.ig{display:block;margin-top:14px;font-weight:700;color:var(--ink)}
 <script src="biz3a.js?v=e1"></script>
 <script src="biz3b.js?v=e1"></script>
 <script src="events.js?v=e1"></script>
-<script src="raqib.js?v=z1"></script>
+<script src="raqib.js?v=q2"></script>
 <script src="ovoz.js?v=z1"></script>
 <script src="hujum.js?v=k1"></script>
 <script src="urush.js?v=z1"></script>
@@ -4144,6 +4144,7 @@ function drop(){SAVED=null;try{localStorage.removeItem('bs_car')}catch(e){}const
 function find(name){for(let ci=0;ci<CATS.length;ci++){const bi=CATS[ci].biz.findIndex(b=>b.name===name);if(bi>=0)return[ci,bi]}return null}
 function resume(){
  const v=SAVED,f=v&&find(v.biz);if(!f){drop();return home()}
+ if(v.R.name==='Oq Saroy')v.R.name='Karnay-Surnay';if(v.C.riv&&v.C.riv[0]==='Oq Saroy')v.C.riv[0]='Karnay-Surnay';
  const c=CATS[f[0]],b=c.biz[f[1]],m=resolver(c,b),spare=yearSeq(c,b,v.C.year,1);let k=0;
  const T=RAQIB.TYPES.find(t=>t.id===v.R.ty)||RAQIB.TYPES[0];
  S={ci:f[0],bi:f[1],c,b,C:norm(v.C),st:v.st,d:v.d,step:v.step,nJ:v.n3||0,seq:v.seq.map(([h,i,xn])=>{const x=m.get(h)||spare[k++%spare.length];return i?Object.assign({},x,{ins:1},xn?{xn}:{}):x}),
@@ -4755,7 +4756,7 @@ home();cloudLoad();
 }
 </script>
 <script>
-const BUILD='q1';
+const BUILD='q2';
 (function(){try{const s=document.createElement('script');s.type='module';s.src='city.js?v='+BUILD;document.body.appendChild(s);
 fetch(location.pathname+'?chk='+Date.now(),{cache:'no-store'}).then(r=>r.text()).then(h=>{const m=h.match(/const BUILD='(\w+)'/);
  if(m&&m[1]!==BUILD){let k='bs_rl_'+m[1];if(!sessionStorage.getItem(k)){sessionStorage.setItem(k,1);location.replace(location.pathname+'?v='+m[1]+location.hash)}}}).catch(()=>{})}catch(e){}})();
