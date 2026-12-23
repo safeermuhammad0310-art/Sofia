@@ -40,6 +40,7 @@ button:focus-visible{outline:3px solid var(--y);outline-offset:3px}
 <script src="daromad.js?v=r2"></script>
 <script src="jang.js?v=r5"></script>
 <script src="jang2.js?v=1"></script>
+<script src="jang3.js?v=1"></script>
 <style>.alert.ev{background:var(--y);color:#111;border-color:#111}.card.evc{box-shadow:5px 5px 0 var(--y),5px 5px 0 2px var(--sh)}.gpick{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:14px}.gbtn{border:3px solid var(--ink);border-radius:18px;background:var(--card);color:var(--ink);padding:10px 8px 12px;box-shadow:4px 4px 0 var(--sh);font:inherit;cursor:pointer}.gbtn svg{width:100%;height:auto;max-height:40vh;display:block}.gbtn b{display:block;font-size:18px;margin-top:6px}.gbtn:active{transform:translate(2px,2px);box-shadow:2px 2px 0 var(--sh)}</style>
 </head>
 <body>
@@ -402,6 +403,7 @@ a.ig{display:block;margin-top:14px;font-weight:700;color:var(--ink)}
 <script src="vaziyat5.js?v=n2"></script>
 <script src="marketing2.js?v=1"></script>
 <script src="marketing3.js?v=1"></script>
+<script src="marketing4.js?v=1"></script>
 <script>
 {
 const ICONS={
@@ -4143,7 +4145,7 @@ const MKR=/reklam|market|\bpost|video|bloger|obunach|instagram|telegram|sahifa|b
 const isMk=x=>{if(x.mk||(window.MKT||[]).includes(x))return true;let v=MKC.get(x);if(v==null){const n=t=>new Set((String(t||'').toLowerCase().match(MKR)||[])).size;v=n(x.s)>=2||n(x.s)+x.o.filter(o=>n(o[0]+' '+o[3])>=1).length>=3;MKC.set(x,v)}return v},mkF=a=>a.filter(isMk).concat(a.filter(x=>!isMk(x)));
 let RES={};
 function resolver(c,b){const key=b.name;if(RES[key])return RES[key];const m=new Map(),P=splitPools()[c.k],ad=a=>(a||[]).forEach(x=>x&&x.s&&!m.has(hid(x))&&m.set(hid(x),x));
- ad([b.u]);ad(EXTRA[b.name]);ad(window.BIZ2&&BIZ2[b.name]);ad(P.own[b.name]);ad(P.sec);ad(P.gen);ad(hardOf(c,b));ad(VZ_(b));ad(HUJUM);ad(JAMOA);ad(MKT_);ad(MKS_(c,b));for(const k in CONSEQ)ad(CONSEQ[k]);ad(GROW);ad(window.EVENTS);for(const k in CRISIS)ad(CRISL(k));
+ ad([b.u]);ad(EXTRA[b.name]);ad(window.BIZ2&&BIZ2[b.name]);ad(P.own[b.name]);ad(P.sec);ad(P.gen);ad(hardOf(c,b));ad(VZ_(b));ad(HUJUM);ad(JAMOA);ad(MKT_);ad(MKS_(c,b));ad(Object.values(window.CHN||{}));for(const k in CONSEQ)ad(CONSEQ[k]);ad(GROW);ad(window.EVENTS);for(const k in CRISIS)ad(CRISL(k));
  return RES[key]=m}
 /* marketing.js dagi yangi to'plamlar umumiy havzalarga qo'shiladi */
 if(window.CONS3)for(const k in CONS3)CONSEQ[k]=CONSEQ[k].concat(CONS3[k]);if(window.CONS2)for(const k in CONS2)CONSEQ[k]=CONSEQ[k].concat(CONS2[k]);if(window.GROW2)GROW.push(...GROW2);
@@ -4192,13 +4194,15 @@ function yearSeq(c,b,year,dry){
  const uniq=a=>[...new Map(a.filter(x=>x&&x.s).map(x=>[x.s,x])).values()];
  const own=uniq([...VZ_(b),...MKS_(c,b),b.u,...(EXTRA[b.name]||[]),...((window.BIZ2&&BIZ2[b.name])||[]),...P.own[b.name]]),hard=hardOf(c,b);
  /* har yili asosan marketing: 3 ta shu biznesniki, 2 ta shu sohaniki, 4 ta umumiy, keyin qolganlari */
- let L=mkF(fresh(VZ_(b))).slice(0,3).concat(fresh(MKS_(c,b)).slice(0,2),fresh(MKT_).slice(0,4));const add=(a,n)=>{for(const x of a){if(L.length>=n)break;if(!L.some(y=>y.s===x.s))L.push(x)}};
+ /* yiliga bitta davomli hikoya */const hk=x=>x.o.some(o=>o.nx);let L=mkF(fresh(VZ_(b))).slice(0,3).concat(fresh(MKT_.filter(hk)).slice(0,1),fresh(MKS_(c,b)).slice(0,2),fresh(MKT_.filter(x=>!hk(x))).slice(0,4));const add=(a,n)=>{for(const x of a){if(L.length>=n)break;if(!L.some(y=>y.s===x.s))L.push(x)}};
  const fo=mkF(fresh([...own,...hard])),u=year===1&&fo.includes(b.u)?b.u:null;if(u)L.splice(1,0,u);
  add(fo.filter(isMk),N);add(fresh(MKT_),N);add(mkF(fresh([...P.sec,...P.gen])),N);add(fo,N);
  if(L.length<N)add(mkF([...own,...hard,...MKT_,...P.sec,...P.gen].sort((x,y)=>(seen[x.s]||0)-(seen[y.s]||0)).slice(0,40)),N);
  const f=L[0];L=[f].concat(shuffle(L.slice(1,N)));
  /* raqib hujumlari: 1-yil 2 ta, keyin 3 ta. Birinchisi doim 3-vaziyatda */
  {const hj=fresh(HUJUM).concat(HUJUM.filter(x=>seen[x.s]).sort((x,y)=>seen[x.s]-seen[y.s]));const uf=hj.findIndex(x=>x.u&&!seen[x.s]);if(uf>1)hj.splice(1,0,hj.splice(uf,1)[0]);[2,6,9].slice(0,year>1?3:2).forEach((p,j)=>L.splice(p,0,hj[j]));L.length=N}
+ /* hikoyaning davomiga joy qolsin */
+ {const i=L.findIndex(hk);if(i>6){const j=[4,3,5].find(q=>!L[q].y);[L[i],L[j]]=[L[j],L[i]]}}
  return L}
 function beginYear(ci,bi,C,st){
  norm(C);
@@ -4252,6 +4256,10 @@ function settle(net){const C=S.C,o=oy(1),N0=[];C.ks=0;C.ads.forEach((a,i)=>{cons
  if(S.st[1]>capM()*1.1&&S.step%3===0)N0.push(`👥 Mijoz ko‘p, xodim kam: jamoangiz ${capM()} ta mijozga ulguradi.`);
  const lm=xL('m')[4];C.staff.forEach(x=>{if(x[6]>0)x[6]--;if(lm)x[3]=Math.min(100,Math.max(0,x[3]+lm))});
  if(!C.staff.some(x=>x[7])){const x=shuffle(C.staff.filter(y=>!y[4])).find(y=>Math.random()<(y[3]<38?.16:y[3]<70?.07:.03)*(trt(y)===7?2.5:1));if(x){x[7]=1+Math.floor(Math.random()*TZ.AYB.length);N0.push(`⚠ ${x[0]} ${TZ.AYB[x[7]-1]}. Yonib turgan tugmani bosib, hal qiling.`)}}
+ /* JANG IMKONI. C.je=[a auditoriya | k auksion, raqam, oy, raqib chegarasi, hozirgi narx], C.jq: oxirgi chiqqanlari */
+ if(C.je&&--C.je[2]<1){if(C.je[0]==='k'){const A=JANG.AUK[C.je[1]];if(C.zn[A.z]<1)C.zn[A.z]=-1;N0.push(`🔨 ${A.n} raqibga nasib qildi: siz kelmadingiz.`)}C.je=0}
+ else if(!C.je&&S.step<N-1&&S.step>0&&Math.random()<.34){const t=Math.random()<.5?'a':'k',L=(t==='a'?JANG.AUD:JANG.AUK).map((x,i)=>i),u=C.jq||(C.jq=[]),f=L.filter(i=>!u.includes(t+i)),i=(f.length?f:L)[Math.floor(Math.random()*(f.length||L.length))];C.jq=[t+i,...u].slice(0,16);C.je=[t,i,2,t==='k'?6+Math.floor(Math.random()*8)+Math.min(3,C.year-1):0,3];
+  N0.push(t==='a'?`🎯 ${JANG.ZN[JANG.AUD[i].z].n}da reklama joyi bo‘shadi. Reklama bo‘limida kimga gapirishni tanlang.`:`🔨 Auksion: ${JANG.AUK[i].n}. ${S.R.name} ham olmoqchi.`);TAB='r'}
  const h=hodisa();N0.push(...h.N0);return{fx:[p+h.fx[0],mj+h.fx[1],q+h.fx[2]],o,N0}}
 /* ---------- XODIM HODISALARI VA AKSIYA ----------
  C.by=[tartib, pul, necha oy kutadi, savdolashildimi] taklif, C.bi=[tartib, pul, qolgan oy] bajarilayotgan buyurtma
@@ -4378,7 +4386,7 @@ function bizHTML(md){const C=S.C,I=C.inv,pu=purse(md);
 /* bosh menyudagi bog'lanish */
 const bindPul=(el,md,again)=>el.querySelectorAll('[data-d]').forEach(b=>b.onclick=()=>{play$('tap');const[a,k]=b.dataset.d.split(':');({ak:aksiya,by:buyurtma,kp:kampaniya,og:ogri,bh:bahona,mu:(z,m,g)=>person('t'+S.C.staff.findIndex(x=>x[0]===S.C.mu[0]),m,g)})[a](k,md,again)});
 const xAyb=x=>x[7]>0||x[3]<25&&!x[4];
-const diq=()=>{const C=S.C,o=oy(),left=(S.st[0]+C.fr)/Math.max(.01,-o.net);return{p:!!C.by,x:!!(C.og||C.bh||C.mu)||C.staff.some(xAyb)||S.st[1]>capM()*1.1,r:rkHit()>=3,e:C.qz>0||S.ph!=='s'&&o.net<-.5&&left<4}};
+const diq=()=>{const C=S.C,o=oy(),left=(S.st[0]+C.fr)/Math.max(.01,-o.net);return{p:!!C.by,x:!!(C.og||C.bh||C.mu)||C.staff.some(xAyb)||S.st[1]>capM()*1.1,r:rkHit()>=3||!!C.je,e:C.qz>0||S.ph!=='s'&&o.net<-.5&&left<4}};
 const yon=v=>v?' yon':'';
 const BOL=[['p','foiz','Aksiya'],['x','xodim','Xodimlar'],['r','rek','Reklama'],['h','ham','Hamkorlar'],['e','xar','Xarajatlar'],['b','biz','Biznes']];
 const card=(attr,ic,n,tag,sub,cls='')=>`<button class="cd ${cls}" ${attr}><span class="ci">${TZ.ik(ic)}</span><b>${n}</b><span class="cs">${sub}</span><span class="ct">${tag}</span></button>`;
@@ -4391,7 +4399,7 @@ const zMap=()=>{const C=S.C,V=v=>v>0?['var(--y)','#111','siz']:v<0?[S.R.color,'#
 function warHTML(md){const C=S.C,a=adPow(C.ads),b=adPow(C.rk),h=rkHit(),z=znS(C),n=C.zn.filter(v=>v>0).length,bo=Math.min(3,C.jw||0);
  return`<div class="war${yon(h>=3)}"><h3>⚔ Shahar uchun reklama urushi</h3>${zMap()}
  ${C.rk.length?`<div class="wb" style="--rv:${S.R.color}" role="img" aria-label="Reklama kuchi"><i style="width:${Math.round(100*a/(a+b))}%"></i></div>`:''}
- <p>${n>4?'<b>Shahar sizniki!</b> ':''}Hududlar har oy <b>${z>0?'+':z<0?'−':''}${Math.abs(z)} mijoz</b> beradi.${h?` Uning reklamasi esa <b>${h} ta</b> olib ketyapti.`:C.rk.length?' Reklamangiz unikidan kuchli.':''}${bo?`<br>🔥 Ketma-ket ${C.jw} g‘alaba: ehtimol +${bo*4}%`:''}</p>${C.rk.map((x,i)=>`<button data-w="${i}"><small>${JANG.ZN[x[4]].n} · ${TZ.REK[x[0]].n} · yana ${x[1]} oy</small><br>${qT(JD(x).u)}<br><u>Javob beraman</u></button>`).join('')}</div>`}
+ <p>${n>4?'<b>Shahar sizniki!</b> ':''}Hududlar har oy <b>${z>0?'+':z<0?'−':''}${Math.abs(z)} mijoz</b> beradi.${h?` Uning reklamasi esa <b>${h} ta</b> olib ketyapti.`:C.rk.length?' Reklamangiz unikidan kuchli.':''}${bo?`<br>🔥 Ketma-ket ${C.jw} g‘alaba: ehtimol +${bo*4}%`:''}</p>${C.rk.map((x,i)=>`<button data-w="${i}"><small>${JANG.ZN[x[4]].n} · ${TZ.REK[x[0]].n} · yana ${x[1]} oy</small><br>${qT(JD(x).u)}<br><u>Javob beraman</u></button>`).join('')}${C.je?`<button class="yon" data-je="1"><small>${JANG.ZN[(C.je[0]==='a'?JANG.AUD:JANG.AUK)[C.je[1]].z].n} · yana ${C.je[2]} oy</small><br>${C.je[0]==='a'?'🎯 Bu yerda kimga gapiryapmiz?':`🔨 Auksion: ${JANG.AUK[C.je[1]].n}`}<br><u>${C.je[0]==='a'?'Reklama tanlayman':'Savdoga kiraman'}</u></button>`:''}</div>`}
 /* ---------- REKLAMA JANGI ---------- raqib reklamasi C.rk=[kanal, oy, qaysi yozuv, javob berilgan oy].
  C.kk: keyingi kampaniya mumkin bo'lgan oy, C.kt: oxirgi kampaniya usuli, C.oz: raqib o'ch olmoqchi */
 const rN=t=>t.replace(/\{r\}/g,S.R.name).replace(/\{s\}/g,S.b.name),JD=x=>{const L=JANG.JAV[x[0]]||JANG.JAV.varaqa;return L[(x[2]||0)%L.length]};
@@ -4417,6 +4425,20 @@ function jangR(w,md,again,n,tx,fx0,ok){const top0=tx+fx0;const q0=n<4&&Math.rand
   if(j==='s'){w.ov.remove();again();return}const[t,v]=O[+j];
   if(Math.random()*100<ch(v)){qosh(0,m,q);rqz(0,-m,-1);play$('gain');buzz('up');again();return jangR(w,md,again,n+1,taxta(Q[0],t),urT(m,q,-m),'Odamlar sizning tomoningizda.')}
   qosh(0,-m,-q);S.C.jw=0;rqz(0,Math.round(m/2),1);S.gq='Reklama urushimi? Men tayyorman!';play$('loss');buzz('down');again();w.draw(taxta(Q[0],t)+urT(-m,-q,Math.round(m/2))+'<button class="next" style="animation:none">Davom etish</button>','Oshirib yubordingiz',v<0?'Hazil haqoratga aylandi. Odamlar unga achindi.':'Shahar bu tortishuvdan charchadi.').querySelector('.next').onclick=()=>w.ov.remove()})}
+/* KIMGA GAPIRYAPMIZ: odamlar ta'rifiga mos reklamani topish. Tasodif yo'q, noto'g'ri tanlansa, to'g'risi ham tushuntiriladi */
+function audJang(md,again){const C=S.C;if(!C.je)return;const A=JANG.AUD[C.je[1]],Z=JANG.ZN[A.z],w=oyna(md,'target',`${Z.n}: kimga gapiryapmiz?`,A.p),O=shuffle([0,1,2]);
+ onJ(w.draw(O.map(z=>`<button class="jb" data-j="${z}" ${purse(md)<3?'disabled':''}><b>${A.o[z][0]}</b></button>`).join('')+`<p class="full" style="margin-top:9px">Joy narxi 3 mln. Faqat bittasini tanlaysiz.</p>`),j=>{if(!C.je||!pay(md,3))return;C.je=0;const o=A.o[+j],T=A.o.find(x=>x[1]===2);let f,zt='';
+  if(o[1]===2){f=[11,2,-7];zt=jWin(A.z)}else if(o[1]===1)f=[4,0,0];else{f=[0,-2,0];C.jw=0}
+  qosh(0,f[0],f[1]);if(f[2])rqz(0,f[2],0);play$(o[1]?'gain':'loss');buzz(o[1]>1?'up':'down');again();
+  w.draw(`<p class="sbq" style="margin-top:0"><b>${o[0]}</b><br>${o[2]}</p>${o[1]<2?`<p class="sbq">💡 Kuchlirog‘i: <b>${T[0]}</b>. ${T[2]}</p>`:''}${zt}${urT(...f)}<button class="next" style="animation:none">Davom etish</button>`,['Odamni o‘qimadingiz','Yarim yo‘lda','Aynan o‘sha odamga aytdingiz!'][o[1]],A.p).querySelector('.next').onclick=()=>w.ov.remove()})}
+/* AUKSION: raqibning yashirin chegarasi bor, yuzidan taxmin qilinadi. Yutqazgan ham yutishi mumkin: raqib ortiqcha to'lab qo'ysa */
+function auksion(md,again){const C=S.C;if(!C.je)return;const E=C.je,A=JANG.AUK[E[1]],adl=Math.round(A.v*.6),w=oyna(md,'bilbord',A.n,`${A.d}. Olgan ${A.v} ta mijoz va ${JANG.ZN[A.z].g} oladi.`);
+ const tug=(h,t,s,ok)=>{play$(ok?'gain':'loss');buzz(ok?'up':'down');again();w.draw(h+'<button class="next" style="animation:none">Davom etish</button>',t,s).querySelector('.next').onclick=()=>w.ov.remove()};
+ const yut=b=>{if(!pay(md,b))return;C.je=0;const zt=jWin(A.z);qosh(0,A.v,1);rqz(0,-5,0);S.gq='Bu… bu bo‘lishi mumkin emas!';tug(zt+urT(A.v,1,-5),b>adl+2?'Joy sizniki, lekin qimmat':'Joy sizniki!',b>adl+2?`${b} mln to‘ladingiz, bu joyning adolatli narxi esa ${adl} mln atrofida edi. Marketingda buni “g‘olibning la’nati” deyishadi.`:`${b} mln, yaxshi narx. ${S.R.name} qalamini sindirib, chiqib ketdi.`,1)};
+ const chiq=()=>{const n=E[4],q=n>adl+1;C.je=0;C.zn[A.z]=-1;rqz(-Math.round(n*(q?1:.5)),q?3:Math.round(A.v*.5),q?-1:0);if(!q)C.jw=0;tug(urT(0,0,q?3:Math.round(A.v*.5)),q?'Ustalik bilan chiqdingiz':'Joy unga ketdi',q?`U ${n} mln to‘ladi, joy esa ${adl} mln turardi. Kassasi bo‘shab qoldi. Ba'zan eng yaxshi savdo qilinmagani.`:`${n} mln ga oldi, bu yaxshi narx. Keyingi safar dadilroq bo‘ling.`,q)};
+ const draw=()=>{const n=E[4],k=n/E[3],Y=JANG.YUZ[k<.55?0:k<.85?1:2],pu=purse(md);
+  onJ(w.draw(`<div class="dg"><div><small>${S.R.name} aytdi</small><b>${n} mln</b></div><div><small>Yutsangiz</small><b>+${A.v} mijoz</b></div></div><p class="sbq">👀 ${Y[n%Y.length]}</p>${jb('1',`${n+1} mln beraman`,'Sekin oshirish',pu<n+1)}${jb('3',`${n+3} mln beraman`,'Cho‘chitish: u birdan chekinishi mumkin',pu<n+3)}${jb('x','Voz kechaman',`Joy ${n} mln ga unga qoladi`)}`),j=>{
+   if(j==='x')return chiq();const b=n+ +j;if(pu<b)return;if(b>=E[3]||j==='3'&&Math.random()<.3)return yut(b);E[4]=b+1;play$('tap');buzz('tap');again();draw()})};draw()}
 /* o'zimiz boshlaydigan kampaniyalar */
 const kpP=K=>{const w=(K.w||{})[S.R.type.id]||0;return foiz(usP(K.ty)+jBo()+w*16-(S.C.kt===K.ty?22:0)-(S.C.year>2?5:0))};
 function kampHTML(md){const C=S.C,pu=purse(md),W=(C.kk||0)>mi();
@@ -4524,7 +4546,7 @@ function binoView(grow){if(!window.City||!City.show)return;const n=S.C.qv,cp=t=>
 document.addEventListener('click',e=>{const t=e.target.closest&&e.target.closest('.dtag.me');if(t&&S&&!S.busy&&!document.querySelector('.ov')){play$('tap');binoView(0)}});
 const bindBuy=(el,md,again)=>{const bvb=el.querySelector('#bv');if(bvb)bvb.onclick=()=>{play$('tap');binoView(0)};el.querySelectorAll('[data-buy]').forEach(b=>b.onclick=()=>buy(b.dataset.buy,md,again));
  el.querySelectorAll('[data-tab]').forEach(b=>b.onclick=()=>{TAB=b.dataset.tab;play$('tap');again();const o=document.querySelector('.ovb.mg');if(o)o.scrollTop=0});
- el.querySelectorAll('[data-r]').forEach(b=>b.onclick=()=>{play$('tap');detail('r',b.dataset.r,md,again)});el.querySelectorAll('[data-w]').forEach(b=>b.onclick=()=>{play$('tap');javob(+b.dataset.w,md,again)});el.querySelectorAll('[data-m]').forEach(b=>b.onclick=()=>{play$('tap');detail('m',b.dataset.m,md,again)});
+ el.querySelectorAll('[data-r]').forEach(b=>b.onclick=()=>{play$('tap');detail('r',b.dataset.r,md,again)});el.querySelectorAll('[data-je]').forEach(b=>b.onclick=()=>{play$('tap');(S.C.je[0]==='a'?audJang:auksion)(md,again)});el.querySelectorAll('[data-w]').forEach(b=>b.onclick=()=>{play$('tap');javob(+b.dataset.w,md,again)});el.querySelectorAll('[data-m]').forEach(b=>b.onclick=()=>{play$('tap');detail('m',b.dataset.m,md,again)});
  el.querySelectorAll('[data-x]').forEach(b=>b.onclick=()=>{const k=b.dataset.x[0],i=+b.dataset.x[1],X=TZ.XAR[k];if(S.C.xr[k]===i||X.c&&!pay(md,X.c))return;S.C.xr[k]=i;play$('tap');again()});
  el.querySelectorAll('.mks [data-p]').forEach(b=>b.onclick=()=>{play$('tap');person(b.dataset.p,md,again)});bindPul(el,md,again);office(el,md,again)};
 function manage(){if(NEWB){NEWB=false;try{localStorage.setItem('bs_mng','1')}catch(e){}}
@@ -4617,7 +4639,7 @@ const adPow=L=>L.reduce((a,x)=>{const r=TZ.REK[x[0]];return a+(r.b?6:(r.m[0]+r.m
 const rkHit=()=>{const C=S.C;if(!C.rk.length)return 0;const d=adPow(C.rk)-adPow(C.ads);return d<=0?0:Math.min(7,Math.max(1,Math.round(d*(S.st[2]>=70?.3:.5))))};
 /* oxirgi 14 ta yozuv qaytarilmaydi */
 const JX=k=>{const C=S.C,L=(JANG.JAV[k]||JANG.JAV.varaqa).map((x,i)=>i),u=C.jl||(C.jl=[]),f=L.filter(i=>!u.includes(k+i)),P=f.length?f:L,i=P[Math.floor(Math.random()*P.length)];C.jl=[k+i,...u].slice(0,14);return i};
-function rkBuy(war){const C=S.C,R=S.R;if(C.rk.length>1)return'';const mine=C.ads.map(x=>x[0]).filter(k=>k!=='sms'&&!C.rk.some(y=>y[0]===k)),K=Object.keys(TZ.REK).filter(k=>k!=='sms'&&!C.rk.some(y=>y[0]===k)&&TZ.REK[k].c<=R.st[0]*.35),k=war&&mine.length&&Math.random()<.6?shuffle(mine)[0]:shuffle(K)[0];
+function rkBuy(war){const C=S.C,R=S.R;if(C.rk.length>1)return'';const mine=C.ads.map(x=>x[0]).filter(k=>k!=='sms'&&!C.rk.some(y=>y[0]===k)),K=Object.keys(TZ.REK).filter(k=>!C.rk.some(y=>y[0]===k)&&TZ.REK[k].c<=R.st[0]*.35),k=war&&mine.length&&Math.random()<.6?shuffle(mine)[0]:shuffle(K)[0];
  if(!k)return'';C.rk.push([k,Math.min(3,TZ.REK[k].o+1),JX(k),0,znA(C)]);R.st[0]=Math.max(5,R.st[0]-Math.round(TZ.REK[k].c*.3));return k}
 function rivalTurn(opt){
  const R=S.R,prev=S.st.slice(),net=scF(S.d),low=(opt.t+' '+(opt.tool||'')).toLowerCase();
@@ -4650,7 +4672,7 @@ function play(){
  app.classList.add('g');S.ts=Date.now();
  const n=S.seq[S.step];setX(n.xn);markSeen(n);
  const isC=/^(Oqibat|Ogohlantirish):/.test(n.s);const txt=strip(fill(n.s,S.b));
- app.innerHTML=head()+`<div class="card${isC?' warn':''}${n.ev?' evc':''}${n.y?' rvc':''}"${n.y?` style="--rv:${S.R.color}"`:''}>${n.y?`<span class="alert hj">⚔ ${S.R.name} hujum qildi</span>`:''}${isC?`<span class="alert">⚠ ${n.s.startsWith('Ogoh')?'Ogohlantirish':'Oqibat'}</span>`:''}${n.ev?'<span class="alert ev">⚡ Kutilmagan hodisa</span>':''}<h2>${txt}</h2>
+ app.innerHTML=head()+`<div class="card${isC?' warn':''}${n.ev?' evc':''}${n.y?' rvc':''}"${n.y?` style="--rv:${S.R.color}"`:''}>${n.y?`<span class="alert hj">⚔ ${S.R.name} hujum qildi</span>`:''}${isC?`<span class="alert">⚠ ${n.s.startsWith('Ogoh')?'Ogohlantirish':'Oqibat'}</span>`:''}${n.dv?'<span class="alert ev">▶ Hikoya davomi</span>':''}${n.ev?'<span class="alert ev">⚡ Kutilmagan hodisa</span>':''}<h2>${txt}</h2>
  <div class="opts">${(S.cur=n.o.slice(),S.shown=pickOpts(n)).map(i=>`<button class="opt" data-i="${i}">${fill(S.cur[i][0],S.b)}</button>`).join('')}</div>${S.C.hint>0?`<button class="ghost sm" id="hint" style="margin-top:9px;width:100%">🔍 Bitta xato javobni o‘chirish · ${S.C.hint} ta qoldi</button>`:''}</div>`;
  {const h=document.getElementById('hint');if(h)h.onclick=()=>{if(S.busy)return;const z=S.cur.map((o,i)=>[scF(adj(o,S.st).fx),i]).sort((a,b)=>a[0]-b[0]).map(x=>x[1]).find(i=>app.querySelector(`[data-i="${i}"]`)),L=app.querySelectorAll('[data-i]');if(L.length<3)return;app.querySelector(`[data-i="${z}"]`).remove();S.C.hint--;save('q');h.remove();play$('gain')}}
  fitScreen();
@@ -4752,8 +4774,8 @@ function choose(i){
  {const net=fx[0]*2+fx[1]/5+fx[2]/2;AN.q(strip(fill(n.s,S.b)),v||(net>3?'good':net<-3?'bad':'mid'),tool,fill(t,S.b))}
  let warn='';
  if(S.step<N-1){
-  let ins=null;const prevIns=S.seq[S.step]&&S.seq[S.step].ins,cap=(S.nIns||0)>=3||prevIns;
-  if(!cap&&!delayed&&(v==='bad'&&Math.random()<0.75||(v==='mid'&&Math.random()<0.25))){const k=CLS2(tool,t);const opts=CONSEQ[k].filter(x=>!S.usedC.has(x));if(opts.length){ins=pickNew(opts);S.usedC.add(ins);warn='Bu qaror yangi vaziyatni keltirib chiqardi. Keyingi qadamda uning davomi bilan ishlaysiz.'}}
+  let ins=S.cur[i].nx&&window.CHN&&CHN[S.cur[i].nx]||null;if(ins){S.nIns=(S.nIns||0)-1;warn='Bu hikoyaning davomi bor: keyingi vaziyat shu qaroringizdan boshlanadi.'}const prevIns=S.seq[S.step]&&S.seq[S.step].ins,cap=(S.nIns||0)>=3||prevIns;
+  if(!ins&&!cap&&!delayed&&(v==='bad'&&Math.random()<0.75||(v==='mid'&&Math.random()<0.25))){const k=CLS2(tool,t);const opts=CONSEQ[k].filter(x=>!S.usedC.has(x));if(opts.length){ins=pickNew(opts);S.usedC.add(ins);warn='Bu qaror yangi vaziyatni keltirib chiqardi. Keyingi qadamda uning davomi bilan ishlaysiz.'}}
   if(!cap&&!ins&&v==='good'&&!S.usedG.size&&Math.random()<0.3){const gs=GROW.filter(x=>!S.usedG.has(x));if(gs.length){ins=pickNew(gs);S.usedG.add(ins);warn='Bu qaror yangi vaziyatni keltirib chiqardi. Keyingi qadamda uning davomi bilan ishlaysiz.'}}
   if(!ins&&!cap&&window.EVENTS&&S.step>=1&&S.step<=N-3&&(S.nEv||0)<2&&Math.random()<(S.nEv?0.25:0.5)){const used=S.usedE||(S.usedE=new Set());const ok=EVENTS.filter(e=>!used.has(e.id)&&(!e.k||e.k.includes(S.c.k))&&e.w(S.st[0],S.st[1],S.st[2],S.step));if(ok.length){const mk=ok.filter(isMk);ins=pickNew(mk.length&&Math.random()<.8?mk:ok);used.add(ins.id);S.nEv=(S.nEv||0)+1}}
   if(!ins&&!prevIns&&S.step<=N-2&&(S.nJ||0)<1&&!(S.seq[S.step+1]||{}).y&&Math.random()<.25){const j=jamoaPick();if(j){ins=j;S.nJ=(S.nJ||0)+1;S.nIns=(S.nIns||0)-1}}
@@ -4903,7 +4925,7 @@ home();cloudLoad();
 }
 </script>
 <script>
-const BUILD='r7';
+const BUILD='r8';
 (function(){try{const s=document.createElement('script');s.type='module';s.src='city.js?v='+BUILD;document.body.appendChild(s);
 fetch(location.pathname+'?chk='+Date.now(),{cache:'no-store'}).then(r=>r.text()).then(h=>{const m=h.match(/const BUILD='(\w+)'/);
  if(m&&m[1]!==BUILD){let k='bs_rl_'+m[1];if(!sessionStorage.getItem(k)){sessionStorage.setItem(k,1);location.replace(location.pathname+'?v='+m[1]+location.hash)}}}).catch(()=>{})}catch(e){}})();
