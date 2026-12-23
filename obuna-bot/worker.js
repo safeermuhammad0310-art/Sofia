@@ -182,6 +182,7 @@ async function Bot(env, token) {
   const YORDAM = "🛠 <b>Admin buyruqlari</b>\n\n" +
     "/hisobot — qisqa hisobot: sonlar, muddati yaqinlar, to‘lamaganlar, tushum\n" +
     "/royxat — faollar, sinovdagilar, to‘lamaganlar ro‘yxatlari\n" +
+    "/eslatma — kimga nima eslatilgani va natijasi\n" +
     "/korish — obunachi ko‘radigan xabarlar va karta raqami\n" +
     "/qosh ID 2027-01-15 — eski obunachini qo‘shish (shu sanagacha to‘lagan)\n" +
     "/chiqar ID — obunachini kanaldan chiqarish\n\n" +
@@ -319,6 +320,7 @@ async function Bot(env, token) {
     const base = inCh && r.end && r.end > t ? r.end : t;
     Object.assign(r, { holat: "faol", last_pay: t, end: base + KUN * DAY, reminded: false });
     delete r.qayt;
+    const e2 = (st.esl2 || []).findLast((x) => x.id === String(uid) && x.k === "chiq"); if (e2) e2.tol = t;
     st.payments.push({ t, id: String(uid), name: r.name, sum: NARX });
     st.payments = st.payments.slice(-500);
     if (inCh) await send(uid, "✅ To‘lov qabul qilindi! Obunangiz <b>" + fmt(r.end) + "</b> gacha uzaytirildi.");
@@ -336,6 +338,29 @@ async function Bot(env, token) {
     return st.esl;
   }
   function eslBelgi(uid, k) { const e = eslJurnal().findLast((x) => x.id === String(uid)); if (e && !e.tol) { e[k] = now(); if (k === "tol") delete e.chiq; } }
+  function jurnal(k, uid, y) { (st.esl2 = st.esl2 || []).push({ t: now(), id: String(uid), k, ok: y && y.ok ? 1 : 0 }); st.esl2 = st.esl2.slice(-1000); }
+  function eslatmalar() {
+    const dan = now() - 30 * DAY, o = { m1: [], m1t: 0, m1k: 0, m1c: 0, m2: [], m2t: 0, m2b: 0, m2n: 0, m3: [], m3i: 0, m3b: 0, m3n: 0 };
+    const ism = (id, belgi) => { const r = st.users[id] || {}; return belgi + " " + esc(r.name || "—") + (r.username ? " @" + esc(r.username) : "") + " — ID <code>" + id + "</code>"; };
+    for (const e of eslJurnal()) if (e.t > dan) { e.tol ? o.m1t++ : e.chiq ? o.m1c++ : o.m1k++; o.m1.push(ism(e.id, e.tol ? "✅" : e.chiq ? "🚪" : "⏳")); }
+    for (const e of st.esl2 || []) if (e.t > dan) {
+      if (e.k === "chiq") { e.tol ? o.m2t++ : e.ok || o.m2b++; o.m2.push(ism(e.id, e.tol ? "✅" : e.ok ? "⏳" : "🚫")); }
+      else { const i = kan[e.id] && kan[e.id][0]; i ? o.m3i++ : e.ok || o.m3b++; o.m3.push(ism(e.id, i ? "✅" : e.ok ? "⏳" : "🚫")); }
+    }
+    for (const [id, r] of Object.entries(st.users)) { if (qaytKerak(id, r)) o.m2n++; if (taklifKerak(id, r)) o.m3n++; }
+    return o;
+  }
+  const qaytKerak = (id, r) => r.holat === "chiqarildi" && !r.qayt && r.end && now() - r.end >= DAY && kan[id] && !kan[id][0];
+  const taklifKerak = (id, r) => r.holat === "sinov" && !r.taklif && r.end < TAKLIF_CHEGARA && r.end - now() > 2 * 3600 && kan[id] && !kan[id][0];
+  function eslHisobot() {
+    const o = eslatmalar(), n = (x) => "<b>" + x + "</b>";
+    return send(ADMIN(), "🔔 <b>Eslatmalar</b> (oxirgi 30 kun)\n\n" +
+      "⏰ <b>To‘lovga oz qolgani eslatildi: " + o.m1.length + "</b>\n   ✅ to‘ladi: " + n(o.m1t) + "\n   ⏳ kutilmoqda: " + n(o.m1k) + "\n   🚪 to‘lamay chiqdi: " + n(o.m1c) + "\n\n" +
+      "🚪 <b>Chiqarilgani eslatildi: " + o.m2.length + "</b>\n   ✅ to‘lab qaytdi: " + n(o.m2t) + "\n   ⏳ hali to‘lamagan: " + n(o.m2.length - o.m2t - o.m2b) + "\n   🚫 yetib bormadi: " + n(o.m2b) + "\n   🕙 navbatda: " + n(o.m2n) + "\n\n" +
+      "📢 <b>Kanalga kirish havolasi yuborildi: " + o.m3.length + "</b>\n   ✅ kanalga kirdi: " + n(o.m3i) + "\n   ⏳ hali kirmagan: " + n(o.m3.length - o.m3i - o.m3b) + "\n   🚫 yetib bormadi: " + n(o.m3b) + "\n   🕙 navbatda: " + n(o.m3n) +
+      (o.m2n || o.m3n ? "\n\n<i>Navbatdagilarga 10:00–20:00 orasida yuboriladi.</i>" : "") + "\n\nIsmlarni ko‘rish 👇",
+      { reply_markup: { inline_keyboard: [[{ text: "⏰ Oz qolganlar (" + o.m1.length + ")", callback_data: "r:m1" }], [{ text: "🚪 Chiqarilganlar (" + o.m2.length + ")", callback_data: "r:m2" }], [{ text: "📢 Havola olganlar (" + o.m3.length + ")", callback_data: "r:m3" }]] } });
+  }
   function guruhlar() {
     const t = now(), g = { faol: [], yaqin: [], esl: [], qarz: [], sinov: [], chiq: [] };
     for (const [id, r] of Object.entries(st.users)) {
@@ -398,7 +423,7 @@ async function Bot(env, token) {
     const g = guruhlar(), z = solishtir(), n = CH() ? await kanalSoni() : {};
     return { qoldi: tekshirilmagan(600).length, kanalda: n.jami, admin: n.admin, botda: { faol: g.faol.length, sinov: g.sinov.length }, amalda: { faol: z.faol, sinov: z.sinov }, kanaldaYoq: z.yoq.length, ortiqcha: z.ortiqcha.length };
   }
-  const ROYXAT_NOMI = { faol: "✅ Faollar", sinov: "🎁 Sinovdagilar", yaqin: "⏰ Muddati yaqinlar", esl: "🔔 Eslatilganlar", qarz: "🔴 To‘lamaganlar", chiq: "🚪 Chiqarilganlar", yoq: "🚶 Kanalda yo‘qlar", ort: "❗ Muddatsiz, kanalda" };
+  const ROYXAT_NOMI = { faol: "✅ Faollar", sinov: "🎁 Sinovdagilar", yaqin: "⏰ Muddati yaqinlar", esl: "🔔 Eslatilganlar", qarz: "🔴 To‘lamaganlar", chiq: "🚪 Chiqarilganlar", m1: "⏰ To‘lovga oz qolgani eslatilgan", m2: "🚪 Chiqarilgani eslatilgan", m3: "📢 Kanalga havola yuborilgan", yoq: "🚶 Kanalda yo‘qlar", ort: "❗ Muddatsiz, kanalda" };
   const hammasi = () => { const z = solishtir(); return Object.assign(guruhlar(), { yoq: z.yoq, ort: z.ortiqcha }); };
   function royxatMenyu() {
     const g = hammasi();
@@ -406,19 +431,19 @@ async function Bot(env, token) {
     return send(ADMIN(), "📋 Qaysi ro‘yxatni ko‘rsatay?", { reply_markup: { inline_keyboard: [[b("faol"), b("sinov")], [b("yaqin"), b("esl")], [b("qarz"), b("chiq")], [b("yoq"), b("ort")]] } });
   }
   function royxat(k) {
-    const g = hammasi();
+    const g = /^m\d$/.test(k) ? eslatmalar() : hammasi();
     if (!g[k]) return;
     return send(ADMIN(), "<b>" + ROYXAT_NOMI[k] + " (" + g[k].length + "):</b>\n\n" + (g[k].join("\n") || "Hozircha hech kim yo‘q."));
   }
-  const TUGMALAR = { "📊 Hisobot": "/hisobot", "📋 Ro‘yxatlar": "/royxat", "👀 Obunachi nima ko‘radi": "/korish", "❓ Yordam": "/yordam" };
-  const KLAVIATURA = { keyboard: [[{ text: "📊 Hisobot" }, { text: "📋 Ro‘yxatlar" }], [{ text: "👀 Obunachi nima ko‘radi" }, { text: "❓ Yordam" }]], resize_keyboard: true, is_persistent: true };
+  const TUGMALAR = { "📊 Hisobot": "/hisobot", "📋 Ro‘yxatlar": "/royxat", "🔔 Eslatmalar": "/eslatma", "👀 Obunachi nima ko‘radi": "/korish", "❓ Yordam": "/yordam" };
+  const KLAVIATURA = { keyboard: [[{ text: "📊 Hisobot" }, { text: "🔔 Eslatmalar" }], [{ text: "📋 Ro‘yxatlar" }, { text: "❓ Yordam" }], [{ text: "👀 Obunachi nima ko‘radi" }]], resize_keyboard: true, is_persistent: true };
   async function adminMenyu() {
-    if (st.menyu === 3) return;
+    if (st.menyu === 4) return;
     await call("setMyCommands", { scope: { type: "chat", chat_id: ADMIN() }, commands: [
-      { command: "hisobot", description: "Qisqa hisobot" }, { command: "royxat", description: "Ro‘yxatlar" }, { command: "korish", description: "Obunachi nima ko‘radi" },
+      { command: "hisobot", description: "Qisqa hisobot" }, { command: "royxat", description: "Ro‘yxatlar" }, { command: "eslatma", description: "Eslatmalar hisoboti" }, { command: "korish", description: "Obunachi nima ko‘radi" },
       { command: "qosh", description: "Eski obunachini qo‘shish: /qosh ID 2027-01-15" }, { command: "chiqar", description: "Chiqarish: /chiqar ID" } ] });
-    st.menyu = 3;
-    await send(ADMIN(), "👇 Pastda tugmalar paydo bo‘ldi — endi buyruqlarni yozish shart emas.", { reply_markup: KLAVIATURA });
+    st.menyu = 4;
+    await send(ADMIN(), "👇 Pastdagi tugmalar yangilandi: 🔔 Eslatmalar qo‘shildi.", { reply_markup: KLAVIATURA });
   }
   async function onAdmin(m, t0) {
     await adminMenyu();
@@ -427,6 +452,7 @@ async function Bot(env, token) {
     const a = t.split(/\s+/).filter(Boolean), chat = m.chat.id;
     if (a[0] === "/hisobot") return send(chat, await hisobot());
     if (a[0] === "/royxat") return royxatMenyu();
+    if (a[0] === "/eslatma") { await kanalTekshir(30, 3600); return eslHisobot(); }
     if (a[0] === "/oyin") return oyinYubor(chat);
     if (a[0] === "/faol") { const g = guruhlar(); return send(chat, "✅ <b>Faol obunachilar (" + g.faol.length + "):</b>\n" + (g.faol.join("\n") || "—")); }
     if (a[0] === "/sinov") { const g = guruhlar(); return send(chat, "🎁 <b>Bepul sinovda (" + g.sinov.length + "):</b>\n" + (g.sinov.join("\n") || "—")); }
@@ -555,8 +581,9 @@ async function Bot(env, token) {
         r.holat = "chiqarildi"; ish++;
         eslBelgi(uid, "chiq");
         r.qayt = t; // quyidagi xabarning o'zi bir martalik eslatma
-        await send(uid, (was === "sinov" ? "Bepul sinov tugadi" : "Obunangiz muddati tugadi") +
+        const kx = await send(uid, (was === "sinov" ? "Bepul sinov tugadi" : "Obunangiz muddati tugadi") +
           " va kanaldan chiqarildingiz. To‘lov qilsangiz, sizni kanalga qaytaramiz.\n\n" + tolov("Kanalga qaytish"));
+        jurnal("chiq", uid, kx);
         rep.push("🚪 Chiqarildi: " + esc(r.name));
       }
     }
@@ -565,7 +592,7 @@ async function Bot(env, token) {
     let qayt = 0, taklif = 0;
     // Bir martalik taklif: 24.12.2026 gacha sinov boshlab, kanalga kirmay qolganlar (egasi 24.12.2026 da so'ragan). Muddati yaqinlar birinchi.
     if (soat >= 10 && soat < 20) {
-      const navbat = Object.entries(st.users).filter(([id, r]) => r.holat === "sinov" && !r.taklif && r.end < TAKLIF_CHEGARA && r.end - t > 2 * 3600 && kan[id] && !kan[id][0]).sort((a, b) => a[1].end - b[1].end);
+      const navbat = Object.entries(st.users).filter(([id, r]) => taklifKerak(id, r)).sort((a, b) => a[1].end - b[1].end);
       for (const [uid, r] of navbat) {
         if (chaq > 40) break;
         if (await kanalda(uid)) continue;
@@ -574,18 +601,18 @@ async function Bot(env, token) {
         const y = await send(uid, "👋 Assalomu alaykum!\n\nBepul sinovingiz hali ochiq: <b>" + fmt(r.end) + "</b> gacha. Lekin hozir kanalda emassiz.\n\nMana kanalga kirish havolangiz (faqat siz uchun). Kirsangiz, o‘yin ham to‘liq ochiladi 👇",
           { reply_markup: { inline_keyboard: [[{ text: "📢 Kanalga kirish", url: link }]] } });
         if (y && !y.ok && ![400, 403].includes(y.error_code)) break;
-        r.taklif = t;
+        r.taklif = t; jurnal("kanal", uid, y);
         if (y && y.ok) taklif++;
       }
     }
     if (taklif) rep.push("📢 Kanalga kirmaganlarga havola yuborildi: " + taklif + " ta");
     if (soat >= 10 && soat < 20) for (const [uid, r] of Object.entries(st.users)) {
       if (ish >= 10 || chaq > 42) break;
-      if (r.holat !== "chiqarildi" || r.qayt || !r.end || t - r.end < DAY || !kan[uid] || kan[uid][0]) continue;
+      if (!qaytKerak(uid, r)) continue;
       const y = await send(uid, QAYT());
       ish++;
       if (y && !y.ok && ![400, 403].includes(y.error_code)) continue; // vaqtinchalik xato: keyin qayta urinadi
-      r.qayt = t;
+      r.qayt = t; jurnal("chiq", uid, y);
       if (y && y.ok) qayt++;
     }
     if (qayt) rep.push("🔔 Chiqarilganlarga to‘lov eslatildi: " + qayt + " ta");
