@@ -34,6 +34,9 @@ const QOSHIMCHA_KUN = 2, SUHBAT_KUN = 14, XABAR_MAX = 20, TURTKI = 3 * 3600;
 
 export function Sabab(b) {
   const { st, send, call, esc, now, DAY, kan } = b;
+  // Egasining sinovi: st.sinab — yolg'on odam. Tugmalar haqiqiydek ishlaydi, lekin ro'yxat va hisobotga tushmaydi, 1 soatda o'chadi
+  const sinov = (id) => (String(id) === String(b.admin) && st.sinab && now() - st.sinab.t0 < 3600 ? st.sinab : null);
+  const odam = (id) => sinov(id) || st.users[id];
   const SAVOL = "Safir bilmoqchi: bepul sinovda <b>kanalga kirib ko‘rdingizmi?</b>\n\nRostini ayting, xafa bo‘lmaydi. O‘z so‘zingiz, taklif yoki shikoyatingizni ham yozsangiz bo‘ladi, ovozli xabar ham mumkin 👇";
   const MATN = (bosh) => (bosh ? bosh : "👋 Assalomu alaykum!") + "\n\n" + SAVOL;
   const tug = (L, k) => ({ inline_keyboard: L.map((a) => [{ text: J[a] || T[a], callback_data: "sb:" + (k || a) }]) });
@@ -50,7 +53,7 @@ export function Sabab(b) {
   const kim = (id, r) => "<b>" + esc(r.name || "—") + "</b>" + (r.username ? " @" + esc(r.username) : "") + "\nID: <code>" + id + "</code>";
   const nomi = (k) => J[k] || T[k] || ESKI[k] || k;
   const yol = (s) => [s.j].concat(s.a || []).filter(Boolean).map(nomi).join(" → ");
-  const xabarBer = (id, r, t) => send(b.admin, "🗣 " + kim(id, r) + "\n\n" + t + "\n\n<i>Javob berish uchun shu xabarga “Ответить” qilib yozing, bot unga yetkazadi.</i>");
+  const xabarBer = (id, r, t) => send(b.admin, "🗣 " + kim(id, r) + "\n\n" + t + "\n\n<i>Javob berish uchun shu xabarga “Ответить” qilib yozing, bot unga yetkazadi.</i>" + (sinov(id) ? "\n\n🧪 Bu sinov: odam javob berganda sizga shunday xabar keladi." : ""));
   const vaqtincha = (y) => y && !y.ok && ![400, 403].includes(y.error_code); // vaqtinchalik xato: keyin qayta yuboriladi
 
   async function sora(uid, r, bosh) {
@@ -72,6 +75,27 @@ export function Sabab(b) {
     return n;
   }
   const kanalda = (id) => !!(kan[id] && kan[id][0]);
+  const X = {
+    kirmadi: (uid, r, link) => send(uid, "🚪 Kanalni <b>" + b.fmt(r.end) + "</b> gacha ochib bergandim, lekin hali kirmadingiz.\n\nKirish uchun bitta tugma yetadi. Kirmoqchi bo‘lmasangiz, sababini ayting 👇",
+          { reply_markup: { inline_keyboard: [[{ text: "📢 Kanalga kirish", url: link }]].concat(tug(["n_havola", "n_vaqt", "n_yoq"]).inline_keyboard) } }),
+    tolamadi: (uid) => send(uid, "To‘lab qaytaman degandingiz, lekin chek kelmadi. Nima to‘xtatdi? 👇", variant(["t_karta", "d_pul", "d_ishon", "v_3", "v_7", "s_yoq"])),
+    keyin: (uid) => send(uid, "“Keyinroq to‘layman” degandingiz. " + S_KEYIN[0], variant(S_KEYIN[1])),
+  };
+  const Z = { bosh: "1. Bepul sinov tugadi", kir: "2. Yana 2 kun oldi, lekin kirmadi", tug0: "3. 2 kun tugadi, umuman kirmadi", tug1: "4. 2 kun tugadi, kirgan edi", tol: "5. “To‘lab qaytaman” dedi, to‘lamadi", key: "6. “Keyinroq to‘layman” degan edi" };
+  const sinabMenyu = () => send(b.admin, "🧪 <b>O‘zingiz bosib ko‘ring</b>\n\nQaysi holatdagi obunachi bo‘lib ko‘rasiz? Tugmalarni bosing, javob yozing: hammasi haqiqiydek ishlaydi. Obunachilarga hech narsa bormaydi, hisobotga ham qo‘shilmaydi.",
+    { reply_markup: { inline_keyboard: Object.entries(Z).map(([k, t]) => [{ text: t, callback_data: "sb:z_" + k }]).concat([[{ text: "✖️ Sinovni tugatish", callback_data: "sb:z_yop" }]]) } });
+  async function sinabBosh(id, k, ism) {
+    if (k === "menyu") return sinabMenyu();
+    if (k === "yop") { delete st.sinab; return send(id, "✅ Sinov tugadi."); }
+    if (!Z[k]) return;
+    const t = now(), s = { t, ok: 1, yoz: t }, r = (st.sinab = { t0: t, holat: "chiqarildi", end: t, name: ism || "Sinov", username: "", sab: s });
+    await send(id, "🧪 <b>" + Z[k] + "</b>\nOdam shuni ko‘radi 👇", { reply_markup: { inline_keyboard: [[{ text: "↩️ Boshqa holat", callback_data: "sb:z_menyu" }]] } });
+    if (k === "bosh") return send(id, MATN("Bepul sinov tugadi va kanaldan chiqarildingiz."), { reply_markup: TUGMALAR() });
+    if (k === "kir") { Object.assign(r, { holat: "sinov", end: t + QOSHIMCHA_KUN * DAY }); s.kun = 1; const link = await b.havola(id, "Sinov", 1); return link && X.kirmadi(id, r, link); }
+    if (k === "tug0" || k === "tug1") { s.kun = 1; if (k === "tug1") s.kir = t; return yakun(id, r, 1); }
+    return k === "tol" ? X.tolamadi(id) : X.keyin(id);
+  }
+  const sinovda = (id) => !!sinov(id);
   // Suhbatni oxiriga yetkazish (soatlik): 2 kun olib kirmaganlar, "to'layman" deb to'lamaganlar, kunini aytganlar. Har biri bir martadan.
   async function davom(joy) {
     const t = now(); let n = 0;
@@ -82,8 +106,7 @@ export function Sabab(b) {
       if (r.holat === "sinov" && s.kun && !s.kir && !s.tur && t - (s.kt || s.yoz || s.t) >= TURTKI && r.end - t > 3 * 3600) {
         if (await b.kanalda(uid)) { s.kir = t; continue; }
         const link = await b.havola(uid, "Qo'shimcha " + uid, 1); if (!link) break;
-        y = await send(uid, "🚪 Kanalni <b>" + b.fmt(r.end) + "</b> gacha ochib bergandim, lekin hali kirmadingiz.\n\nKirish uchun bitta tugma yetadi. Kirmoqchi bo‘lmasangiz, sababini ayting 👇",
-          { reply_markup: { inline_keyboard: [[{ text: "📢 Kanalga kirish", url: link }]].concat(tug(["n_havola", "n_vaqt", "n_yoq"]).inline_keyboard) } });
+        y = await X.kirmadi(uid, r, link);
         if (vaqtincha(y)) break; s.tur = t;
       } else if (r.holat !== "chiqarildi") continue;
       else if (s.va && t >= s.va) {
@@ -91,10 +114,10 @@ export function Sabab(b) {
         if (vaqtincha(y)) break; delete s.va; s.tv = t; delete s.ts;
       } else if (s.tv && !s.ts && t - s.tv >= DAY) {
         if (await b.chekBor(uid)) { s.ts = t; continue; }
-        y = await send(uid, "To‘lab qaytaman degandingiz, lekin chek kelmadi. Nima to‘xtatdi? 👇", variant(["t_karta", "d_pul", "d_ishon", "v_3", "v_7", "s_yoq"]));
+        y = await X.tolamadi(uid);
         if (vaqtincha(y)) break; s.ts = t;
       } else if (s.j === "keyin" && !(s.a && s.a.length) && !(s.x && s.x.length) && !s.ks && !s.tv) { // eski tugma: aniq javob emas edi
-        y = await send(uid, "“Keyinroq to‘layman” degandingiz. " + S_KEYIN[0], variant(S_KEYIN[1]));
+        y = await X.keyin(uid);
         if (vaqtincha(y)) break; s.ks = t;
       } else continue;
       if (y && y.ok) { n++; s.yoz = t; }
@@ -102,8 +125,8 @@ export function Sabab(b) {
     return n;
   }
   // Qo'shimcha 2 kun ham tugadi: kirgan odamdan nega qolmagani, kirmagandan nega kirmagani so'raladi
-  async function yakun(uid, r) {
-    if (kanalda(uid) && !r.sab.kir) r.sab.kir = now();
+  async function yakun(uid, r, z) {
+    if (!z && kanalda(uid) && !r.sab.kir) r.sab.kir = now();
     const s = r.sab, y = await send(uid, s.kir ? "Qo‘shimcha " + QOSHIMCHA_KUN + " kun tugadi va kanal yopildi.\n\n" + S_TOXTATDI[0] : "Qo‘shimcha " + QOSHIMCHA_KUN + " kun tugadi, siz esa kanalga kirmadingiz. Rostini ayting, nega? 👇",
       variant(s.kir ? S_TOXTATDI[1] : ["u_vaqt", "k_havola", "k_oyin", "k_kerak"]));
     s.yak = 1; s.yoz = now();
@@ -127,7 +150,8 @@ export function Sabab(b) {
     return xabarBer(id, r, "Sababi: " + yol(r.sab) + "\n🎁 Yana " + QOSHIMCHA_KUN + " kun ochildi (" + b.fmt(end) + " gacha). Kanalga kirsa, xabar beraman.");
   }
   async function tugma(u, k) {
-    const id = String(u.id), r = st.users[id];
+    const id = String(u.id), r = odam(id);
+    if (k.startsWith("z_")) return id === String(b.admin) && sinabBosh(id, k.slice(2), u.first_name);
     if (k === "k" || !r || !r.sab) return;
     const s = r.sab;
     if (r.holat !== "chiqarildi" && !(r.holat === "sinov" && k.startsWith("n_"))) return send(id, "Sizda kanal hozir ochiq ✅");
@@ -163,7 +187,7 @@ export function Sabab(b) {
   }
   // true: odam savolga o'z so'zi bilan javob berdi
   async function odamXabar(m) {
-    const id = String(m.from.id), r = st.users[id], t = (m.text || "").trim();
+    const id = String(m.from.id), r = odam(id), t = (m.text || "").trim();
     if (!r || !r.sab || !b.admin || (!t && !m.voice) || t.startsWith("/")) return false;
     const s = r.sab, ochiq = s.yoz && now() - s.yoz < SUHBAT_KUN * DAY;
     if (!ochiq && !(r.holat === "chiqarildi" && now() - s.t < SUHBAT_KUN * DAY)) return false;
@@ -194,7 +218,7 @@ export function Sabab(b) {
     let y;
     if (m.text) y = await send(id, "💬 <b>Safirdan javob:</b>\n\n" + esc(m.text));
     else { y = await send(id, "💬 <b>Safirdan ovozli javob</b> 👇"); if (y && y.ok) y = await call("copyMessage", { chat_id: id, from_chat_id: m.chat.id, message_id: m.message_id }); }
-    const r = st.users[id];
+    const r = odam(id);
     if (y && y.ok && r && r.sab) r.sab.yoz = now();
     await send(m.chat.id, y && y.ok ? "✅ Yetkazildi: " + esc(r ? r.name : id) : "🚫 Yetib bormadi (botni to‘xtatgan bo‘lishi mumkin).");
     return true;
@@ -222,5 +246,5 @@ export function Sabab(b) {
       (narx.length ? "\n\n<b>💸 Qancha bo‘lsa to‘lardi:</b>\n" + narx.map(([, r]) => "• " + esc(r.name || "—") + ": " + esc(r.sab.narx)).join("\n") : "") +
       (yozgan.length ? "\n\n<b>O‘z so‘zlari:</b>\n" + yozgan.map(([, r]) => "• " + esc(r.name || "—") + ": " + esc(r.sab.x.join(" / ").slice(0, 300))).join("\n") : ""));
   }
-  return { sora, navbat, davom, yakun, kirdi, tugma, odamXabar, adminXabar, hisobot, belgi, MATN, TUGMALAR };
+  return { sinabMenyu, sinovda, sora, navbat, davom, yakun, kirdi, tugma, odamXabar, adminXabar, hisobot, belgi, MATN, TUGMALAR };
 }

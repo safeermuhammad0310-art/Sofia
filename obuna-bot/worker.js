@@ -488,6 +488,7 @@ async function Bot(env, token) {
     const a = t.split(/\s+/).filter(Boolean), chat = m.chat.id;
     if (await savol.adminXabar(m)) return;
     if (await sabab.adminXabar(m)) return;
+    if (sabab.sinovda(chat) && !t.startsWith("/") && (await sabab.odamXabar(m))) return; // egasi obunachi bo'lib sinayapti
     const vd = m.video ? { k: "v", id: m.video.file_id } : m.animation ? { k: "a", id: m.animation.file_id } : m.document && /^video\//.test(m.document.mime_type || "") ? { k: "d", id: m.document.file_id } : null;
     if (vd) {
       st.rahmat2 = vd;
@@ -508,8 +509,8 @@ async function Bot(env, token) {
     if (a[0] === "/korish") {
       await send(chat, "👀 Obunachi botga kirganda shuni ko‘radi:");
       await send(chat, "👋 Assalomu alaykum!\n\nYopiq kanalni <b>" + SINOV_KUN + " kun bepul</b> sinab ko‘ring. Keyin obuna: <b>" + som(NARX) + " / oy</b>.\n\nAvval o‘yinimizni bepul sinab ko‘rishingiz ham mumkin 👇", { reply_markup: { inline_keyboard: [SINAB] } });
-      await send(chat, "Sinovdan keyin qolmaganlarga shu savol boradi:\n\n" + sabab.MATN(), { reply_markup: sabab.TUGMALAR("k") });
-      return send(chat, "Sinov tugashidan 1 kun oldin esa shu xabar boradi:\n\n" + SINOV_ESL(fmt(now() + DAY)));
+      await send(chat, "Sinov tugashidan 1 kun oldin esa shu xabar boradi:\n\n" + SINOV_ESL(fmt(now() + DAY)));
+      return sabab.sinabMenyu();
     }
     if (a[0] === "/qosh") {
       // Bemalol yozilgan bo'lsa ham tushunadi: "/qosh ID: 123456789 (2027-01-10)" yoki "10.01.2027"
@@ -579,7 +580,7 @@ async function Bot(env, token) {
       if (data.startsWith("r:")) { if (q.from.id === ADMIN()) await royxat(data.slice(2)); return; }
       if (data.startsWith("sv:")) { if (q.from.id === ADMIN()) await savol.tugmaBosildi(data); return; }
       if (q.message) await call("editMessageReplyMarkup", { chat_id: q.message.chat.id, message_id: q.message.message_id, reply_markup: { inline_keyboard: [] } });
-      if (data.startsWith("sb:")) { await sinovOl(String(q.from.id)); return sabab.tugma(q.from, data.slice(3)); }
+      if (data.startsWith("sb:")) { if (q.from.id !== ADMIN()) await sinovOl(String(q.from.id)); return sabab.tugma(q.from, data.slice(3)); }
       if (data.startsWith("sinov:")) { await sinovOl(String(q.from.id)); return startTrial(q.from); }
       if (q.from.id !== ADMIN()) return;
       const [act, uid] = data.split(":");
