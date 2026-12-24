@@ -478,6 +478,7 @@ a.ig{display:block;margin-top:14px;font-weight:700;color:var(--ink)}
 <script src="marketing5.js?v=1"></script>
 <script src="moslik.js?v=1"></script>
 <script src="maslahat.js?v=3"></script>
+<script src="savol-safir.js?v=1"></script>
 <script>
 {
 const ICONS={
@@ -4149,7 +4150,11 @@ function hsGo(){const w=hsT(),d=window.__APP;if(!w)return;
   return void kv().then(go)}
  try{w.addToHomeScreen()}catch(e){w.openLink(EKRAN)}}
 window.__davom=()=>{if(S&&S.seq)play();else home()};
-window.__app=d=>{const w=hsT();try{if(w&&w.initDataUnsafe.start_param==='belgi')localStorage.setItem('bs_belgi',1)}catch(e){}
+/* SAFIRGA SAVOL (savol-safir.js): kassadagi pul va uni o'zgartirish. p0 va spent ham siljiydi, shunda savol yillik foyda va rekordni buzmaydi */
+window.SQENV={bor:()=>!!(S||SAVED),pul:()=>{const o=S||SAVED;return o.ph==='e'||o.ph==='s'?o.C.kap:o.st[0]},
+ ol:d=>{const o=S||SAVED,C=o.C;if(o.ph==='e'||o.ph==='s'){C.kap+=d;o.st[0]=Math.max(0,C.kap)}else{o.st[0]+=d;if(C.p0!=null)C.p0+=d}C.spent=(C.spent||0)-d;if(S)save(S.ph,SAVED&&SAVED.opt);else{SAVED.ts=Date.now();put('bs_car',SAVED)}},
+ chiz:()=>{if(S&&S.ph==='s'){const y=scrollY;shop();window.scrollTo(0,y)}else if(!S)home()},tovush:k=>{play$(k,6);buzz(k==='coin'?'up':k==='loss'?'down':k)}};
+window.__app=d=>{window.sqYangi&&sqYangi();const w=hsT();try{if(w&&w.initDataUnsafe.start_param==='belgi')localStorage.setItem('bs_belgi',1)}catch(e){}
  if(d.car&&!S)try{const x=JSON.parse(d.car);if(x&&x.biz&&(!SAVED||x.ts>SAVED.ts)){SAVED=x;put('bs_car',x);home()}}catch(e){}
  if(w&&d.via){const f=s=>{HS=s;hsFill()};try{w.onEvent('homeScreenAdded',()=>f('added'));w.onEvent('homeScreenFailed',()=>w.openLink(EKRAN));w.checkHomeScreenStatus(f)}catch(e){}}hsFill()};
 function home(){
@@ -4157,7 +4162,7 @@ function home(){
  app.innerHTML=top('@safeeruz','<span class="small">Marketing o‘yini</span>')+`<h1 class="mf"><img src="logo.png?v=1" alt="" width="84" height="84">Market<span>father</span></h1>
  <p class="lead">Biznes oching, raqibni yenging va har yili kengaying. Har qaror uni o‘stiradi yoki yiqitadi.</p>
  ${SAVED&&!NEWM?`<button class="cont" id="cont"><b>Davom ettirish</b><span>${SAVED.biz} · ${SAVED.C.year}-yil · ${SAVED.C.br} ta filial${SAVED.ph==='e'||SAVED.ph==='s'?' · yil yakunlandi':` · ${Math.min(N,SAVED.step+(SAVED.ph==='q'?1:2))}-vaziyat`}</span></button><button class="ghost sm" id="newc">Yangi boshlash</button>`:''}
- ${REC?`<p class="rec">🏆 Rekordingiz: ${recTxt(REC)}</p>`:''}
+ <div class="sqx"></div>${REC?`<p class="rec">🏆 Rekordingiz: ${recTxt(REC)}</p>`:''}
  ${SAVED&&!NEWM?'<!--':''}<button class="next quick" id="quick">Tez o‘ynash<span>tasodifiy biznes bilan darhol boshlash</span></button>${gender()?`<button class="ghost sm" id="gsw" style="margin-top:10px">Personaj: ${gender()==='f'?'Ayol':'Erkak'} · almashtirish</button>`:''}
  ${SAVED&&!NEWM?'':'<div class="hsx"></div>'}<p class="small" style="margin:18px 0 0">yoki sohani o‘zingiz tanlang · ${CATS.length} ta soha · ${CATS.reduce((a,c)=>a+c.biz.length,0)} ta biznes</p><div class="biz">${CATS.map((c,i)=>`<button class="bizbtn" data-c="${i}" style="--i:${i}"><span class="ico">${ICONS[c.k]}</span><span><b>${c.name}</b><span class="small">${c.biz.length} ta biznes · ${c.sub}</span></span></button>`).join('')}</div>${SAVED&&!NEWM?'-->':''}
 
@@ -4167,6 +4172,7 @@ function home(){
  hsFill();app.querySelectorAll('[data-c]').forEach(b=>b.onclick=()=>pickBiz(+b.dataset.c));
  {const q=document.getElementById('quick');if(q)q.onclick=()=>{play$('tap');quickStart()}}
  {const q=document.getElementById('cont');if(q)q.onclick=()=>{play$('tap');resume()};const w=document.getElementById('newc');if(w)w.onclick=()=>ask('Yangi biznes boshlaysizmi?',`${SAVED.biz}, ${SAVED.C.year}-yil: yangi biznesni tanlaganingizda o‘chib ketadi. Rekordingiz saqlanib qoladi.`,'Ha, yangi boshlayman',()=>{NEWM=1;home()})}
+ window.sqFill&&sqFill();
  {const gs=document.getElementById('gsw');if(gs)gs.onclick=()=>{try{localStorage.setItem('bs_g',gender()==='f'?'m':'f')}catch(e){}home()}}
  {const br=app.querySelector('.brand');if(br){br.style.cursor='default';br.onclick=admTap}}
  window.scrollTo({top:0});
@@ -4819,10 +4825,10 @@ function yearHTML(r){const C=S.C,o=r.old;
  <div class="rec">${r.nr?`🏆 Yangi rekord: ${fmt(r.w)} mln boylik`:o?`Rekordingizgacha ${fmt(Math.max(1,o.w-r.w+1))} mln qoldi<div class="recbar"><i style="width:${Math.min(98,Math.round(100*r.w/o.w))}%"></i></div>`:''}</div>`}
 function shop(){
  save('s');const C=S.C;app.classList.add('g');app.classList.remove('tight','tight2');
- app.innerHTML=top(S.b.name+' · '+C.year+'-yil','<button class="ghost sm hm" id="quit" aria-label="Bosh sahifa">'+HOME_I+'</button>')+`<div class="shp"><h2 style="margin-top:10px">Kassada ${fmt(C.kap)} mln</h2><p class="small" style="margin:0;font-size:15px">${C.year+1}-yil shu pul, ${fmt(S.st[1])} ta mijoz va ${S.st[2]} ishonch bilan boshlanadi. ${C.kap<12?'Pul kam: Hamkorlar bo‘limida kredit bor.':'Hozir nimaga sarflaysiz?'}</p>${invHTML('c')}</div>
+ app.innerHTML=top(S.b.name+' · '+C.year+'-yil','<button class="ghost sm hm" id="quit" aria-label="Bosh sahifa">'+HOME_I+'</button>')+`<div class="shp"><h2 style="margin-top:10px">Kassada ${fmt(C.kap)} mln</h2><p class="small" style="margin:0;font-size:15px">${C.year+1}-yil shu pul, ${fmt(S.st[1])} ta mijoz va ${S.st[2]} ishonch bilan boshlanadi. ${C.kap<12?'Pul kam: Hamkorlar bo‘limida kredit bor.':'Hozir nimaga sarflaysiz?'}</p><div class="sqx"></div>${invHTML('c')}</div>
  <button class="next" id="ny" style="animation:none">${C.year+1}-yilni boshlash</button>`;
  document.getElementById('quit').onclick=home;const y=scrollY;bindBuy(app,'c',()=>{const z=scrollY;shop();window.scrollTo(0,z)});
- document.getElementById('ny').onclick=()=>{play$('up');nextYear()};if(C.qs){C.qs=0;save('s');setTimeout(()=>binoView(1),300)}window.scrollTo({top:0})}
+ document.getElementById('ny').onclick=()=>{play$('up');nextYear()};window.sqFill&&sqFill();if(C.qs){C.qs=0;save('s');setTimeout(()=>binoView(1),300)}window.scrollTo({top:0})}
 function nextYear(){const C=S.C,o=S.st;C.year++;C.yr=C.nx;C.nx={};const k=C.kap,m=o[1]+(C.yr.reklama?25:0),q=Math.min(100,o[2]+(up('brend')?6:0)+(C.yr.bayram?12:0));C.p0=k;C.kap=0;if(C.newR){C.zn=C.zn.map(v=>Math.max(0,v));C.zk=C.zk.map(v=>Math.max(50,v))}C.qz=Math.max(0,-k);C.rv=C.newR?0:S.R.st.slice();C.hint=C.yr.tadqiqot?3:0;beginYear(S.ci,S.bi,C,[Math.max(0,k),m,q])}
 
 function statsHTML(){
@@ -5181,7 +5187,7 @@ if(window.__APP)window.__app(window.__APP);
 }
 </script>
 <script>
-const BUILD='r29';
+const BUILD='r30';
 (function(){try{const s=document.createElement('script');s.type='module';s.src='city.js?v='+BUILD;document.body.appendChild(s);
 fetch(location.pathname+'?chk='+Date.now(),{cache:'no-store'}).then(r=>r.text()).then(h=>{const m=h.match(/const BUILD='(\w+)'/);
  if(m&&m[1]!==BUILD){let k='bs_rl_'+m[1];if(!sessionStorage.getItem(k)){sessionStorage.setItem(k,1);location.replace(location.pathname+'?v='+m[1]+location.hash)}}}).catch(()=>{})}catch(e){}})();

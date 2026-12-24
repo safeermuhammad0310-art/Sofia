@@ -1,5 +1,6 @@
 // Obuna boti — Cloudflare Worker versiyasi (darhol javob beradi).
 // Kerakli sozlamalar: BOT_TOKEN va KARTA (Secret), DB (KV namespace), Cron: har soatda.
+import { Savol } from "./savol.js";
 const TAKLIF_CHEGARA = 1798320513; // 24.12.2026 kechasi + 3 kun
 const NARX = 200000, SINOV_KUN = 3, KUN = 30, ESLATMA_KUN = 3, IMKON_KUN = 2, DAY = 86400;
 const GAME_URL = "https://safeermuhammad0310-art.github.io/Sofia/bozor-sinovi/";
@@ -22,15 +23,16 @@ export default {
       });
       return new Response(JSON.stringify(r), { headers: { "content-type": "application/json; charset=utf-8" } });
     }
-    if (url.pathname === "/auth" || url.pathname === "/amal" || url.pathname === "/chek" || url.pathname === "/bot") {
+    if (url.pathname === "/auth" || url.pathname === "/amal" || url.pathname === "/chek" || url.pathname === "/bot" || url.pathname === "/savol") {
       if (req.method === "OPTIONS") return new Response(null, { headers: CORS });
       const st = (await env.DB.get("state", "json")) || { users: {} };
       let bot = await env.DB.get("botname");
       if (!bot) { const me = await tg(token, "getMe", {}); bot = me.ok ? me.result.username : ""; if (bot) await env.DB.put("botname", bot); }
       if (url.pathname === "/bot") return new Response(JSON.stringify({ bot, v: 2, oyin: !!cleanToken(env.OYIN_TOKEN) }), { headers: CORS });
-      let body = {}, fayl = null;
+      let body = {}, fayl = null, forma = null;
       try {
         if (url.pathname === "/chek") { const f = await req.formData(); fayl = f.get("rasm"); body = { initData: f.get("initData"), chipta: f.get("chipta") }; }
+        else if (url.pathname === "/savol" && /multipart/.test(req.headers.get("content-type") || "")) { forma = await req.formData(); body = { initData: forma.get("initData"), chipta: forma.get("chipta"), act: "yubor" }; }
         else body = await req.json();
       } catch (e) {}
       const oyinToken = cleanToken(env.OYIN_TOKEN), init = String(body.initData || "");
@@ -56,6 +58,18 @@ export default {
       if (ok && user.id !== st.admin && st.channel) {
         const x = await tg(token, "getChatMember", { chat_id: st.channel, user_id: user.id });
         if (x.ok ? !ichida(x.result) : /not found|PARTICIPANT_ID_INVALID/i.test(x.description || "")) { ok = false; reason = "kanal"; }
+      }
+      if (url.pathname === "/savol") {
+        if (!ok) return new Response(JSON.stringify({ ok: 0, reason }), { headers: CORS });
+        const q = (await Bot(env, token)).savol, adm = user.id === st.admin, act = String(body.act || "");
+        try {
+          if (act === "ovoz") {
+            const o = await q.ovoz(user, body.i);
+            return o ? new Response(o.body, { headers: Object.assign({}, CORS, { "content-type": o.type }) }) : new Response("{}", { status: 404, headers: CORS });
+          }
+          const j = act === "yubor" && forma ? await q.yubor(user, adm, forma) : act === "qaytar" ? await q.qaytar(user, body.k) : await q.holat(user, adm, act === "och");
+          return new Response(JSON.stringify(j), { headers: CORS });
+        } catch (e) { console.log("Savol", e && e.stack); return new Response(JSON.stringify({ xato: 1 }), { headers: CORS }); }
       }
       const out = { ok, reason, bot, narx: som(NARX), kun: SINOV_KUN };
       if (reason === "kanal") { out.end = fmt(r.end); if (r.holat === "faol") out.tolagan = 1; }
@@ -93,6 +107,7 @@ export default {
     if (!token || !env.DB) return;
     const b = await Bot(env, token);
     await b.check();
+    await b.savolCheck().catch((e) => console.log("Savol tekshiruvi", e && e.stack));
     await b.save();
   },
 };
@@ -182,6 +197,7 @@ async function Bot(env, token) {
   const YORDAM = "🛠 <b>Admin buyruqlari</b>\n\n" +
     "/rahmat — obuna olganlarga boradigan rahmat videosi\n" +
     "/hisobot — qisqa hisobot: sonlar, muddati yaqinlar, to‘lamaganlar, tushum\n" +
+    "/savollar — o‘yindan kelgan savollar va javob berish\n" +
     "/royxat — faollar, sinovdagilar, to‘lamaganlar ro‘yxatlari\n" +
     "/eslatma — kimga nima eslatilgani va natijasi\n" +
     "/korish — obunachi ko‘radigan xabarlar va karta raqami\n" +
@@ -451,21 +467,22 @@ async function Bot(env, token) {
     if (!g[k]) return;
     return send(ADMIN(), "<b>" + ROYXAT_NOMI[k] + " (" + g[k].length + "):</b>\n\n" + (g[k].join("\n") || "Hozircha hech kim yo‘q."));
   }
-  const TUGMALAR = { "📊 Hisobot": "/hisobot", "📋 Ro‘yxatlar": "/royxat", "🔔 Eslatmalar": "/eslatma", "👀 Obunachi nima ko‘radi": "/korish", "❓ Yordam": "/yordam" };
-  const KLAVIATURA = { keyboard: [[{ text: "📊 Hisobot" }, { text: "🔔 Eslatmalar" }], [{ text: "📋 Ro‘yxatlar" }, { text: "❓ Yordam" }], [{ text: "👀 Obunachi nima ko‘radi" }]], resize_keyboard: true, is_persistent: true };
+  const TUGMALAR = { "📊 Hisobot": "/hisobot", "📋 Ro‘yxatlar": "/royxat", "🔔 Eslatmalar": "/eslatma", "❓ Savollar": "/savollar", "👀 Obunachi nima ko‘radi": "/korish", "❓ Yordam": "/yordam", "🛠 Yordam": "/yordam" };
+  const KLAVIATURA = { keyboard: [[{ text: "📊 Hisobot" }, { text: "🔔 Eslatmalar" }], [{ text: "❓ Savollar" }, { text: "📋 Ro‘yxatlar" }], [{ text: "👀 Obunachi nima ko‘radi" }, { text: "🛠 Yordam" }]], resize_keyboard: true, is_persistent: true };
   async function adminMenyu() {
-    if (st.menyu === 4) return;
+    if (st.menyu === 5) return;
     await call("setMyCommands", { scope: { type: "chat", chat_id: ADMIN() }, commands: [
-      { command: "hisobot", description: "Qisqa hisobot" }, { command: "royxat", description: "Ro‘yxatlar" }, { command: "eslatma", description: "Eslatmalar hisoboti" }, { command: "korish", description: "Obunachi nima ko‘radi" },
+      { command: "hisobot", description: "Qisqa hisobot" }, { command: "savollar", description: "O‘yindan kelgan savollar" }, { command: "royxat", description: "Ro‘yxatlar" }, { command: "eslatma", description: "Eslatmalar hisoboti" }, { command: "korish", description: "Obunachi nima ko‘radi" },
       { command: "qosh", description: "Eski obunachini qo‘shish: /qosh ID 2027-01-15" }, { command: "chiqar", description: "Chiqarish: /chiqar ID" } ] });
-    st.menyu = 4;
-    await send(ADMIN(), "👇 Pastdagi tugmalar yangilandi: 🔔 Eslatmalar qo‘shildi.", { reply_markup: KLAVIATURA });
+    st.menyu = 5;
+    await send(ADMIN(), "👇 Pastdagi tugmalar yangilandi: ❓ Savollar qo‘shildi. O‘yinchilar o‘yin ichidan yuborgan savollar shu yerda turadi.", { reply_markup: KLAVIATURA });
   }
   async function onAdmin(m, t0) {
     await adminMenyu();
     await sinovHammasi();
     const t = TUGMALAR[t0] || t0;
     const a = t.split(/\s+/).filter(Boolean), chat = m.chat.id;
+    if (await savol.adminXabar(m)) return;
     const vd = m.video ? { k: "v", id: m.video.file_id } : m.animation ? { k: "a", id: m.animation.file_id } : m.document && /^video\//.test(m.document.mime_type || "") ? { k: "d", id: m.document.file_id } : null;
     if (vd) {
       st.rahmat2 = vd;
@@ -476,7 +493,8 @@ async function Bot(env, token) {
       await rahmat(chat, st.rahmat, m.from.first_name);
       return send(chat, "Obunachi shuni ko‘radi 👆\nAlmashtirish uchun yangi video yuboring.", { reply_markup: { inline_keyboard: [[{ text: "🗑 O‘chirish", callback_data: "rv:ochir" }]] } });
     }
-    if (a[0] === "/hisobot") return send(chat, await hisobot());
+    if (a[0] === "/hisobot") return send(chat, await hisobot(), { reply_markup: { inline_keyboard: [[{ text: "❓ Bu oy kelgan savollar (" + (await savol.oySoni()) + ")", callback_data: "sv:oy" }]] } });
+    if (a[0] === "/savollar") return savol.royxat();
     if (a[0] === "/royxat") return royxatMenyu();
     if (a[0] === "/eslatma") { await kanalTekshir(30, 3600); return eslHisobot(); }
     if (a[0] === "/oyin") return oyinYubor(chat);
@@ -513,6 +531,9 @@ async function Bot(env, token) {
     return send(chat, YORDAM, { reply_markup: KLAVIATURA });
   }
 
+  const savol = Savol({ env, token, oyinToken: cleanToken(env.OYIN_TOKEN), admin: st.admin, send, call, tg, esc, now, who, OYIN, KLAV: KLAVIATURA, ism: (u) => [u.first_name, u.last_name].filter(Boolean).join(" ") });
+  const savolCheck = () => savol.tekshir(() => 44 - chaq); // bitta ishga tushishda 50 so'rovdan oshmasin
+
   async function onUpdate(u) {
     if (u.my_chat_member) {
       const m = u.my_chat_member;
@@ -548,6 +569,7 @@ async function Bot(env, token) {
       const q = u.callback_query, data = q.data || "";
       await call("answerCallbackQuery", { callback_query_id: q.id });
       if (data.startsWith("r:")) { if (q.from.id === ADMIN()) await royxat(data.slice(2)); return; }
+      if (data.startsWith("sv:")) { if (q.from.id === ADMIN()) await savol.tugmaBosildi(data); return; }
       if (q.message) await call("editMessageReplyMarkup", { chat_id: q.message.chat.id, message_id: q.message.message_id, reply_markup: { inline_keyboard: [] } });
       if (data.startsWith("sinov:")) { await sinovOl(String(q.from.id)); return startTrial(q.from); }
       if (q.from.id !== ADMIN()) return;
@@ -667,5 +689,5 @@ async function Bot(env, token) {
     const s = JSON.stringify(st);
     if (s !== before) await env.DB.put("state", s);
   }
-  return { onUpdate, check, save, saveKan, sync, amal, chek };
+  return { onUpdate, check, savol, savolCheck, save, saveKan, sync, amal, chek };
 }
