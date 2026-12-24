@@ -236,12 +236,12 @@ async function Bot(env, token) {
     "\n\n<i>(Karta raqami ustiga bossangiz, nusxalanadi)</i>\n\nSo‘ng to‘lov chekini (skrinshot) shu botga yuboring.";
   const SINOV_ESL = (kun) => "⏰ Bepul sinovingiz <b>" + kun + "</b> da tugaydi.\n\nShundan keyin sizda yopiladi:\n\n" +
     "🔒 <b>Yopiq kanal</b>: biznesda ishlatsa bo‘ladigan marketing usullari\n🎮 <b>Marketfather</b>: biznesingiz to‘xtab qoladi, davom ettira olmaysiz\n💬 <b>Safirga savol</b>: real biznesingiz haqida so‘raysiz, o‘zim javob beraman\n\n" +
-    tolov("Qolish");
+    "🔒 Pul o‘zidan o‘zi yechilmaydi. Qolmoqchi bo‘lsangiz, o‘zingiz to‘laysiz. To‘lamasangiz, shunchaki kanaldan chiqarilasiz.\n\n" + tolov("Qolish");
   function welcome(r, uid) {
     let s;
     if ((r.holat === "faol" || r.holat === "sinov") && r.end)
       s = (r.holat === "faol" ? "✅ Obunangiz" : "🎁 Bepul sinovingiz") + " <b>" + fmt(r.end) + "</b> gacha.\n\nUzaytirish uchun:\n";
-    else s = "Yopiq kanalga obuna: <b>" + som(NARX) + " / oy</b>\n\n";
+    else s = "Yopiq kanalga obuna: <b>" + som(NARX) + " / oy</b>\nPul avtomatik yechilmaydi, har oy o‘zingiz to‘laysiz.\n\n";
     if (r.holat === "chiqarildi") s = (uid && ozi(uid) ? "Obuna muddatingiz tugagan." : "Muddatingiz tugagan va to‘lov bo‘lmagani uchun yopiq kanaldan chiqarilgansiz.") + " To‘lov qilsangiz, kanalga qaytasiz va o‘yin ham to‘liq ochiladi.\n\n";
     return "👋 Assalomu alaykum!\n\n" + s + tolov(r.holat === "chiqarildi" ? "Kanalga qaytish" : r.end ? "" : "Kanalga kirish");
   }
@@ -249,7 +249,7 @@ async function Bot(env, token) {
   // Obunasi yo'q odam: o'yin o'zi 3 vaziyatlik sinovni ochadi (/auth ok:false qaytaradi)
   const SINAB = [{ text: "🎮 O‘yinni bepul sinab ko‘rish", web_app: { url: GAME_URL } }];
   const SINOV_T = (d) => [{ text: "🎁 Kanalni " + SINOV_KUN + " kun bepul sinash", callback_data: d }];
-  const oyinSinab = (uid) => send(uid, "🎮 <b>Marketfather</b> — biznesni boshqarib ko‘ring. Birinchi 3 ta vaziyat bepul:", { reply_markup: { inline_keyboard: (st.users[String(uid)] || {}).holat === "yangi" ? [SINOV_T("sinov:" + uid), SINAB] : [SINAB] } });
+  const oyinSinab = (uid) => send(uid, "🎮 <b>Marketfather</b> — biznesni boshqarib ko‘ring. Birinchi 3 ta vaziyat bepul." + ((st.users[String(uid)] || {}).holat === "yangi" ? "\n\nKanalni ham " + SINOV_KUN + " kun bepul sinashingiz mumkin. " + PULSIZ : ""), { reply_markup: { inline_keyboard: (st.users[String(uid)] || {}).holat === "yangi" ? [SINOV_T("sinov:" + uid), SINAB] : [SINAB] } });
   const oyinYubor = (uid) => send(uid, "🎮 <b>Marketfather</b> — biznesni boshqarib ko‘ring. O‘yin faqat obunachilar uchun ochiq:", { reply_markup: OYIN });
   async function menyuTugma() {
     if (st.oyinMenyu === GAME_URL) return;
@@ -257,7 +257,10 @@ async function Bot(env, token) {
     await call("setMyCommands", { commands: [{ command: "start", description: "Boshlash / obuna holati" }, { command: "oyin", description: "Marketfather o‘yini" }] });
     st.oyinMenyu = GAME_URL;
   }
-  const trialOffer = (uid) => send(uid, "👋 Assalomu alaykum!\n\nYopiq kanalni <b>" + SINOV_KUN + " kun bepul</b> sinab ko‘ring. Keyin obuna: <b>" + som(NARX) + " / oy</b>.\n\nAvval o‘yinimizni bepul sinab ko‘rishingiz ham mumkin 👇",
+  // Odamlar "3 kundan keyin kartamdan yechib oladi" deb qo'rqmasin
+  const PULSIZ = "🔒 <b>Hech qanday pul yechib olinmaydi</b>, karta raqamingiz ham so‘ralmaydi. 3 kundan keyin yoqsa, o‘zingiz to‘laysiz. To‘lamasangiz, shunchaki kanaldan chiqarilasiz, qarz bo‘lib qolmaysiz.".replace("3 kun", SINOV_KUN + " kun");
+  const TAKLIF = "👋 Assalomu alaykum!\n\nYopiq kanalni <b>" + SINOV_KUN + " kun bepul</b> sinab ko‘ring. Keyin obuna: <b>" + som(NARX) + " / oy</b>.\n\n" + PULSIZ + "\n\nAvval o‘yinimizni bepul sinab ko‘rishingiz ham mumkin 👇";
+  const trialOffer = (uid) => send(uid, TAKLIF,
     { reply_markup: { inline_keyboard: [SINOV_T("sinov:" + uid), SINAB] } });
 
   async function startTrial(u) {
@@ -275,7 +278,7 @@ async function Bot(env, token) {
     if (!link) return null;
     const end = now() + SINOV_KUN * DAY;
     const y = await send(u.id, "🎁 Bepul sinov boshlandi!\n\nKanalga kirish havolangiz (faqat siz uchun):\n" + link +
-      "\n\nSinov <b>" + fmt(end) + "</b> gacha. Tugashidan oldin eslataman.");
+      "\n\nSinov <b>" + fmt(end) + "</b> gacha. Tugashidan oldin eslataman.\n\n🔒 <b>Hech qanday pul yechib olinmaydi.</b> To‘lamasangiz, shunchaki kanaldan chiqarilasiz.");
     await send(ADMIN(), "🎁 Sinov boshladi: " + who(u) + " — " + fmt(end) + " gacha");
     return { link, end, yubor: !!(y && y.ok) };
   }
@@ -518,7 +521,7 @@ async function Bot(env, token) {
     if (a[0] === "/sinov") { const g = guruhlar(); return send(chat, "🎁 <b>Bepul sinovda (" + g.sinov.length + "):</b>\n" + (g.sinov.join("\n") || "—")); }
     if (a[0] === "/korish") {
       await send(chat, "👀 Obunachi botga kirganda shuni ko‘radi:");
-      await send(chat, "👋 Assalomu alaykum!\n\nYopiq kanalni <b>" + SINOV_KUN + " kun bepul</b> sinab ko‘ring. Keyin obuna: <b>" + som(NARX) + " / oy</b>.\n\nAvval o‘yinimizni bepul sinab ko‘rishingiz ham mumkin 👇", { reply_markup: { inline_keyboard: [SINOV_T("r:_"), SINAB] } }); // namuna: tugma hech narsa qilmaydi
+      await send(chat, TAKLIF, { reply_markup: { inline_keyboard: [SINOV_T("r:_"), SINAB] } }); // namuna: tugma hech narsa qilmaydi
       await send(chat, "Sinov tugashidan 1 kun oldin esa shu xabar boradi:\n\n" + SINOV_ESL(fmt(now() + DAY)));
       return sabab.sinabMenyu();
     }
