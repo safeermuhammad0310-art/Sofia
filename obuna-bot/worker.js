@@ -538,7 +538,7 @@ async function Bot(env, token) {
   }
 
   const savol = Savol({ env, token, oyinToken: cleanToken(env.OYIN_TOKEN), admin: st.admin, send, call, tg, esc, now, who, OYIN, KLAV: KLAVIATURA, ism: (u) => [u.first_name, u.last_name].filter(Boolean).join(" ") });
-  const sabab = Sabab({ st, admin: st.admin, send, call, esc, now, DAY, ozi, havola, eslBelgi, tolov: () => tolov("Kanalga qaytish"), OYIN, fmt });
+  const sabab = Sabab({ st, admin: st.admin, send, call, esc, now, DAY, ozi, havola, eslBelgi, tolov: () => tolov("Kanalga qaytish"), OYIN, fmt, kan, kanalda, chekBor: (id) => env.DB.get("chek:" + id) });
   const savolCheck = () => savol.tekshir(() => 44 - chaq); // bitta ishga tushishda 50 so'rovdan oshmasin
 
   async function onUpdate(u) {
@@ -558,7 +558,7 @@ async function Bot(env, token) {
       kan[id] = [endi, now()];
       await sinovOl(id);
       st.oz = st.oz || {};
-      if (endi) delete st.oz[id]; // qaytib kirdi
+      if (endi) { delete st.oz[id]; if (!oldin) await sabab.kirdi(id); } // qaytib kirdi
       else if (oldin && !x.is_bot && m.from && !m.from.is_bot) { // k: "oz" — o'zi chiqdi, "qol" — admin qo'lda chiqardi (bot chiqarsa yozilmaydi)
         const r = st.users[id];
         st.oz[id] = { t: now(), k: m.from.id === x.id ? "oz" : "qol", name: [x.first_name, x.last_name].filter(Boolean).join(" "), username: x.username || "", h: r ? r.holat : "", end: r ? r.end : null };
@@ -575,7 +575,7 @@ async function Bot(env, token) {
     if (u.callback_query) {
       const q = u.callback_query, data = q.data || "";
       await call("answerCallbackQuery", { callback_query_id: q.id });
-      if (data === "r:sab") { if (q.from.id === ADMIN()) await sabab.hisobot(); return; }
+      if (data === "r:sab") { if (q.from.id === ADMIN()) await sabab.hisobot(() => 44 - chaq); return; }
       if (data.startsWith("r:")) { if (q.from.id === ADMIN()) await royxat(data.slice(2)); return; }
       if (data.startsWith("sv:")) { if (q.from.id === ADMIN()) await savol.tugmaBosildi(data); return; }
       if (q.message) await call("editMessageReplyMarkup", { chat_id: q.message.chat.id, message_id: q.message.message_id, reply_markup: { inline_keyboard: [] } });
@@ -607,6 +607,7 @@ async function Bot(env, token) {
     if (m.photo || m.document) {
       if (!ADMIN()) return send(uid, "Bot hali sozlanmagan.");
       const r = user(m.from);
+      if (r.sab) { r.sab.ts = now(); delete r.sab.va; } // chek keldi: "nega to'lamadingiz" so'ralmaydi
       await call("copyMessage", {
         chat_id: ADMIN(), from_chat_id: uid, message_id: m.message_id, parse_mode: "HTML",
         caption: "🧾 <b>Chek</b>: " + who(m.from) + "\nID: <code>" + uid + "</code>\nHolat: " + r.holat + (r.end ? "\nHozirgi tugash: " + fmt(r.end) : ""),
@@ -642,7 +643,7 @@ async function Bot(env, token) {
       if (!r.end || (r.holat !== "sinov" && r.holat !== "faol")) continue;
       const remindAt = r.holat === "sinov" ? DAY : ESLATMA_KUN * DAY;
       const grace = r.holat === "sinov" ? 0 : IMKON_KUN * DAY;
-      if (r.end - t <= remindAt && r.end > t && !r.reminded) {
+      if (r.end - t <= remindAt && r.end > t && !r.reminded && !(r.sab && r.sab.kun && kan[uid] && !kan[uid][0])) { // qo'shimcha kun olib kirmaganga to'lov emas, "kirmadingiz" turtkisi boradi
         await send(uid, r.holat === "sinov" ? SINOV_ESL(fmt(r.end)) : "⏰ Obunangiz <b>" + fmt(r.end) + "</b> da tugaydi.\n\n" + tolov());
         r.reminded = true; ish++;
         eslJurnal().push({ t, id: String(uid) }); st.esl = st.esl.slice(-1000);
@@ -655,7 +656,7 @@ async function Bot(env, token) {
         eslBelgi(uid, "chiq");
         r.qayt = t; // quyidagi xabarning o'zi bir martalik eslatma
         const sq = was === "sinov" && !r.sab; // birinchi marta sinovdan chiqqan: avval sababini so'raymiz, to'lov tugma ortida
-        const kx = sq ? await sabab.sora(uid, r, "Bepul sinov tugadi" + (yoq ? "." : " va kanaldan chiqarildingiz.")) : await send(uid, (was === "sinov" ? "Bepul sinov tugadi" : "Obunangiz muddati tugadi") +
+        const kx = was === "sinov" && r.sab && r.sab.kun && !r.sab.yak ? await sabab.yakun(uid, r) : sq ? await sabab.sora(uid, r, "Bepul sinov tugadi" + (yoq ? "." : " va kanaldan chiqarildingiz.")) : await send(uid, (was === "sinov" ? "Bepul sinov tugadi" : "Obunangiz muddati tugadi") +
           (yoq ? "." : " va kanaldan chiqarildingiz.") + " To‘lov qilsangiz, sizni kanalga qaytaramiz.\n\n" + tolov("Kanalga qaytish"));
         jurnal("chiq", uid, kx);
         rep.push((yoq ? "⌛ Muddati tugadi (kanalda yo‘q edi): " : "🚪 Chiqarildi: ") + esc(r.name));
@@ -666,6 +667,8 @@ async function Bot(env, token) {
     let qayt = 0, taklif = 0;
     const so = soat >= 10 && soat < 22 ? await sabab.navbat(() => 40 - chaq) : 0; // oldin chiqarilganlarga bir martalik savol (egasi 24.12.2026 da so'ragan)
     if (so) rep.push("🗣 \"Nega qolmadingiz?\" savoli yuborildi: " + so + " ta");
+    const dv = soat >= 10 && soat < 22 ? await sabab.davom(() => 40 - chaq) : 0;
+    if (dv) rep.push("🗣 Aniq sababini so‘rab, qayta yozildi: " + dv + " ta");
     // Bir martalik taklif: 24.12.2026 gacha sinov boshlab, kanalga kirmay qolganlar (egasi 24.12.2026 da so'ragan). Muddati yaqinlar birinchi.
     if (soat >= 10 && soat < 20) {
       const navbat = Object.entries(st.users).filter(([id, r]) => taklifKerak(id, r)).sort((a, b) => a[1].end - b[1].end);
