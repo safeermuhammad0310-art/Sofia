@@ -2,6 +2,7 @@
 // Kerakli sozlamalar: BOT_TOKEN va KARTA (Secret), DB (KV namespace), Cron: har soatda.
 import { Savol } from "./savol.js";
 import { Sabab } from "./sabab.js";
+import { Chek, CH_NOM } from "./chek.js";
 const TAKLIF_CHEGARA = 1798320513; // 24.12.2026 kechasi + 3 kun
 const NARX = 200000, SINOV_KUN = 3, KUN = 30, ESLATMA_KUN = 3, IMKON_KUN = 2, DAY = 86400;
 const GAME_URL = "https://safeermuhammad0310-art.github.io/Sofia/bozor-sinovi/";
@@ -203,6 +204,7 @@ async function Bot(env, token) {
   const YORDAM = "🛠 <b>Admin buyruqlari</b>\n\n" +
     "/rahmat — obuna olganlarga boradigan rahmat videosi\n" +
     "/hisobot — qisqa hisobot: sonlar, muddati yaqinlar, to‘lamaganlar, tushum\n" +
+    "/cheklar — kelgan cheklar: ko‘rish, tasdiqlash, rad etish\n" +
     "/savollar — o‘yindan kelgan savollar va javob berish\n" +
     "/royxat — faollar, sinovdagilar, to‘lamaganlar ro‘yxatlari\n" +
     "/eslatma — kimga nima eslatilgani va natijasi\n" +
@@ -325,13 +327,14 @@ async function Bot(env, token) {
     if (!rasm && !/^(application\/pdf|image\/hei[cf])$/.test(f.type)) return { xato: "tur" };
     const uid = String(u.id), key = "chek:" + uid, old = await env.DB.get(key, "json");
     if (old && !old.rad && now() - old.t < 30) return { ok: 1 };
-    const d = new FormData();
+    const cid = cheklar.yangiId(uid), d = new FormData();
     d.append("chat_id", String(ADMIN())); d.append("parse_mode", "HTML");
     d.append("caption", "🧾 <b>Chek</b> (o‘yindan): " + who(u) + "\nID: <code>" + uid + "</code>\nHolat: " + (r ? r.holat : "yangi") + (r && r.end ? "\nHozirgi tugash: " + fmt(r.end) : ""));
-    d.append("reply_markup", JSON.stringify({ inline_keyboard: [[{ text: "✅ Tasdiqlash", callback_data: "ok:" + uid }, { text: "❌ Rad etish", callback_data: "no:" + uid }]] }));
+    d.append("reply_markup", JSON.stringify(cheklar.tugma(uid, cid)));
     d.append(rasm ? "photo" : "document", f, rasm ? "chek.jpg" : f.type === "application/pdf" ? "chek.pdf" : "chek.heic");
     const x = await (await fetch("https://api.telegram.org/bot" + token + "/" + (rasm ? "sendPhoto" : "sendDocument"), { method: "POST", body: d })).json();
     if (!x.ok) { console.log("Chek ketmadi", x.description); return { xato: 1 }; }
+    await cheklar.saqla(cid, u, cheklar.fayl(x.result), 1);
     await env.DB.put(key, JSON.stringify({ t: now(), name: [u.first_name, u.last_name].filter(Boolean).join(" "), username: u.username || "" }), { expirationTtl: 14 * DAY });
     return { ok: 1 };
   }
@@ -477,15 +480,15 @@ async function Bot(env, token) {
     if (!g[k]) return;
     return send(ADMIN(), "<b>" + ROYXAT_NOMI[k] + " (" + g[k].length + "):</b>\n\n" + (g[k].join("\n") || "Hozircha hech kim yo‘q."));
   }
-  const TUGMALAR = { "📊 Hisobot": "/hisobot", "📋 Ro‘yxatlar": "/royxat", "🔔 Eslatmalar": "/eslatma", "❓ Savollar": "/savollar", "👀 Obunachi nima ko‘radi": "/korish", "❓ Yordam": "/yordam", "🛠 Yordam": "/yordam" };
-  const KLAVIATURA = { keyboard: [[{ text: "📊 Hisobot" }, { text: "🔔 Eslatmalar" }], [{ text: "❓ Savollar" }, { text: "📋 Ro‘yxatlar" }], [{ text: "👀 Obunachi nima ko‘radi" }, { text: "🛠 Yordam" }]], resize_keyboard: true, is_persistent: true };
+  const TUGMALAR = { "📊 Hisobot": "/hisobot", "📋 Ro‘yxatlar": "/royxat", "🧾 Cheklar": "/cheklar", "🔔 Eslatmalar": "/eslatma", "❓ Savollar": "/savollar", "👀 Obunachi nima ko‘radi": "/korish", "❓ Yordam": "/yordam", "🛠 Yordam": "/yordam" };
+  const KLAVIATURA = { keyboard: [[{ text: "📊 Hisobot" }, { text: "🧾 Cheklar" }], [{ text: "❓ Savollar" }, { text: "🔔 Eslatmalar" }], [{ text: "📋 Ro‘yxatlar" }, { text: "👀 Obunachi nima ko‘radi" }], [{ text: "🛠 Yordam" }]], resize_keyboard: true, is_persistent: true };
   async function adminMenyu() {
-    if (st.menyu === 5) return;
+    if (st.menyu === 6) return;
     await call("setMyCommands", { scope: { type: "chat", chat_id: ADMIN() }, commands: [
-      { command: "hisobot", description: "Qisqa hisobot" }, { command: "savollar", description: "O‘yindan kelgan savollar" }, { command: "royxat", description: "Ro‘yxatlar" }, { command: "eslatma", description: "Eslatmalar hisoboti" }, { command: "korish", description: "Obunachi nima ko‘radi" },
+      { command: "hisobot", description: "Qisqa hisobot" }, { command: "cheklar", description: "Kelgan cheklar" }, { command: "savollar", description: "O‘yindan kelgan savollar" }, { command: "royxat", description: "Ro‘yxatlar" }, { command: "eslatma", description: "Eslatmalar hisoboti" }, { command: "korish", description: "Obunachi nima ko‘radi" },
       { command: "qosh", description: "Eski obunachini qo‘shish: /qosh ID 2027-01-15" }, { command: "chiqar", description: "Chiqarish: /chiqar ID" } ] });
-    st.menyu = 5;
-    await send(ADMIN(), "👇 Pastdagi tugmalar yangilandi: ❓ Savollar qo‘shildi. O‘yinchilar o‘yin ichidan yuborgan savollar shu yerda turadi.", { reply_markup: KLAVIATURA });
+    st.menyu = 6;
+    await send(ADMIN(), "👇 Pastdagi tugmalar yangilandi: 🧾 Cheklar qo‘shildi. Kelgan har bir chek shu yerda saqlanadi, istalgan payt ochib ko‘rasiz.", { reply_markup: KLAVIATURA });
   }
   async function onAdmin(m, t0) {
     await adminMenyu();
@@ -507,6 +510,7 @@ async function Bot(env, token) {
     }
     if (a[0] === "/hisobot") return send(chat, await hisobot(), { reply_markup: { inline_keyboard: [[{ text: "❓ Bu oy kelgan savollar (" + (await savol.oySoni()) + ")", callback_data: "sv:oy" }], [{ text: sabab.belgi(), callback_data: "r:sab" }]] } });
     if (a[0] === "/savollar") return savol.royxat();
+    if (a[0] === "/cheklar") return cheklar.royxat();
     if (a[0] === "/royxat") return royxatMenyu();
     if (a[0] === "/eslatma") { await kanalTekshir(30, 3600); return eslHisobot(); }
     if (a[0] === "/oyin") return oyinYubor(chat);
@@ -544,6 +548,7 @@ async function Bot(env, token) {
     return send(chat, YORDAM, { reply_markup: KLAVIATURA });
   }
 
+  const cheklar = Chek({ DB: env.DB, st, admin: ADMIN, send, call, esc, now, som, fmt, ym });
   const savol = Savol({ env, token, oyinToken: cleanToken(env.OYIN_TOKEN), admin: st.admin, send, call, tg, esc, now, who, OYIN, KLAV: KLAVIATURA, ism: (u) => [u.first_name, u.last_name].filter(Boolean).join(" ") });
   const sabab = Sabab({ st, admin: st.admin, send, call, esc, now, DAY, ozi, havola, eslBelgi, tolov: () => tolov("Kanalga qaytish"), OYIN, fmt, kan, kanalda, chekBor: (id) => env.DB.get("chek:" + id) });
   const savolCheck = () => savol.tekshir(() => 44 - chaq); // bitta ishga tushishda 50 so'rovdan oshmasin
@@ -584,12 +589,13 @@ async function Bot(env, token) {
       await call("answerCallbackQuery", { callback_query_id: q.id });
       if (data === "r:sab") { if (q.from.id === ADMIN()) await sabab.hisobot(() => 44 - chaq); return; }
       if (data.startsWith("r:")) { if (q.from.id === ADMIN()) await royxat(data.slice(2)); return; }
+      if (data.startsWith("ch:")) { if (q.from.id === ADMIN()) await cheklar.bosildi(data); return; }
       if (data.startsWith("sv:")) { if (q.from.id === ADMIN()) await savol.tugmaBosildi(data); return; }
       if (q.message) await call("editMessageReplyMarkup", { chat_id: q.message.chat.id, message_id: q.message.message_id, reply_markup: { inline_keyboard: [] } });
       if (data.startsWith("sb:")) { if (q.from.id !== ADMIN()) await sinovOl(String(q.from.id)); return sabab.tugma(q.from, data.slice(3)); }
       if (data.startsWith("sinov:")) { await sinovOl(String(q.from.id)); return startTrial(q.from); }
       if (q.from.id !== ADMIN()) return;
-      const [act, uid] = data.split(":");
+      const [act, uid, cid] = data.split(":");
       if (act === "rv") {
         if (uid === "ochir") { delete st.rahmat; return send(ADMIN(), "🗑 Rahmat videosi o‘chirildi."); }
         const y = st.rahmat2; delete st.rahmat2;
@@ -597,8 +603,11 @@ async function Bot(env, token) {
         st.rahmat = y;
         return send(ADMIN(), "✅ Tayyor! Endi to‘lovini tasdiqlagan har bir odamga shu video boradi.\n\nQanday ko‘rinishini tekshirish: /rahmat");
       }
-      if (act === "ok") return approve(uid);
+      const ck = act === "ok" || act === "no" ? await cheklar.top(uid, cid) : null;
+      if (ck && ck.h !== "kut") return send(ADMIN(), "Bu chek allaqachon ko‘rilgan: " + CH_NOM[ck.h] + ". Qayta hisoblanmadi."); // ikki joydan bosilsa, obuna ikki marta uzaymasin
+      if (act === "ok") { await cheklar.belgila(ck, "ok"); return approve(uid); }
       if (act === "no") {
+        await cheklar.belgila(ck, "rad");
         if (await env.DB.get("chek:" + uid)) await env.DB.put("chek:" + uid, JSON.stringify({ t: now(), rad: 1 }), { expirationTtl: 3 * DAY });
         await send(uid, "❌ Chekingiz tasdiqlanmadi. Savolingiz bo‘lsa, admin bilan bog‘laning.");
         return send(ADMIN(), "❌ Rad etildi: ID " + uid);
@@ -615,10 +624,12 @@ async function Bot(env, token) {
       if (!ADMIN()) return send(uid, "Bot hali sozlanmagan.");
       const r = user(m.from);
       if (r.sab) { r.sab.ts = now(); delete r.sab.va; } // chek keldi: "nega to'lamadingiz" so'ralmaydi
+      const cid = cheklar.yangiId(uid);
+      await cheklar.saqla(cid, m.from, cheklar.fayl(m));
       await call("copyMessage", {
         chat_id: ADMIN(), from_chat_id: uid, message_id: m.message_id, parse_mode: "HTML",
         caption: "🧾 <b>Chek</b>: " + who(m.from) + "\nID: <code>" + uid + "</code>\nHolat: " + r.holat + (r.end ? "\nHozirgi tugash: " + fmt(r.end) : ""),
-        reply_markup: { inline_keyboard: [[{ text: "✅ Tasdiqlash", callback_data: "ok:" + uid }, { text: "❌ Rad etish", callback_data: "no:" + uid }]] },
+        reply_markup: cheklar.tugma(uid, cid),
       });
       return send(uid, "🕐 Chekingiz qabul qilindi, tez orada tekshiriladi.");
     }
@@ -641,6 +652,7 @@ async function Bot(env, token) {
   const QAYT = (uid) => "👋 Assalomu alaykum!\n\n" + (ozi(uid) ? "Yopiq kanaldagi muddatingiz tugagan." : "Obuna muddatingiz tugagani va to‘lov qilinmagani uchun yopiq kanaldan chiqarilgansiz.") + "\n\nTo‘lov qilsangiz, sizni kanalga qaytaramiz, o‘yin ham to‘liq ochiladi.\n\n" + tolov("Kanalga qaytish");
   async function check() {
     if (!CH()) return;
+    if (ADMIN()) await adminMenyu(); // yangi tugma qo'shilsa, egasiga o'zi chiqadi
     await sinovHammasi();
     eslJurnal();
     const t = now(), rep = [];

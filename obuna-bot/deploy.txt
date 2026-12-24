@@ -16,3 +16,4 @@
 2026-12-24T16:18:13Z 3 kun bepul tugmasi tepada
 2026-12-24T16:22:35Z Kun tugmalari olib tashlandi
 2026-12-24T18:00:05Z Egasi savollarga o'yin ichida javob beradi
+2026-12-24T18:05:49Z Cheklar bo'limi
