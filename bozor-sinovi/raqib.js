@@ -175,7 +175,7 @@ return{NAMES,GAP,REK,KUT,M,TYPES,IZ,share,shareF,
   if(c.ol){const rv=[1,8,2];R.prev=R.st.slice();R.st=[clamp(R.st[0]+rv[0],1,95),R.st[1]+rv[1],clamp(R.st[2]+rv[2],5,95)];
    return{id:'olib',ok:false,text:`Siz bo‘shatgan ${c.ol} endi unda ishlayapti. Mijozlaringizning bir qismi tanish odamining orqasidan ketdi.`,gone:null,iz:[],sys:'',say:"Uni bo‘shatdingizmi? Rahmat, men darrov oldim!",fx:[0,Math.max(-c.m,-9),clamp(c.q-2,0,100)-c.q]}}
   /* oxirgi qaroringizga javob: 55% hollarda aynan o'sha ishingizga qarshi chora */
-  const last=[...R.used].slice(-7),jv=M.filter(m=>(m.qr&&m.qr.test(c.low||'')||m.ad&&c.ads.includes(m.ad))&&!last.slice(-4).includes(m.id)),J=jv.length&&Math.random()<.55?pick(jv):null;let L=M.filter(m=>!last.includes(m.id)&&m.w(c)>0);if(L.length<4)L=M.filter(m=>m.w(c)>0);
+  const last=[...R.used].slice(-22),jv=M.filter(m=>(m.qr&&m.qr.test(c.low||'')||m.ad&&c.ads.includes(m.ad))&&!last.slice(-10).includes(m.id)),J=jv.length&&Math.random()<.55?pick(jv):null;let L=M.filter(m=>!last.includes(m.id)&&m.w(c)>0);if(L.length<4)L=M.filter(m=>m.w(c)>0);
   const V=L.map(m=>{const ok=m.ok(hard),h=m.h,izv=(m.iz||[]).reduce((a,x,i)=>a+(i%2?x*1.6:0),0);
    const zarar=-(h[1][0]*2+h[1][1]/5+h[1][2]/2),foyda=(h[2][0]*.6+h[2][1]*.08+h[2][2]*.4)*.5;
    return{m,ok,v:(ok?-14:0)+zarar+foyda+izv+(m.v||0)+m.w(c)*.8+(R.type.w[m.id]||0)+Math.random()*5}}).sort((a,b)=>b.v-a.v);

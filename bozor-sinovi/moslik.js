@@ -9,6 +9,20 @@ D='Ehtiyot qismlar do‘koni,Shina markazi,Oshxona mebeli'.split(','),A='Fitnes 
 const T={D:(b,c)=>c==='onlayn'||c==='chakana'||D.includes(b.name),F:(b,c)=>c==='ovqat',N:(b,c)=>c==='onlayn',J:(b,c)=>c==='chakana'||c==='gozallik'||c==='tibbiyot'&&b.name!=='Uyga hamshira chaqirish'||J.includes(b.name),
  K:(b,c)=>c==='ovqat'&&!/To‘yxona|Yetkazib|tort/.test(b.name)||c==='chakana'&&!/Mebel|texnika/.test(b.name)||/Kinoteatr|yin markazi|Avtomoyka|Bouling/.test(b.name),P:b=>b.p>=1e6,U:b=>b.p>=5e5,T:(b,c)=>c==='ovqat'&&b.name!=='To‘yxona'||c==='gozallik'||/Minimarket|Dorixona|Gul do|Avtomoyka|Taksi/.test(b.name),A:(b,c)=>c==='talim'||A.includes(b.name),B:b=>B.includes(b.name)};
 window.MOSLIK=`
+Javonda ikkalasi yonma-yon turibdi|DF
+u 412 marta kelgan|T
+har juma do‘stlari bilan sizda uchrashishadi|J
+ro‘parangizga ekran qo‘yib|J
+oldiga gulli katta arka qo‘ydi|J
+desa, haydovchi “u yopiq|J
+“ekskursiya”ga olib keladi|J
+Nimani olsangiz ham 99 ming|KD
+yozuv odamni o‘ziga tortyapti|U
+Kuniga 25 ta buyurtma tushyapti|DF
+narxni kuniga uch marta o‘zgartiryapti|KD
+birinchi joy sizning o‘zingiz tufayli|J
+qo‘shni davlat ko‘rgazmasida|D
+yiliga o‘rtacha 3 marta xarid qiladi|KDT
 Siz yangi mahsulot chiqardingiz. Bir hafta|D
 buzilgan holda keldi|D
 xorijga sotish imkoniyati|D
