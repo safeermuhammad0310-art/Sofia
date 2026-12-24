@@ -241,7 +241,8 @@ async function Bot(env, token) {
   const OYIN = { inline_keyboard: [[{ text: "🎮 Marketfather o‘yini", web_app: { url: GAME_URL } }]] };
   // Obunasi yo'q odam: o'yin o'zi 3 vaziyatlik sinovni ochadi (/auth ok:false qaytaradi)
   const SINAB = [{ text: "🎮 O‘yinni bepul sinab ko‘rish", web_app: { url: GAME_URL } }];
-  const oyinSinab = (uid) => send(uid, "🎮 <b>Marketfather</b> — biznesni boshqarib ko‘ring. Birinchi 3 ta vaziyat bepul:", { reply_markup: { inline_keyboard: [SINAB] } });
+  const SINOV_T = (d) => [{ text: "🎁 Kanalni " + SINOV_KUN + " kun bepul sinash", callback_data: d }];
+  const oyinSinab = (uid) => send(uid, "🎮 <b>Marketfather</b> — biznesni boshqarib ko‘ring. Birinchi 3 ta vaziyat bepul:", { reply_markup: { inline_keyboard: (st.users[String(uid)] || {}).holat === "yangi" ? [SINOV_T("sinov:" + uid), SINAB] : [SINAB] } });
   const oyinYubor = (uid) => send(uid, "🎮 <b>Marketfather</b> — biznesni boshqarib ko‘ring. O‘yin faqat obunachilar uchun ochiq:", { reply_markup: OYIN });
   async function menyuTugma() {
     if (st.oyinMenyu === GAME_URL) return;
@@ -250,7 +251,7 @@ async function Bot(env, token) {
     st.oyinMenyu = GAME_URL;
   }
   const trialOffer = (uid) => send(uid, "👋 Assalomu alaykum!\n\nYopiq kanalni <b>" + SINOV_KUN + " kun bepul</b> sinab ko‘ring. Keyin obuna: <b>" + som(NARX) + " / oy</b>.\n\nAvval o‘yinimizni bepul sinab ko‘rishingiz ham mumkin 👇",
-    { reply_markup: { inline_keyboard: [[{ text: "🎁 " + SINOV_KUN + " kun bepul boshlash", callback_data: "sinov:" + uid }], SINAB] } });
+    { reply_markup: { inline_keyboard: [SINOV_T("sinov:" + uid), SINAB] } });
 
   async function startTrial(u) {
     if (!CH()) return send(u.id, "Bot hali sozlanmagan, birozdan keyin urinib ko‘ring.");
@@ -508,7 +509,7 @@ async function Bot(env, token) {
     if (a[0] === "/sinov") { const g = guruhlar(); return send(chat, "🎁 <b>Bepul sinovda (" + g.sinov.length + "):</b>\n" + (g.sinov.join("\n") || "—")); }
     if (a[0] === "/korish") {
       await send(chat, "👀 Obunachi botga kirganda shuni ko‘radi:");
-      await send(chat, "👋 Assalomu alaykum!\n\nYopiq kanalni <b>" + SINOV_KUN + " kun bepul</b> sinab ko‘ring. Keyin obuna: <b>" + som(NARX) + " / oy</b>.\n\nAvval o‘yinimizni bepul sinab ko‘rishingiz ham mumkin 👇", { reply_markup: { inline_keyboard: [SINAB] } });
+      await send(chat, "👋 Assalomu alaykum!\n\nYopiq kanalni <b>" + SINOV_KUN + " kun bepul</b> sinab ko‘ring. Keyin obuna: <b>" + som(NARX) + " / oy</b>.\n\nAvval o‘yinimizni bepul sinab ko‘rishingiz ham mumkin 👇", { reply_markup: { inline_keyboard: [SINOV_T("r:_"), SINAB] } }); // namuna: tugma hech narsa qilmaydi
       await send(chat, "Sinov tugashidan 1 kun oldin esa shu xabar boradi:\n\n" + SINOV_ESL(fmt(now() + DAY)));
       return sabab.sinabMenyu();
     }
