@@ -54,6 +54,7 @@ export function Savol(b) {
   /* ---------- O'YINDAN ---------- */
   async function holat(u, adm, toliq) {
     const s = await oxirgi(u.id), o = { ok: 1, narx: SQ.NARX, savol: korin(s) || 0, band: band(s, adm) ? 1 : 0, admin: adm ? 1 : 0 };
+    if (adm) o.kut = (await hammasi()).filter((x) => hol(x) === "kut").length;
     if (toliq) o.joy = adm ? SQ.HAFTA : Math.max(0, SQ.HAFTA - haftada(await hammasi()));
     return o;
   }
@@ -93,7 +94,9 @@ export function Savol(b) {
   }
   async function ovoz(u, i) {
     const s = await oxirgi(u.id), x = s && s.j && s.j[Number(i)];
-    if (!x || x.k !== "o") return null;
+    return x && x.k === "o" ? fayl(x) : null;
+  }
+  async function fayl(x) {
     const f = await call("getFile", { file_id: x.id });
     if (!f.ok) return null;
     const r = await fetch("https://api.telegram.org/file/bot" + token + "/" + f.result.file_path);
@@ -103,6 +106,7 @@ export function Savol(b) {
   /* ---------- BOTDA (faqat admin) ---------- */
   const OYDA = (L) => L.filter((x) => oyi(x.t) === oyi(now()));
   const hol = (x) => (x.h === "kut" && now() > x.t + SQ.KUN * DAY ? "qaytdi" : x.h);
+  async function sonlar() { const L = await hammasi(), n = (k, a) => L.filter((x) => hol(x) === k && !x.a === !a).length; return { kut: n("kut"), javob: n("javob"), qaytdi: n("qaytdi"), sinov: L.filter((x) => x.a).length }; }
   async function oySoni() { return OYDA(await hammasi()).length; }
   async function royxat() {
     const L = await hammasi(), O = OYDA(L), n = (k) => O.filter((x) => hol(x) === k).length;
@@ -129,10 +133,47 @@ export function Savol(b) {
     }
     if (act === "rad") {
       if (holati(s) !== "kut") return send(b.admin, "Bu savol allaqachon yopilgan.");
-      s.h = "qaytdi"; await yoz(s);
-      await xabar(s.uid, "↩️ Safir bu savolingizga javob bera olmadi. 1 mlrd o‘yin pulingiz qaytadi: o‘yinni oching.");
+      await rad(s);
       return send(b.admin, "↩️ Savol yopildi, o‘yin puli o‘yinchiga qaytadi.");
     }
+  }
+  async function javobBer(s, j) {
+    const birinchi = !s.j.length;
+    s.j.push(j);
+    if (!s.olindi) s.h = "javob"; // muddati o'tgan bo'lsa ham, puli hali olinmagan bo'lsa, javob hisobga o'tadi
+    await yoz(s);
+    return xabar(s.uid, birinchi ? "💬 <b>Safir savolingizga javob berdi!</b>\n\nJavobni o‘yin ichida " + (j.k === "o" ? "eshitasiz" : "o‘qiysiz") + " 👇" : "💬 Safir javobiga yana qo‘shimcha qildi 👇");
+  }
+  async function rad(s) {
+    s.h = "qaytdi"; await yoz(s);
+    await xabar(s.uid, "↩️ Safir bu savolingizga javob bera olmadi. 1 mlrd o‘yin pulingiz qaytadi: o‘yinni oching.");
+  }
+  /* ---------- EGASI O'YIN ICHIDA ---------- */
+  const toliqKorin = (s) => Object.assign(korin(s), { ism: s.ism, gap: s.gap, sina: s.sina, ruxsat: s.ruxsat, a: s.adm });
+  async function ega(act, body, f) {
+    if (act === "royxat") return { ok: 1, L: (await hammasi()).slice(0, 60).map((x) => ({ id: x.id, n: x.n, b: x.b, t: x.t, h: hol(x), a: x.a })) };
+    const id = String((f ? f.get("id") : body.id) || "").slice(0, 60), s = id && (await ol(id));
+    if (!s) return { xato: "yoq" };
+    if (act === "bitta") return { ok: 1, s: toliqKorin(s) };
+    if (act === "rad") { if (holati(s) !== "kut") return { xato: "yopiq" }; await rad(s); return { ok: 1, s: toliqKorin(s) }; }
+    if (act !== "javob") return { xato: 1 };
+    if (s.j.length >= SQ.JAVOB) return { xato: "kop" };
+    const ov = f && f.get("ovoz"), m = String((f ? f.get("m") : body.m) || "").trim().slice(0, 4000);
+    let j;
+    if (ov && typeof ov !== "string" && ov.size) {
+      if (ov.size > 3e6 || !/^audio\/mpeg/.test(ov.type)) return { xato: "ovoz" };
+      const d = new FormData(); d.append("chat_id", String(b.admin)); d.append("caption", ("💬 O‘yindan bergan javobingiz: " + s.ism).slice(0, 900)); d.append("voice", ov, "javob.mp3");
+      const x = await (await fetch("https://api.telegram.org/bot" + token + "/sendVoice", { method: "POST", body: d })).json(), v = x.ok && (x.result.voice || x.result.audio || x.result.document);
+      if (!v) { console.log("Javob ovozi ketmadi", x.description); return { xato: 1 }; }
+      j = { k: "o", id: v.file_id, d: v.duration || Number(f.get("d")) || 0, m: "audio/mpeg" };
+    } else if (m) j = { k: "t", m };
+    else return { xato: "bosh" };
+    const y = await javobBer(s, j);
+    return { ok: 1, bordi: y ? 1 : 0, s: toliqKorin(s) };
+  }
+  async function savolOvoz(id, i) { // i yo'q: savolning o'zi, bor: egasining javobi
+    const s = await ol(String(id || "").slice(0, 60)), x = s && (i == null ? s.ovoz && { id: s.ovoz.id, m: "audio/mpeg" } : s.j[Number(i)]);
+    return x && x.id ? fayl(x) : null;
   }
   // true: xabar savolga javob edi va shu yerda ishlandi
   async function adminXabar(m) {
@@ -143,11 +184,7 @@ export function Savol(b) {
     const j = m.voice ? { k: "o", id: m.voice.file_id, d: m.voice.duration, m: m.voice.mime_type } : m.text ? { k: "t", m: m.text.slice(0, 4000) } : null;
     if (!j) { await send(chat, "Javobni matn yoki ovozli xabar qilib yuboring."); return true; }
     if (s.j.length >= SQ.JAVOB) { await send(chat, "Bu savolga " + SQ.JAVOB + " ta javob yuborilgan, boshqa qo‘shib bo‘lmaydi."); return true; }
-    const birinchi = !s.j.length;
-    s.j.push(j);
-    if (!s.olindi) s.h = "javob"; // muddati o'tgan bo'lsa ham, puli hali olinmagan bo'lsa, javob hisobga o'tadi
-    await yoz(s);
-    const y = await xabar(s.uid, birinchi ? "💬 <b>Safir savolingizga javob berdi!</b>\n\nJavobni o‘yin ichida " + (j.k === "o" ? "eshitasiz" : "o‘qiysiz") + " 👇" : "💬 Safir javobiga yana qo‘shimcha qildi 👇");
+    const y = await javobBer(s, j);
     await send(chat, "✅ Javob yuborildi: " + esc(s.ism) + (y ? "" : "\n(Botda unga xabar bormadi, lekin javobni o‘yinga kirganda ko‘radi.)"), { reply_markup: b.KLAV });
     return true;
   }
@@ -167,5 +204,5 @@ export function Savol(b) {
     }
     if (yaqin.length) await send(b.admin, "⏰ <b>" + yaqin.length + " ta savolga javob berishga 1 kundan kam qoldi</b>", { reply_markup: { inline_keyboard: yaqin.map((s) => [{ text: "⏳ " + s.ism.slice(0, 40) + " · " + s.biz.slice(0, 40), callback_data: "sv:och:" + s.id }]) } });
   }
-  return { holat, yubor, qaytar, ovoz, royxat, oySoni, tugmaBosildi, adminXabar, tekshir };
+  return { sonlar, ega, savolOvoz, holat, yubor, qaytar, ovoz, royxat, oySoni, tugmaBosildi, adminXabar, tekshir };
 }

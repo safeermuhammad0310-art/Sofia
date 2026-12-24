@@ -33,7 +33,7 @@ export default {
       let body = {}, fayl = null, forma = null;
       try {
         if (url.pathname === "/chek") { const f = await req.formData(); fayl = f.get("rasm"); body = { initData: f.get("initData"), chipta: f.get("chipta") }; }
-        else if (url.pathname === "/savol" && /multipart/.test(req.headers.get("content-type") || "")) { forma = await req.formData(); body = { initData: forma.get("initData"), chipta: forma.get("chipta"), act: "yubor" }; }
+        else if (url.pathname === "/savol" && /multipart/.test(req.headers.get("content-type") || "")) { forma = await req.formData(); body = { initData: forma.get("initData"), chipta: forma.get("chipta"), act: forma.get("act") || "yubor" }; }
         else body = await req.json();
       } catch (e) {}
       const oyinToken = cleanToken(env.OYIN_TOKEN), init = String(body.initData || "");
@@ -68,6 +68,11 @@ export default {
             const o = await q.ovoz(user, body.i);
             return o ? new Response(o.body, { headers: Object.assign({}, CORS, { "content-type": o.type }) }) : new Response("{}", { status: 404, headers: CORS });
           }
+          if (act === "e_ovoz") {
+            const o = adm && (await q.savolOvoz(body.id, body.i));
+            return o ? new Response(o.body, { headers: Object.assign({}, CORS, { "content-type": o.type }) }) : new Response("{}", { status: 404, headers: CORS });
+          }
+          if (act.startsWith("e_")) return new Response(JSON.stringify(adm ? await q.ega(act.slice(2), body, forma) : { xato: 1 }), { headers: CORS });
           const j = act === "yubor" && forma ? await q.yubor(user, adm, forma) : act === "qaytar" ? await q.qaytar(user, body.k) : await q.holat(user, adm, act === "och");
           return new Response(JSON.stringify(j), { headers: CORS });
         } catch (e) { console.log("Savol", e && e.stack); return new Response(JSON.stringify({ xato: 1 }), { headers: CORS }); }
@@ -458,7 +463,7 @@ async function Bot(env, token) {
   async function sync() {
     await kanalTekshir(40, 600); await saveKan();
     const g = guruhlar(), z = solishtir(), n = CH() ? await kanalSoni() : {};
-    return { qoldi: tekshirilmagan(600).length, kanalda: n.jami, admin: n.admin, botda: { faol: g.faol.length, sinov: g.sinov.length }, amalda: { faol: z.faol, sinov: z.sinov }, kanaldaYoq: z.yoq.length, ortiqcha: z.ortiqcha.length };
+    return { qoldi: tekshirilmagan(600).length, kanalda: n.jami, admin: n.admin, botda: { faol: g.faol.length, sinov: g.sinov.length }, amalda: { faol: z.faol, sinov: z.sinov }, kanaldaYoq: z.yoq.length, ortiqcha: z.ortiqcha.length, savollar: await savol.sonlar() };
   }
   const ROYXAT_NOMI = { faol: "✅ Faollar", sinov: "🎁 Sinovdagilar", yaqin: "⏰ Muddati yaqinlar", esl: "🔔 Eslatilganlar", qarz: "🔴 To‘lamaganlar", chiq: "🚪 Bot chiqarganlar", m1: "⏰ To‘lovga oz qolgani eslatilgan", m2: "🚪 Chiqarilgani eslatilgan", m3: "📢 Kanalga havola yuborilgan", yoq: "❔ Kanalga kirmaganlar", oz: "🚶 O‘zi chiqib ketganlar", qol: "✋ Siz chiqarganlar", ort: "❗ Muddatsiz, kanalda" };
   const hammasi = () => { const z = solishtir(); return Object.assign(guruhlar(), { yoq: z.yoq, ort: z.ortiqcha, oz: ketganlar("oz"), qol: ketganlar("qol") }); };
