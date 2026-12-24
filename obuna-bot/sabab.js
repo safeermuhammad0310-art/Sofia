@@ -46,7 +46,7 @@ export function Sabab(b) {
   const TUGMALAR = (k) => ({ inline_keyboard: tug(Object.keys(J), k).inline_keyboard.concat([OZI(k), TAKLIF(k), TOLOV(k)]) });
   const variant = (L) => ({ reply_markup: { inline_keyboard: tug(L).inline_keyboard.concat([OZI(), TAKLIF()]) } });
   const S_TOXTATDI = ["Unda qolishingizga nima to‘xtatdi? <b>Eng asosiy sababni</b> tanlang 👇", ["d_pul", "d_yangi", "d_mos", "d_ishon", "d_biz", "d_oyin"]];
-  const S_KEYIN = ["Aniq qaysi kuni to‘laysiz? O‘sha kuni bir marta eslataman.\n\nTo‘lamoqchi bo‘lmasangiz, ochiq ayting, bu ham yordam 👇", ["v_3", "v_7", "v_14", "d_pul", "d_ishon", "s_yoq"]];
+  const S_KEYIN = ["Rostini ayting: hozir to‘lashingizga <b>aynan nima</b> to‘xtatyapti? 👇", ["t_karta", "d_pul", "d_yangi", "d_mos", "d_ishon", "s_yoq"]]; // "3 kundan keyin" kabi bahona tugmalar yo'q (egasi 24.12.2026)
   const S_NARX = "💸 Qancha bo‘lsa to‘lardingiz? O‘zingizga to‘g‘ri keladigan narxni yozib yuboring 👇\n\nTaklif yoki shikoyatingiz bo‘lsa, shu yerga qo‘shib yozing.\n\n<i>Narx hozircha o‘zgarmaydi, Safir shunchaki bilmoqchi.</i>";
   const narxSora = (id, s) => { s.nk = 1; return send(id, S_NARX); };
   const sovga = (s) => (s.kun ? "" : "Sababini aytsangiz, kanalni yana <b>" + QOSHIMCHA_KUN + " kun bepul</b> ochib beraman.\n\n");
@@ -78,7 +78,7 @@ export function Sabab(b) {
   const X = {
     kirmadi: (uid, r, link) => send(uid, "🚪 Kanalni <b>" + b.fmt(r.end) + "</b> gacha ochib bergandim, lekin hali kirmadingiz.\n\nKirish uchun bitta tugma yetadi. Kirmoqchi bo‘lmasangiz, sababini ayting 👇",
           { reply_markup: { inline_keyboard: [[{ text: "📢 Kanalga kirish", url: link }]].concat(tug(["n_havola", "n_vaqt", "n_yoq"]).inline_keyboard) } }),
-    tolamadi: (uid) => send(uid, "To‘lab qaytaman degandingiz, lekin chek kelmadi. Nima to‘xtatdi? 👇", variant(["t_karta", "d_pul", "d_ishon", "v_3", "v_7", "s_yoq"])),
+    tolamadi: (uid) => send(uid, "To‘lab qaytaman degandingiz, lekin chek kelmadi. Nima to‘xtatdi? 👇", variant(S_KEYIN[1])),
     keyin: (uid) => send(uid, "“Keyinroq to‘layman” degandingiz. " + S_KEYIN[0], variant(S_KEYIN[1])),
   };
   const Z = { bosh: "1. Bepul sinov tugadi", kir: "2. Yana 2 kun oldi, lekin kirmadi", tug0: "3. 2 kun tugadi, umuman kirmadi", tug1: "4. 2 kun tugadi, kirgan edi", tol: "5. “To‘lab qaytaman” dedi, to‘lamadi", key: "6. “Keyinroq to‘layman” degan edi" };
@@ -168,6 +168,7 @@ export function Sabab(b) {
       if (k === "keyin") return send(id, S_KEYIN[0], variant(S_KEYIN[1]));
       return narxSora(id, s);
     }
+    if (k.startsWith("v_")) return send(id, S_KEYIN[0], variant(S_KEYIN[1])); // eski xabardagi "3 kundan keyin" tugmasi
     if (!T[k]) return;
     s.a = (s.a || []).concat(k).slice(-8);
     if (OCHILADI.includes(k)) {
@@ -175,15 +176,12 @@ export function Sabab(b) {
       await send(id, "Rostini aytganingiz uchun rahmat 🙏 Qo‘shimcha kunlar bir marta beriladi.\n\n" + b.tolov());
     } else if (k === "d_pul") await narxSora(id, s);
     else if (k.startsWith("p_")) await send(id, "Rahmat, Safirga yetkazdim 🙏" + (k === "p_0" ? "\n\nNima bo‘lganida to‘lashga arzirdi? Bir gapda yozing 👇" : ""));
-    else if (k.startsWith("v_")) {
-      s.va = now() + Number(k.slice(2)) * DAY; delete s.tv;
-      await send(id, "Kelishdik: <b>" + b.fmt(s.va) + "</b> kuni eslataman. Ertaroq to‘lasangiz, chekni shu yerga yuboring.");
-    } else if (k === "n_havola") {
+    else if (k === "n_havola") {
       const link = await b.havola(id, "Qo'shimcha " + id);
       if (link) await send(id, "Mana havola 👇 Ochilmasa, nima yozayotganini shu yerga yozib yuboring.", { reply_markup: { inline_keyboard: [[{ text: "📢 Kanalga kirish", url: link }]] } });
     } else if (k === "n_vaqt") await send(id, "Tushunarli. Kanal <b>" + b.fmt(r.end) + "</b> gacha ochiq, yuqoridagi havola ishlaydi.");
     else await send(id, "Rostini aytganingiz uchun rahmat 🙏\n\n" + YOZ[k]);
-    return xabarBer(id, r, "Sababi: " + yol(s) + (s.va && k.startsWith("v_") ? " (" + b.fmt(s.va) + ")" : ""));
+    return xabarBer(id, r, "Sababi: " + yol(s));
   }
   // true: odam savolga o'z so'zi bilan javob berdi
   async function odamXabar(m) {
