@@ -226,6 +226,9 @@ async function Bot(env, token) {
   const kartaHtml = km ? "<code>" + esc(km[1].trim()) + "</code>\n" + esc(km[2].trim()) : "<code>" + esc(KARTA) + "</code>";
   const tolov = (nega) => (nega || "Kanalda qolish") + " uchun " + som(NARX) + "ni shu kartaga o‘tkazing:\n\n💳 " + kartaHtml +
     "\n\n<i>(Karta raqami ustiga bossangiz, nusxalanadi)</i>\n\nSo‘ng to‘lov chekini (skrinshot) shu botga yuboring.";
+  const SINOV_ESL = (kun) => "⏰ Bepul sinovingiz <b>" + kun + "</b> da tugaydi.\n\nShundan keyin sizda yopiladi:\n\n" +
+    "🔒 <b>Yopiq kanal</b>: biznesda ishlatsa bo‘ladigan marketing usullari\n🎮 <b>Marketfather</b>: biznesingiz to‘xtab qoladi, davom ettira olmaysiz\n💬 <b>Safirga savol</b>: real biznesingiz haqida so‘raysiz, o‘zim javob beraman\n\n" +
+    tolov("Qolish");
   function welcome(r, uid) {
     let s;
     if ((r.holat === "faol" || r.holat === "sinov") && r.end)
@@ -503,7 +506,7 @@ async function Bot(env, token) {
     if (a[0] === "/korish") {
       await send(chat, "👀 Obunachi botga kirganda shuni ko‘radi:");
       await send(chat, "👋 Assalomu alaykum!\n\nYopiq kanalni <b>" + SINOV_KUN + " kun bepul</b> sinab ko‘ring. Keyin obuna: <b>" + som(NARX) + " / oy</b>.\n\nAvval o‘yinimizni bepul sinab ko‘rishingiz ham mumkin 👇", { reply_markup: { inline_keyboard: [SINAB] } });
-      return send(chat, "Sinov tugashidan oldin esa shu xabar boradi:\n\n⏰ Bepul sinovingiz tugaydi.\n\n" + tolov());
+      return send(chat, "Sinov tugashidan 1 kun oldin esa shu xabar boradi:\n\n" + SINOV_ESL(fmt(now() + DAY)));
     }
     if (a[0] === "/qosh") {
       // Bemalol yozilgan bo'lsa ham tushunadi: "/qosh ID: 123456789 (2027-01-10)" yoki "10.01.2027"
@@ -633,7 +636,7 @@ async function Bot(env, token) {
       const remindAt = r.holat === "sinov" ? DAY : ESLATMA_KUN * DAY;
       const grace = r.holat === "sinov" ? 0 : IMKON_KUN * DAY;
       if (r.end - t <= remindAt && r.end > t && !r.reminded) {
-        await send(uid, "⏰ " + (r.holat === "sinov" ? "Bepul sinovingiz" : "Obunangiz") + " <b>" + fmt(r.end) + "</b> da tugaydi.\n\n" + tolov());
+        await send(uid, r.holat === "sinov" ? SINOV_ESL(fmt(r.end)) : "⏰ Obunangiz <b>" + fmt(r.end) + "</b> da tugaydi.\n\n" + tolov());
         r.reminded = true; ish++;
         eslJurnal().push({ t, id: String(uid) }); st.esl = st.esl.slice(-1000);
         rep.push("⏰ Eslatildi: " + esc(r.name));
