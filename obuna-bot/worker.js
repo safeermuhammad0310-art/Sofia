@@ -1,6 +1,7 @@
 // Obuna boti — Cloudflare Worker versiyasi (darhol javob beradi).
 // Kerakli sozlamalar: BOT_TOKEN va KARTA (Secret), DB (KV namespace), Cron: har soatda.
 import { Savol } from "./savol.js";
+import { Sabab } from "./sabab.js";
 const TAKLIF_CHEGARA = 1798320513; // 24.12.2026 kechasi + 3 kun
 const NARX = 200000, SINOV_KUN = 3, KUN = 30, ESLATMA_KUN = 3, IMKON_KUN = 2, DAY = 86400;
 const GAME_URL = "https://safeermuhammad0310-art.github.io/Sofia/bozor-sinovi/";
@@ -486,6 +487,7 @@ async function Bot(env, token) {
     const t = TUGMALAR[t0] || t0;
     const a = t.split(/\s+/).filter(Boolean), chat = m.chat.id;
     if (await savol.adminXabar(m)) return;
+    if (await sabab.adminXabar(m)) return;
     const vd = m.video ? { k: "v", id: m.video.file_id } : m.animation ? { k: "a", id: m.animation.file_id } : m.document && /^video\//.test(m.document.mime_type || "") ? { k: "d", id: m.document.file_id } : null;
     if (vd) {
       st.rahmat2 = vd;
@@ -496,7 +498,7 @@ async function Bot(env, token) {
       await rahmat(chat, st.rahmat, m.from.first_name);
       return send(chat, "Obunachi shuni ko‘radi 👆\nAlmashtirish uchun yangi video yuboring.", { reply_markup: { inline_keyboard: [[{ text: "🗑 O‘chirish", callback_data: "rv:ochir" }]] } });
     }
-    if (a[0] === "/hisobot") return send(chat, await hisobot(), { reply_markup: { inline_keyboard: [[{ text: "❓ Bu oy kelgan savollar (" + (await savol.oySoni()) + ")", callback_data: "sv:oy" }]] } });
+    if (a[0] === "/hisobot") return send(chat, await hisobot(), { reply_markup: { inline_keyboard: [[{ text: "❓ Bu oy kelgan savollar (" + (await savol.oySoni()) + ")", callback_data: "sv:oy" }], [{ text: sabab.belgi(), callback_data: "r:sab" }]] } });
     if (a[0] === "/savollar") return savol.royxat();
     if (a[0] === "/royxat") return royxatMenyu();
     if (a[0] === "/eslatma") { await kanalTekshir(30, 3600); return eslHisobot(); }
@@ -506,6 +508,7 @@ async function Bot(env, token) {
     if (a[0] === "/korish") {
       await send(chat, "👀 Obunachi botga kirganda shuni ko‘radi:");
       await send(chat, "👋 Assalomu alaykum!\n\nYopiq kanalni <b>" + SINOV_KUN + " kun bepul</b> sinab ko‘ring. Keyin obuna: <b>" + som(NARX) + " / oy</b>.\n\nAvval o‘yinimizni bepul sinab ko‘rishingiz ham mumkin 👇", { reply_markup: { inline_keyboard: [SINAB] } });
+      await send(chat, "Sinovdan keyin qolmaganlarga shu savol boradi:\n\n" + sabab.MATN(), { reply_markup: sabab.TUGMALAR("k") });
       return send(chat, "Sinov tugashidan 1 kun oldin esa shu xabar boradi:\n\n" + SINOV_ESL(fmt(now() + DAY)));
     }
     if (a[0] === "/qosh") {
@@ -535,6 +538,7 @@ async function Bot(env, token) {
   }
 
   const savol = Savol({ env, token, oyinToken: cleanToken(env.OYIN_TOKEN), admin: st.admin, send, call, tg, esc, now, who, OYIN, KLAV: KLAVIATURA, ism: (u) => [u.first_name, u.last_name].filter(Boolean).join(" ") });
+  const sabab = Sabab({ st, admin: st.admin, send, call, esc, now, DAY, ozi, havola, eslBelgi, tolov: () => tolov("Kanalga qaytish"), OYIN, fmt });
   const savolCheck = () => savol.tekshir(() => 44 - chaq); // bitta ishga tushishda 50 so'rovdan oshmasin
 
   async function onUpdate(u) {
@@ -571,9 +575,11 @@ async function Bot(env, token) {
     if (u.callback_query) {
       const q = u.callback_query, data = q.data || "";
       await call("answerCallbackQuery", { callback_query_id: q.id });
+      if (data === "r:sab") { if (q.from.id === ADMIN()) await sabab.hisobot(); return; }
       if (data.startsWith("r:")) { if (q.from.id === ADMIN()) await royxat(data.slice(2)); return; }
       if (data.startsWith("sv:")) { if (q.from.id === ADMIN()) await savol.tugmaBosildi(data); return; }
       if (q.message) await call("editMessageReplyMarkup", { chat_id: q.message.chat.id, message_id: q.message.message_id, reply_markup: { inline_keyboard: [] } });
+      if (data.startsWith("sb:")) { await sinovOl(String(q.from.id)); return sabab.tugma(q.from, data.slice(3)); }
       if (data.startsWith("sinov:")) { await sinovOl(String(q.from.id)); return startTrial(q.from); }
       if (q.from.id !== ADMIN()) return;
       const [act, uid] = data.split(":");
@@ -608,6 +614,7 @@ async function Bot(env, token) {
       });
       return send(uid, "🕐 Chekingiz qabul qilindi, tez orada tekshiriladi.");
     }
+    if (await sabab.odamXabar(m)) return;
     const isNew = !st.users[String(uid)];
     const r = user(m.from);
     const azo = r.holat === "faol" || r.holat === "sinov";
@@ -647,7 +654,8 @@ async function Bot(env, token) {
         r.holat = "chiqarildi"; ish++;
         eslBelgi(uid, "chiq");
         r.qayt = t; // quyidagi xabarning o'zi bir martalik eslatma
-        const kx = await send(uid, (was === "sinov" ? "Bepul sinov tugadi" : "Obunangiz muddati tugadi") +
+        const sq = was === "sinov" && !r.sab; // birinchi marta sinovdan chiqqan: avval sababini so'raymiz, to'lov tugma ortida
+        const kx = sq ? await sabab.sora(uid, r, "Bepul sinov tugadi" + (yoq ? "." : " va kanaldan chiqarildingiz.")) : await send(uid, (was === "sinov" ? "Bepul sinov tugadi" : "Obunangiz muddati tugadi") +
           (yoq ? "." : " va kanaldan chiqarildingiz.") + " To‘lov qilsangiz, sizni kanalga qaytaramiz.\n\n" + tolov("Kanalga qaytish"));
         jurnal("chiq", uid, kx);
         rep.push((yoq ? "⌛ Muddati tugadi (kanalda yo‘q edi): " : "🚪 Chiqarildi: ") + esc(r.name));
@@ -656,6 +664,8 @@ async function Bot(env, token) {
     // Chiqarilganlarga BIR MARTA eslatma: faqat kunduzi (10:00–20:00), kanalda yo'qligi aniq bo'lsa, chiqarilganidan kamida 1 kun keyin
     const soat = Math.floor((t + 5 * 3600) / 3600) % 24;
     let qayt = 0, taklif = 0;
+    const so = soat >= 10 && soat < 22 ? await sabab.navbat(() => 40 - chaq) : 0; // oldin chiqarilganlarga bir martalik savol (egasi 24.12.2026 da so'ragan)
+    if (so) rep.push("🗣 \"Nega qolmadingiz?\" savoli yuborildi: " + so + " ta");
     // Bir martalik taklif: 24.12.2026 gacha sinov boshlab, kanalga kirmay qolganlar (egasi 24.12.2026 da so'ragan). Muddati yaqinlar birinchi.
     if (soat >= 10 && soat < 20) {
       const navbat = Object.entries(st.users).filter(([id, r]) => taklifKerak(id, r)).sort((a, b) => a[1].end - b[1].end);
