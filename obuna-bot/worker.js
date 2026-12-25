@@ -483,15 +483,15 @@ async function Bot(env, token) {
     if (!g[k]) return;
     return send(ADMIN(), "<b>" + ROYXAT_NOMI[k] + " (" + g[k].length + "):</b>\n\n" + (g[k].join("\n") || "Hozircha hech kim yo‘q."));
   }
-  const TUGMALAR = { "📊 Hisobot": "/hisobot", "📋 Ro‘yxatlar": "/royxat", "🧾 Cheklar": "/cheklar", "🔔 Eslatmalar": "/eslatma", "❓ Savollar": "/savollar", "👀 Obunachi nima ko‘radi": "/korish", "❓ Yordam": "/yordam", "🛠 Yordam": "/yordam" };
-  const KLAVIATURA = { keyboard: [[{ text: "📊 Hisobot" }, { text: "🧾 Cheklar" }], [{ text: "❓ Savollar" }, { text: "🔔 Eslatmalar" }], [{ text: "📋 Ro‘yxatlar" }, { text: "👀 Obunachi nima ko‘radi" }], [{ text: "🛠 Yordam" }]], resize_keyboard: true, is_persistent: true };
+  const TUGMALAR = { "📊 Hisobot": "/hisobot", "📋 Ro‘yxatlar": "/royxat", "🧾 Cheklar": "/cheklar", "🔔 Eslatmalar": "/eslatma", "❓ Savollar": "/savollar", "👀 Obunachi nima ko‘radi": "/korish", "🤝 To‘layman deganlar": "/vada", "❓ Yordam": "/yordam", "🛠 Yordam": "/yordam" };
+  const KLAVIATURA = { keyboard: [[{ text: "📊 Hisobot" }, { text: "🧾 Cheklar" }], [{ text: "❓ Savollar" }, { text: "🔔 Eslatmalar" }], [{ text: "📋 Ro‘yxatlar" }, { text: "👀 Obunachi nima ko‘radi" }], [{ text: "🤝 To‘layman deganlar" }, { text: "🛠 Yordam" }]], resize_keyboard: true, is_persistent: true };
   async function adminMenyu() {
-    if (st.menyu === 6) return;
+    if (st.menyu === 7) return;
     await call("setMyCommands", { scope: { type: "chat", chat_id: ADMIN() }, commands: [
-      { command: "hisobot", description: "Qisqa hisobot" }, { command: "cheklar", description: "Kelgan cheklar" }, { command: "savollar", description: "O‘yindan kelgan savollar" }, { command: "royxat", description: "Ro‘yxatlar" }, { command: "eslatma", description: "Eslatmalar hisoboti" }, { command: "korish", description: "Obunachi nima ko‘radi" },
+      { command: "hisobot", description: "Qisqa hisobot" }, { command: "cheklar", description: "Kelgan cheklar" }, { command: "vada", description: "To‘layman deganlar" }, { command: "savollar", description: "O‘yindan kelgan savollar" }, { command: "royxat", description: "Ro‘yxatlar" }, { command: "eslatma", description: "Eslatmalar hisoboti" }, { command: "korish", description: "Obunachi nima ko‘radi" },
       { command: "qosh", description: "Eski obunachini qo‘shish: /qosh ID 2027-01-15" }, { command: "chiqar", description: "Chiqarish: /chiqar ID" } ] });
-    st.menyu = 6;
-    await send(ADMIN(), "👇 Pastdagi tugmalar yangilandi: 🧾 Cheklar qo‘shildi. Kelgan har bir chek shu yerda saqlanadi, istalgan payt ochib ko‘rasiz.", { reply_markup: KLAVIATURA });
+    st.menyu = 7;
+    await send(ADMIN(), "👇 Pastdagi tugmalar yangilandi: 🤝 To‘layman deganlar qo‘shildi. Kim “To‘lab qaytaman” yoki “Keyinroq to‘layman” degani va to‘lagan-to‘lamagani shu yerda turadi.", { reply_markup: KLAVIATURA });
   }
   async function onAdmin(m, t0) {
     await adminMenyu();
@@ -511,9 +511,10 @@ async function Bot(env, token) {
       await rahmat(chat, st.rahmat, m.from.first_name);
       return send(chat, "Obunachi shuni ko‘radi 👆\nAlmashtirish uchun yangi video yuboring.", { reply_markup: { inline_keyboard: [[{ text: "🗑 O‘chirish", callback_data: "rv:ochir" }]] } });
     }
-    if (a[0] === "/hisobot") return send(chat, await hisobot(), { reply_markup: { inline_keyboard: [[{ text: "❓ Bu oy kelgan savollar (" + (await savol.oySoni()) + ")", callback_data: "sv:oy" }], [{ text: sabab.belgi(), callback_data: "r:sab" }]] } });
+    if (a[0] === "/hisobot") return send(chat, await hisobot(), { reply_markup: { inline_keyboard: [[{ text: "❓ Bu oy kelgan savollar (" + (await savol.oySoni()) + ")", callback_data: "sv:oy" }], [{ text: sabab.belgi(), callback_data: "r:sab" }], [{ text: sabab.vadaBelgi(), callback_data: "r:vada" }]] } });
     if (a[0] === "/savollar") return savol.royxat();
     if (a[0] === "/cheklar") return cheklar.royxat();
+    if (a[0] === "/vada") return sabab.vadalar(() => 44 - chaq);
     if (a[0] === "/royxat") return royxatMenyu();
     if (a[0] === "/eslatma") { await kanalTekshir(30, 3600); return eslHisobot(); }
     if (a[0] === "/oyin") return oyinYubor(chat);
@@ -591,6 +592,7 @@ async function Bot(env, token) {
       const q = u.callback_query, data = q.data || "";
       await call("answerCallbackQuery", { callback_query_id: q.id });
       if (data === "r:sab") { if (q.from.id === ADMIN()) await sabab.hisobot(() => 44 - chaq); return; }
+      if (data === "r:vada") { if (q.from.id === ADMIN()) await sabab.vadalar(() => 44 - chaq); return; }
       if (data.startsWith("r:")) { if (q.from.id === ADMIN()) await royxat(data.slice(2)); return; }
       if (data.startsWith("ch:")) { if (q.from.id === ADMIN()) await cheklar.bosildi(data); return; }
       if (data.startsWith("sv:")) { if (q.from.id === ADMIN()) await savol.tugmaBosildi(data); return; }
