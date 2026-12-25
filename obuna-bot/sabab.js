@@ -41,18 +41,23 @@ export function Sabab(b) {
   const MATN = (bosh) => (bosh ? bosh : "👋 Assalomu alaykum!") + "\n\n" + SAVOL;
   const tug = (L, k) => ({ inline_keyboard: L.map((a) => [{ text: J[a] || T[a], callback_data: "sb:" + (k || a) }]) });
   const TAKLIF = (k) => [{ text: "💬 Taklif yoki shikoyatim bor", callback_data: "sb:" + (k || "tk") }];
-  const OZI = (k) => [{ text: "✍️ O‘zim yozaman", callback_data: "sb:" + (k || "oz") }], TOLOV = (k) => [{ text: "💳 To‘lab qaytaman", callback_data: "sb:" + (k || "tolov") }];
+  const OZI = (k) => [{ text: "✍️ O‘zim yozaman", callback_data: "sb:" + (k || "oz") }], TOLOV = (k) => [{ text: "💳 Hozir to‘layman, karta raqamini bering", callback_data: "sb:" + (k || "tolov") }];
   // "k" — egasiga namuna: tugmalar hech narsa qilmaydi
   const TUGMALAR = (k) => ({ inline_keyboard: tug(Object.keys(J), k).inline_keyboard.concat([OZI(k), TAKLIF(k), TOLOV(k)]) });
   const variant = (L) => ({ reply_markup: { inline_keyboard: tug(L).inline_keyboard.concat([OZI(), TAKLIF()]) } });
   const S_TOXTATDI = ["Unda qolishingizga nima to‘xtatdi? <b>Eng asosiy sababni</b> tanlang 👇", ["d_pul", "d_yangi", "d_mos", "d_ishon", "d_biz", "d_oyin"]];
-  const S_KEYIN = ["Rostini ayting: hozir to‘lashingizga <b>aynan nima</b> to‘xtatyapti? 👇", ["t_karta", "d_pul", "d_yangi", "d_mos", "d_ishon", "s_yoq"]]; // "3 kundan keyin" kabi bahona tugmalar yo'q (egasi 24.12.2026)
+  const S_KEYIN = ["Rostini ayting: hozir to‘lashingizga <b>aynan nima</b> to‘xtatyapti? 👇", ["kirmadim", "t_karta", "d_pul", "d_yangi", "d_mos", "d_ishon", "s_yoq"]]; // "3 kundan keyin" kabi bahona tugmalar yo'q (egasi 24.12.2026)
   const S_NARX = "💸 Qancha bo‘lsa to‘lardingiz? O‘zingizga to‘g‘ri keladigan narxni yozib yuboring 👇\n\nTaklif yoki shikoyatingiz bo‘lsa, shu yerga qo‘shib yozing.\n\n<i>Narx hozircha o‘zgarmaydi, Safir shunchaki bilmoqchi.</i>";
   const narxSora = (id, s) => { s.nk = 1; return send(id, S_NARX); };
   const sovga = (s) => (s.kun ? "" : "Sababini aytsangiz, kanalni yana <b>" + QOSHIMCHA_KUN + " kun bepul</b> ochib beraman.\n\n");
   const kim = (id, r) => "<b>" + esc(r.name || "—") + "</b>" + (r.username ? " @" + esc(r.username) : "") + "\nID: <code>" + id + "</code>";
   const nomi = (k) => J[k] || T[k] || ESKI[k] || k;
   const yol = (s) => [s.j].concat(s.a || []).filter(Boolean).map(nomi).join(" → ");
+  // YO'L: odam bosgan hamma tugma tartibi bilan (s.yl). Avvalgi yozuvlarda faqat oxirgisi qolgan, shundan tiklanadi
+  const eskiYol = (s) => { const L = []; if (s.ks && s.j !== "keyin") L.push("keyin"); if (s.j) L.push(s.j); const kn = s.tv && s.ts && (s.a || []).length; if (kn) L.push("tolov"); L.push(...(s.a || [])); if (s.tv && !kn) L.push("tolov"); return L; };
+  const yozYol = (s, k) => { s.yl = s.yl || eskiYol(s); if (s.yl[s.yl.length - 1] !== k) s.yl.push(k); s.yl = s.yl.slice(-12); };
+  const toliq = (s) => s.yl || eskiYol(s);
+  const yolMatn = (s) => toliq(s).map((k) => k === "tolov" ? "💳 To‘layman, deb karta raqamini oldi" : nomi(k)).join("\n   ➜ ");
   const xabarBer = (id, r, t) => send(b.admin, "🗣 " + kim(id, r) + "\n\n" + t + "\n\n<i>Javob berish uchun shu xabarga “Ответить” qilib yozing, bot unga yetkazadi.</i>" + (sinov(id) ? "\n\n🧪 Bu sinov: odam javob berganda sizga shunday xabar keladi." : ""));
   const vaqtincha = (y) => y && !y.ok && ![400, 403].includes(y.error_code); // vaqtinchalik xato: keyin qayta yuboriladi
 
@@ -78,10 +83,10 @@ export function Sabab(b) {
   const X = {
     kirmadi: (uid, r, link) => send(uid, "🚪 Kanalni <b>" + b.fmt(r.end) + "</b> gacha ochib bergandim, lekin hali kirmadingiz.\n\nKirish uchun bitta tugma yetadi. Kirmoqchi bo‘lmasangiz, sababini ayting 👇",
           { reply_markup: { inline_keyboard: [[{ text: "📢 Kanalga kirish", url: link }]].concat(tug(["n_havola", "n_vaqt", "n_yoq"]).inline_keyboard) } }),
-    tolamadi: (uid) => send(uid, "To‘lab qaytaman degandingiz, lekin chek kelmadi. Nima to‘xtatdi? 👇", variant(S_KEYIN[1])),
+    tolamadi: (uid) => send(uid, "To‘lov uchun karta raqamini olgandingiz, lekin chek kelmadi. Nima to‘xtatdi? 👇", variant(S_KEYIN[1])),
     keyin: (uid) => send(uid, "“Keyinroq to‘layman” degandingiz. " + S_KEYIN[0], variant(S_KEYIN[1])),
   };
-  const Z = { bosh: "1. Bepul sinov tugadi", kir: "2. Yana 2 kun oldi, lekin kirmadi", tug0: "3. 2 kun tugadi, umuman kirmadi", tug1: "4. 2 kun tugadi, kirgan edi", tol: "5. “To‘lab qaytaman” dedi, to‘lamadi", key: "6. “Keyinroq to‘layman” degan edi" };
+  const Z = { bosh: "1. Bepul sinov tugadi", kir: "2. Yana 2 kun oldi, lekin kirmadi", tug0: "3. 2 kun tugadi, umuman kirmadi", tug1: "4. 2 kun tugadi, kirgan edi", tol: "5. Karta raqamini oldi, to‘lamadi", key: "6. “Keyinroq to‘layman” degan edi" };
   const sinabMenyu = () => send(b.admin, "🧪 <b>O‘zingiz bosib ko‘ring</b>\n\nQaysi holatdagi obunachi bo‘lib ko‘rasiz? Tugmalarni bosing, javob yozing: hammasi haqiqiydek ishlaydi. Obunachilarga hech narsa bormaydi, hisobotga ham qo‘shilmaydi.",
     { reply_markup: { inline_keyboard: Object.entries(Z).map(([k, t]) => [{ text: t, callback_data: "sb:z_" + k }]).concat([[{ text: "✖️ Sinovni tugatish", callback_data: "sb:z_yop" }]]) } });
   async function sinabBosh(id, k, ism) {
@@ -147,7 +152,7 @@ export function Sabab(b) {
     r.sab.kun = 1; r.sab.kt = now();
     await send(id, "Rahmat, tushunarli 🙏 Kanal yana <b>" + QOSHIMCHA_KUN + " kun</b> ochiq: <b>" + b.fmt(end) + "</b> gacha.\n\nHozir kirib, bitta postni o‘qing. Qaysidan boshlashni bilmasangiz, eng oxirgisidan boshlang 👇",
       { reply_markup: { inline_keyboard: [[{ text: "📢 Kanalga kirish", url: link }]] } });
-    return xabarBer(id, r, "Sababi: " + yol(r.sab) + "\n🎁 Yana " + QOSHIMCHA_KUN + " kun ochildi (" + b.fmt(end) + " gacha). Kanalga kirsa, xabar beraman.");
+    return xabarBer(id, r, "Javoblari:\n   " + yolMatn(r.sab) + "\n🎁 Yana " + QOSHIMCHA_KUN + " kun ochildi (" + b.fmt(end) + " gacha). Kanalga kirsa, xabar beraman.");
   }
   async function tugma(u, k) {
     const id = String(u.id), r = odam(id);
@@ -155,7 +160,8 @@ export function Sabab(b) {
     if (k === "k" || !r || !r.sab) return;
     const s = r.sab;
     if (r.holat !== "chiqarildi" && !(r.holat === "sinov" && k.startsWith("n_"))) return send(id, "Sizda kanal hozir ochiq ✅");
-    if (k === "tolov") { s.tv = now(); s.tb = s.tb || s.tv; delete s.ts; await send(id, b.tolov()); return xabarBer(id, r, "💳 To‘lab qaytmoqchi, karta raqami yuborildi. Bir kunda chek kelmasa, sababini so‘rayman."); }
+    if (k !== "oz" && k !== "tk") yozYol(s, k);
+    if (k === "tolov") { s.tv = now(); s.tb = s.tb || s.tv; delete s.ts; await send(id, b.tolov()); return xabarBer(id, r, "💳 Hozir to‘layman dedi, karta raqami yuborildi. Bir kunda chek kelmasa, sababini so‘rayman."); }
     s.yoz = now();
     delete s.nk;
     if (k === "tk") { s.tk = 1; return send(id, "💬 Taklif yoki shikoyatingizni yozing, Safirning o‘zi o‘qiydi. Ovozli xabar ham bo‘ladi 👇"); }
@@ -182,7 +188,7 @@ export function Sabab(b) {
       if (link) await send(id, "Mana havola 👇 Ochilmasa, nima yozayotganini shu yerga yozib yuboring.", { reply_markup: { inline_keyboard: [[{ text: "📢 Kanalga kirish", url: link }]] } });
     } else if (k === "n_vaqt") await send(id, "Tushunarli. Kanal <b>" + b.fmt(r.end) + "</b> gacha ochiq, yuqoridagi havola ishlaydi.");
     else await send(id, "Rostini aytganingiz uchun rahmat 🙏\n\n" + YOZ[k]);
-    return xabarBer(id, r, "Sababi: " + yol(s));
+    return xabarBer(id, r, "Javoblari:\n   " + yolMatn(s) + "\nKanal: " + kirgani(id, r));
   }
   // true: odam savolga o'z so'zi bilan javob berdi
   async function odamXabar(m) {
@@ -224,56 +230,59 @@ export function Sabab(b) {
   }
   const hammasi = () => Object.entries(st.users).filter(([, r]) => r.sab);
   const javobli = (r) => !!(r.sab.j || r.sab.tv || r.sab.narx || (r.sab.a && r.sab.a.length) || (r.sab.x && r.sab.x.length));
-  // VA'DA BERGANLAR: "To'lab qaytaman" (s.tv, birinchi bosgani s.tb) va "Keyinroq to'layman" (s.kq; eski yozuvlarda s.j yoki v_ tugmasi)
   const vTol = (s) => s.tb || s.tv || 0;
   const vKey = (s) => s.kq || (s.j === "keyin" || s.ks || s.va || (s.a || []).some((k) => k.startsWith("v_")) ? s.t : 0);
-  const vadaBelgi = () => { const a = hammasi(); return "🤝 To‘layman deganlar (" + a.filter(([, r]) => vTol(r.sab) || vKey(r.sab)).length + ")"; };
-  async function vadalar(joy) {
-    const G = { tol: [], key: [] };
-    for (const [id, r] of hammasi()) { const s = r.sab; if (vTol(s)) G.tol.push([id, r, vTol(s)]); else if (vKey(s)) G.key.push([id, r, vKey(s)]); }
-    const hol = async ([id, r, t]) => {
-      const s = r.sab;
-      if (r.holat === "faol" || (r.last_pay && r.last_pay >= t)) return [0, "✅ to‘ladi" + (r.last_pay ? " (" + b.fmt(r.last_pay) + ")" : "")];
-      if (joy() > 4 && await b.chekBor(id)) return [1, "🧾 cheki tekshiruvda"];
-      const kun = Math.floor((now() - t) / DAY), sab = (s.a || []).filter((k) => !k.startsWith("v_")).map(nomi).pop();
-      return [2, "⏳ " + (kun < 1 ? "bugun aytdi" : kun + " kun o‘tdi, to‘lamadi") + (s.va && s.va > now() ? ", " + b.fmt(s.va) + " da to‘layman degan" : "") + (s.ts || s.ks ? ", eslatildi" : "") + (sab ? "\n   Sababi: " + sab : "") + (s.narx ? "\n   Narx: " + esc(s.narx.slice(0, 60)) : "")];
-    };
-    const blok = async (nom, L) => {
-      const X = []; for (const x of L) X.push([x, await hol(x)]);
-      X.sort((p, q) => q[1][0] - p[1][0] || q[0][2] - p[0][2]);
-      const n = (k) => X.filter((x) => x[1][0] === k).length;
-      return { nom: "<b>" + nom + " (" + L.length + ")</b>" + (L.length ? "\n✅ " + n(0) + " · 🧾 " + n(1) + " · ⏳ " + n(2) : ""), q: X.map(([[id, r, t], h], i) => (i + 1) + ". <a href=\"tg://user?id=" + id + "\">" + esc(r.name || "Ismsiz") + "</a>" + (r.username ? " @" + esc(r.username) : "") + "\n   " + b.fmt(t) + " · " + h[1]) };
-    };
-    const A = await blok("💳 To‘lab qaytaman deganlar", G.tol), B = await blok("🕐 Keyinroq to‘layman deganlar", G.key);
-    let m = "🤝 <b>To‘layman deganlar</b>\n<i>Ismini bossangiz, o‘sha odamning profili ochiladi.</i>";
-    for (const g of [A, B]) {
-      const bosh = "\n\n" + g.nom + (g.q.length ? "" : "\nHozircha hech kim yo‘q.");
-      if (m.length + bosh.length > 3600) { await send(b.admin, m); m = ""; }
-      m += bosh;
-      for (const q of g.q) { if (m.length + q.length > 3700) { await send(b.admin, m); m = ""; } m += (m ? "\n" : "") + q; }
-    }
+  // Kanalga kirganmi: avval botning o'zi ko'rgani, bo'lmasa odamning o'z gapi
+  function kirgani(id, r) {
+    const s = r.sab, L = toliq(s), bor = (a) => a.some((k) => L.includes(k));
+    if (kanalda(id)) return "✅ hozir kanalda";
+    if (b.ozi(id)) return "🚶 kirgan, keyin chiqib ketgan";
+    if (s.kir || r.kg) return "✅ kirgan";
+    if (r.kg === 0) return "🚪 umuman kirmagan";
+    if (bor(["kirmadim", "ulgur", "k_havola", "k_unut", "k_oyin", "k_kerak"])) return "🚪 kirmagan (o‘zi aytdi)";
+    if (s.kun) return r.holat === "sinov" ? "❌ qo‘shimcha 2 kunda hali kirmagan" : "🚪 qo‘shimcha 2 kunda kirmagan";
+    return bor(["kirdi", "chala"]) ? "👀 kirganman deydi" : "❔ noma’lum";
+  }
+  const G = { chek: "🧾 Cheki tekshiruvda", karta: "💳 Karta raqamini oldi, lekin to‘lamadi", texnik: "🔧 Pul o‘tkazolmagan", narx: "💸 Narxi to‘xtatgan", vaqt: "⏰ Vaqt topmagan yoki kirmagan", kontent: "📚 Kanal unga mos kelmagan", keyin: "🙄 “Keyinroq” dedi, sababini aytmadi", yoq: "🙅 To‘lamoqchi emas", yozgan: "✍️ Faqat o‘zi yozgan", tol: "✅ To‘ladi" };
+  const OXIR = { t_karta: "texnik", d_pul: "narx", qimmat: "narx", p_50: "narx", p_100: "narx", p_150: "narx", p_0: "yoq", s_yoq: "yoq", k_kerak: "yoq", n_yoq: "yoq", k_oyin: "yoq", d_oyin: "yoq",
+    u_vaqt: "vaqt", u_kop: "vaqt", u_unut: "vaqt", k_havola: "vaqt", k_unut: "vaqt", n_havola: "vaqt", n_vaqt: "vaqt", chala: "vaqt", ulgur: "vaqt", kirmadim: "vaqt",
+    d_yangi: "kontent", d_mos: "kontent", d_ishon: "kontent", d_biz: "kontent", u_qiziq: "kontent", foyda: "kontent", kirdi: "kontent", tolov: "karta", keyin: "keyin" };
+  // Guruh oxirgi aniq javobga qarab: "keyinroq" dan keyin "qimmat" desa, narx guruhiga tushadi
+  async function guruh(id, r, joy) {
+    const s = r.sab, t = vTol(s) || vKey(s) || s.t;
+    if (r.holat === "faol" || (r.last_pay && r.last_pay >= t)) return "tol";
+    if (joy() > 4 && await b.chekBor(id)) return "chek";
+    const L = toliq(s).filter((k) => OXIR[k]), aniq = L.filter((k) => T[k] || k === "tolov" || k === "qimmat" || k === "foyda");
+    return OXIR[aniq.pop() || L.pop()] || (s.narx ? "narx" : vKey(s) ? "keyin" : "yozgan");
+  }
+  const karta = (id, r, i) => {
+    const s = r.sab, y = yolMatn(s), kun = Math.floor((now() - (s.tv || s.yoz || s.t)) / DAY);
+    return i + ". <a href=\"tg://user?id=" + id + "\"><b>" + esc(r.name || "Ismsiz") + "</b></a>" + (r.username ? " @" + esc(r.username) : "") + (y ? "\n   " + y : "") +
+      (s.narx ? "\n   💸 Qancha bo‘lsa to‘lardi: " + esc(s.narx.slice(0, 80)) : "") + (s.x && s.x.length ? "\n   ✍️ " + esc(s.x.join(" / ").slice(0, 250)) : "") +
+      "\n   Kanal: " + kirgani(id, r) + (r.last_pay ? "\n   To‘lagan: " + b.fmt(r.last_pay) : "") + "\n   " + (kun < 1 ? "Bugun" : kun + " kun oldin") + " javob bergan";
+  };
+  // Uzun ro'yxat bir nechta xabarga bo'linadi, odam kartasi o'rtasidan kesilmaydi
+  async function chiqar(bosh, bloklar) {
+    let m = bosh;
+    for (const x of bloklar) { if (m.length + x.length > 3700) { await send(b.admin, m); m = x.trim(); } else m += x; }
     return send(b.admin, m);
   }
-  const belgi = () => { const a = hammasi(); return "🗣 Nega qolmadi (" + a.filter(([, r]) => javobli(r)).length + " / " + a.length + ")"; };
-  // Qo'shimcha 2 kun olganlar: hozir kanaldami
-  async function kunlar(joy) {
-    const a = hammasi().filter(([, r]) => r.sab.kun);
-    for (const [id, r] of a) if (r.holat === "sinov" && !r.sab.kir && joy() > 3 && await b.kanalda(id)) r.sab.kir = now();
-    return a.map(([id, r]) => {
-      const s = r.sab, kirgan = s.kir || (r.holat !== "chiqarildi" && kanalda(id));
-      const h = r.holat === "faol" ? "💳 to‘ladi" : r.holat === "sinov" ? (kanalda(id) ? "✅ kanalda, " + b.fmt(r.end) + " gacha" : kirgan ? "🚶 kirib, chiqib ketgan" : "❌ hali kirmagan" + (s.tur ? ", eslatildi" : "")) : kirgan ? "⌛ kirgan, tugadi, to‘lamadi" : "🚪 kirmadi, tugadi";
-      return "• " + esc(r.name || "—") + (r.username ? " @" + esc(r.username) : "") + ": " + h;
-    });
+  async function odamlar(bosh, A, joy) {
+    const Q = {}, bl = [];
+    for (const [id, r] of A) { const g = await guruh(id, r, joy); (Q[g] = Q[g] || []).push([id, r]); }
+    const K = Object.keys(G).filter((g) => Q[g]);
+    for (const g of K) Q[g].sort((x, y) => (y[1].sab.yoz || y[1].sab.t) - (x[1].sab.yoz || x[1].sab.t)).forEach(([id, r], i) => bl.push((i ? "" : "\n\n<b>━ " + G[g] + " (" + Q[g].length + ")</b>") + "\n\n" + karta(id, r, i + 1)));
+    return chiqar(bosh + (K.length ? "\n\n" + K.map((g) => G[g] + ": <b>" + Q[g].length + "</b>").join("\n") : "\n\nHozircha hech kim yo‘q."), bl);
   }
+  const vadalilar = () => hammasi().filter(([, r]) => vTol(r.sab) || vKey(r.sab));
+  const vadaBelgi = () => "🤝 To‘layman deganlar (" + vadalilar().length + ")";
+  const vadalar = (joy) => odamlar("🤝 <b>To‘layman deganlar: aslida nima bo‘ldi?</b>", vadalilar(), joy);
+  const belgi = () => { const a = hammasi(); return "🗣 Nega qolmadi (" + a.filter(([, r]) => javobli(r)).length + " / " + a.length + ")"; };
   async function hisobot(joy) {
-    const a = hammasi(), n = (f) => a.filter(([, r]) => f(r.sab)).length, kut = Object.entries(st.users).filter(([id, r]) => kerak(id, r)).length, L = await kunlar(joy);
-    const san = (k) => n((s) => s.j === k || (s.a || []).includes(k)), qat = (O) => Object.keys(O).map((k) => [O[k], san(k)]).filter((x) => x[1]).sort((x, y) => y[1] - x[1]).map((x) => x[0] + ": <b>" + x[1] + "</b>").join("\n");
-    const narx = a.filter(([, r]) => r.sab.narx).slice(-40), yozgan = a.filter(([, r]) => r.sab.x && r.sab.x.length).slice(-25), bir = qat(Object.assign({}, J, ESKI)), aniq = qat(T);
-    return send(b.admin, "🗣 <b>Nega qolmadi?</b>\n\nSo‘raldi: <b>" + a.length + "</b>\nJavob berdi: <b>" + a.filter(([, r]) => javobli(r)).length + "</b>\nYetib bormadi: <b>" + n((s) => !s.ok) + "</b>\nNavbatda: <b>" + kut + "</b>" +
-      (bir ? "\n\n<b>Birinchi javob:</b>\n" + bir : "") + (aniq ? "\n\n<b>Aniq sababi:</b>\n" + aniq : "") + "\n\n💳 To‘lab qaytaman degan: <b>" + n((s) => s.tv) + "</b>\n✍️ O‘zi yozgan: <b>" + yozgan.length + "</b>" +
-      (L.length ? "\n\n<b>🎁 Yana 2 kun olganlar (" + L.length + "):</b>\n" + L.join("\n") : "") +
-      (narx.length ? "\n\n<b>💸 Qancha bo‘lsa to‘lardi:</b>\n" + narx.map(([, r]) => "• " + esc(r.name || "—") + ": " + esc(r.sab.narx)).join("\n") : "") +
-      (yozgan.length ? "\n\n<b>O‘z so‘zlari:</b>\n" + yozgan.map(([, r]) => "• " + esc(r.name || "—") + ": " + esc(r.sab.x.join(" / ").slice(0, 300))).join("\n") : ""));
+    const a = hammasi(), J2 = a.filter(([, r]) => javobli(r)), kut = Object.entries(st.users).filter(([id, r]) => kerak(id, r)).length;
+    for (const [id, r] of a) if (r.sab.kun && r.holat === "sinov" && !r.sab.kir && joy() > 12 && await b.kanalda(id)) r.sab.kir = now();
+    const jim = a.filter(([, r]) => r.sab.kun && !javobli(r)).length;
+    return odamlar("🗣 <b>Nega qolmadi?</b>\n\nSo‘raldi: <b>" + a.length + "</b> · Javob berdi: <b>" + J2.length + "</b>\nYetib bormadi: <b>" + a.filter(([, r]) => !r.sab.ok).length + "</b> · Navbatda: <b>" + kut + "</b>" + (jim ? "\n2 kun olib jim qolgan: <b>" + jim + "</b>" : "") + "\n\n<i>Har kim oxirgi aniq javobiga qarab bitta guruhda turadi. Ismini bossangiz, profili ochiladi.</i>", J2, joy);
   }
   return { sinabMenyu, sinovda, sora, navbat, davom, yakun, kirdi, tugma, odamXabar, adminXabar, hisobot, belgi, vadalar, vadaBelgi, MATN, TUGMALAR };
 }

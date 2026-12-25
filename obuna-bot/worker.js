@@ -491,7 +491,7 @@ async function Bot(env, token) {
       { command: "hisobot", description: "Qisqa hisobot" }, { command: "cheklar", description: "Kelgan cheklar" }, { command: "vada", description: "To‘layman deganlar" }, { command: "savollar", description: "O‘yindan kelgan savollar" }, { command: "royxat", description: "Ro‘yxatlar" }, { command: "eslatma", description: "Eslatmalar hisoboti" }, { command: "korish", description: "Obunachi nima ko‘radi" },
       { command: "qosh", description: "Eski obunachini qo‘shish: /qosh ID 2027-01-15" }, { command: "chiqar", description: "Chiqarish: /chiqar ID" } ] });
     st.menyu = 7;
-    await send(ADMIN(), "👇 Pastdagi tugmalar yangilandi: 🤝 To‘layman deganlar qo‘shildi. Kim “To‘lab qaytaman” yoki “Keyinroq to‘layman” degani va to‘lagan-to‘lamagani shu yerda turadi.", { reply_markup: KLAVIATURA });
+    await send(ADMIN(), "👇 Pastdagi tugmalar yangilandi: 🤝 To‘layman deganlar qo‘shildi. Kim to‘layman degani va aslida nima sababdan to‘lamagani shu yerda turadi.", { reply_markup: KLAVIATURA });
   }
   async function onAdmin(m, t0) {
     await adminMenyu();
@@ -574,7 +574,7 @@ async function Bot(env, token) {
       kan[id] = [endi, now()];
       await sinovOl(id);
       st.oz = st.oz || {};
-      if (endi) { delete st.oz[id]; if (!oldin) await sabab.kirdi(id); } // qaytib kirdi
+      if (endi) { if (st.users[id]) st.users[id].kg = now(); delete st.oz[id]; if (!oldin) await sabab.kirdi(id); } // qaytib kirdi
       else if (oldin && !x.is_bot && m.from && !m.from.is_bot) { // k: "oz" — o'zi chiqdi, "qol" — admin qo'lda chiqardi (bot chiqarsa yozilmaydi)
         const r = st.users[id];
         st.oz[id] = { t: now(), k: m.from.id === x.id ? "oz" : "qol", name: [x.first_name, x.last_name].filter(Boolean).join(" "), username: x.username || "", h: r ? r.holat : "", end: r ? r.end : null };
@@ -675,6 +675,7 @@ async function Bot(env, token) {
       }
       if (t - r.end > grace) {
         const was = r.holat, yoq = ozi(uid) || (kan[uid] && !kan[uid][0]); // muddati tugaganda kanalda yo'q edi
+        if (!r.kg && kan[uid]) r.kg = ozi(uid) || kan[uid][0] ? t : 0; // kanalga kirgan-kirmagani hisobot uchun saqlanadi
         await kick(uid);
         r.holat = "chiqarildi"; ish++;
         eslBelgi(uid, "chiq");
