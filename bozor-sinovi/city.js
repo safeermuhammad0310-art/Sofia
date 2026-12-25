@@ -797,6 +797,7 @@ function loop() {
 }
 
 window[NAME] = {
+  person, // bino.js ko'chadagi odamlar uchun ishlatadi
   /* list: [{L: ko'rinish, lv: malaka, sick}], place(joylar): har stol ustidagi yorliq koordinatasi */
   office(cv, o) {
     try {
