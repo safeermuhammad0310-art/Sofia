@@ -15,7 +15,7 @@ const SOHA={
  turizm:{n:'Sayohat agentligi',up:'#77c6cf',low:'#22657a',aw:'#e8743a',sg:'#134553',door:'#f2d9a0'}};
 
 /* ta'mirlar: 3-darajadan boshlab devor rangi ta'mir nomiga mos (city.js dagi PAL bilan bir tartibda) */
-const TAMIR=[0,0,0,'#3f7d66','#a63a4c','#3b3b45','#3a62a0','#1f8a72','#f3ead8','#7a4d99','#94603c'];
+const TAMIR=[0,0,0,'#3f7d66','#a63a4c','#3b3b45','#6fb9dd','#1f8a72','#f3ead8','#7a4d99','#94603c'];
 const tam=n=>n<3?0:TAMIR[n<=10?n:3+(n-3)%8];
 /* tomdagi belgi: biznes nomiga qarab */
 const BELGI=[[/robot/,'robot'],[/kofe/,'cup'],[/^non/,'non'],[/^choy/,'teapot'],[/restoran|yxona|yetkazib/,'cloche'],[/somsa/,'somsa'],[/pitsa/,'pizza'],[/osh markazi/,'osh'],[/tort|tashkilotchi/,'cake'],[/shashlik/,'six'],
@@ -194,6 +194,7 @@ function makeBino(k,name,o0={}){
  G.userData={ex:EX,lane:n<5?z1-.42:z1-1.42,hx,hz,zf,dx,top:n?6.6:4.15,n,tris:(B.m.p.length+B.e.p.length)/9};return G}
 
 /* ================= SAHNA: bitta renderer, kerakli joyga ko'chib yuradi ================= */
+const sahna=NOM=>{ // Bino = o'yinchi, Bino2 = raqib: har biri o'z sahnasida
 let R,sc,cam,sun,room=null,key='',host=null,run=false,t0=0,last=0,az=0,off=0,drag=null,pop=1,shake=0,people=[],bits=[],fr=0,cur=null,grT=0;
 const AZ=.6,EL=.3,reduce=matchMedia('(prefers-reduced-motion:reduce)').matches;
 const scoreOf=s=>s[0]*.6+s[1]*.08+s[2]*.4,lvl=s=>{const v=scoreOf(s);return v<44?0:v<56?1:v<68?2:v<82?3:4},bad=s=>scoreOf(s)<26||s[0]<2;
@@ -228,7 +229,7 @@ function loop(now){if(!host||!R.domElement.isConnected){run=false;return}run=tru
  if(shake>0){shake=Math.max(0,shake-dt);room.position.x=Math.sin(t*55)*.08*shake}
  for(let i=bits.length-1;i>=0;i--){const m=bits[i],d=m.userData;d.t+=dt;const k=d.t/d.l;if(k>=1){sc.remove(m);m.geometry.dispose();m.material.dispose();bits.splice(i,1);continue}if(d.up)d.v[1]-=3.4*dt;m.position.x+=d.v[0]*dt;m.position.y+=d.v[1]*dt;m.position.z+=d.v[2]*dt;m.rotation.x+=dt*5;m.rotation.y+=dt*4;m.material.opacity=1-k*k;if(!d.up)m.scale.setScalar(1+k*1.6)}
  if(++fr%(people.length?2:9)===0)R.shadowMap.needsUpdate=true;fit();draw()}
-window.Bino={
+window[NOM]={
  show(el,o){try{if(!R)init();clearTimeout(grT);const st=o.st||[50,60,50],br=!o.n?bad(st):false,L=lvl(st),c={k:o.k,name:o.name,nm:o.nm,n:o.n||0,L:o.n?2:Math.min(2,L),br,hurt:!!o.hurt||!!o.n&&bad(st),color:o.color,ppl:Math.max(1,Math.min(o.n?o.n>2?9:6:3,Math.round(st[1]/14)))};
   const b0=o.prev&&!o.n?bad(o.prev):false,ch=o.prev?br!==b0?br?'down':'up':!o.n&&Math.min(2,lvl(o.prev))!==c.L?lvl(o.prev)<L?'up':'down':0:0;
   if(host!==el){host=el;for(const q of el.querySelectorAll('canvas,.lvl'))q.remove();el.appendChild(R.domElement);const l=document.createElement('span');l.className='lvl';el.appendChild(l);off=0}
@@ -242,3 +243,5 @@ window.Bino={
  snapshot(w,h,o){if(!R)init();const k0=host,a0=az;const st=o.st;build({k:o.k,name:o.name,n:o.n||0,L:o.n?2:Math.min(2,lvl(st)),br:!o.n&&bad(st),ppl:o.ppl??Math.min(o.n>2?9:4,Math.max(1,Math.round(st[1]/14)))});key='';room.scale.set(1,1,1);pop=1;host={clientWidth:w,clientHeight:h,classList:{contains:()=>true}};const d=devicePixelRatio;az=AZ;walk(.4,1);fit();R.shadowMap.needsUpdate=true;draw();const u=R.domElement.toDataURL('image/png');host=k0;az=a0;return u},
  info:()=>R&&{...R.info.render,tris:room&&room.userData.tris}
 };
+};
+sahna('Bino');sahna('Bino2');

@@ -4880,9 +4880,9 @@ function duel(o={}){ /* o: prev (o'yinchi oldingi holati), rprev (raqibniki), f:
  if(S.foc!==f||el.dataset.f!==f){void el.offsetWidth;requestAnimationFrame(()=>requestAnimationFrame(()=>{el.dataset.f=f}))}S.foc=f;
  (f==='me'?b:a).dataset.slow=1;delete (f==='me'?a:b).dataset.slow;
  const run=()=>{if(!a.isConnected)return;
-  if(o.me!==0){const an=City.show(a,{k:S.c.k,n:S.C.qv,name:S.b.name,hurt:izs().length>0,st:vis(S.st),prev:o.prev?vis(o.prev):o.prev});if(an){const t=a.querySelector('.lvlmsg');if(t&&f==='me')el.appendChild(t);setTimeout(()=>{play$(an);buzz(an)},700)}}
-  if(o.rv!==0)(window.Bino||City2).show(b,{k:S.c.k,n:S.C.rq,name:S.b.name,nm:R.name,st:R.st.slice(),prev:o.rprev,color:R.color});
-  const x=m2(a),y=m2(b),q=t=>(t.match(/· (.*)$/)||[])[1]||'';el.querySelector('.dtag.me').textContent='Siz'+(x?' · '+q(x):'')+(S.C.br>1?' · '+S.C.br+' filial':'')+' 🔍';el.querySelector('.dtag.rv').textContent=R.name+(/^Inqiroz/.test(y)?' · inqirozda':'')};
+  if(o.me!==0){const an=(window.Bino||City).show(a,{k:S.c.k,n:S.C.qv,name:S.b.name,hurt:izs().length>0,st:vis(S.st),prev:o.prev?vis(o.prev):o.prev});if(an){const t=a.querySelector('.lvlmsg');if(t&&f==='me')el.appendChild(t);setTimeout(()=>{play$(an);buzz(an)},700)}}
+  if(o.rv!==0)(window.Bino2||City2).show(b,{k:S.c.k,n:S.C.rq,name:S.b.name,nm:R.name,st:R.st.slice(),prev:o.rprev,color:R.color});
+  const x=m2(a),y=m2(b),q=t=>(t.match(/· (.*)$/)||[])[1]||'';el.querySelector('.dtag.me').textContent='Siz'+(q(x)?' · '+q(x):'')+(S.C.br>1?' · '+S.C.br+' filial':'')+' 🔍';el.querySelector('.dtag.rv').textContent=R.name+(/^Inqiroz/.test(y)?' · inqirozda':'')};
  if(window.City2&&window.__binoOk)run();else window.__binoQ=[run];
 }
 function rvChar(o){const el=document.getElementById('city');if(!el||!window.BSChar2)return;BSChar2.show(el,Object.assign({g:'v',k:S.c.k,stage:BSChar2.stageOf(S.R.st),soft:1},o))}
@@ -4915,7 +4915,7 @@ function rivalTurn(opt){
  card.outerHTML=`<div class="card rvc" style="--rv:${R.color}"><div class="fb" style="margin-top:0"><div class="rvb">${R.name}</div>${r.qa?`<p class="rqa">↩ Qaroringizga javob: «${opt.t.length>90?opt.t.slice(0,88).trim()+'…':opt.t}»</p>`:''}<p style="margin:0">${r.text}</p>${fx.some(x=>x)||!r.iz.length?outFx(fx):''}${izNew(r.iz)}</div><button class="next" id="nx">Keyingi vaziyat</button></div>`;
  document.getElementById('nx').onclick=()=>{play$('tap');S.d=[0,0,0];S.step++;play()};
  save('r');
- animStats(prev);shareUpd();izUpd();if(!r.ok)setTimeout(()=>{try{City.hit()}catch(e){}},900);duel({prev,rprev:R.prev,f:'rv'});
+ animStats(prev);shareUpd();izUpd();if(!r.ok)setTimeout(()=>{try{(window.Bino||City).hit()}catch(e){}},900);duel({prev,rprev:R.prev,f:'rv'});
  const el=document.getElementById('city');if(el&&window.BSChar)BSChar.show(el,{g:gender()||'m',k:S.c.k,stage:BSChar.stageOf(vis(S.st)),react:r.ok?'joy':'cry'});
  rvChar({react:r.id==='xato'?'cry':r.ok?'annoyed':'joy',say:r.say});
  setTimeout(()=>play$(r.ok?'gain':'loss'),500);buzz(r.ok?'up':'down');
@@ -4927,7 +4927,7 @@ function city(prev){if(S.R){const at=!S.final&&S.seq[S.step]&&S.seq[S.step].y;du
   if(S.final)rvChar({react:SH()<50?'joy':'cry',say:S.rep&&S.rep.bank?'Xayr endi. Stullarni qoldirib keting!':''});
   else if(S.step===0&&!prev){rvChar({reset:true});const el=document.getElementById('city');setTimeout(()=>{if(el.isConnected){el.classList.add('hi');rvChar({react:'joy',say:S.R.hi})}},900);setTimeout(()=>el.classList.remove('hi'),5600)}
   else rvChar({});return}
-const el=document.getElementById('city');if(!el)return;el.dataset.char=1;const a=[el,{k:S.c.k,n:S.C.qv,name:S.b.name,st:S.st.slice(),prev}];if(window.City){const an=City.show(...a);if(an){setTimeout(()=>{play$(an);buzz(an)},700)}}else window.__cityQ=a;charShow(el,prev)}
+const el=document.getElementById('city');if(!el)return;el.dataset.char=1;const a=[el,{k:S.c.k,n:S.C.qv,name:S.b.name,st:S.st.slice(),prev}];if(window.City){const an=(window.Bino||City).show(...a);if(an){setTimeout(()=>{play$(an);buzz(an)},700)}}else window.__cityQ=a;charShow(el,prev)}
 
 /* Safirdan maslahat (maslahat.js): C.yr.masl = shu yili to'langan savol, yil almashganda o'zi yangilanadi */
 const maslKich=()=>{const b=document.getElementById('masl'),z=document.getElementById('izs');if(b)b.classList.toggle('kich',!!(z&&z.children.length))};
@@ -5198,7 +5198,7 @@ if(window.__APP)window.__app(window.__APP);
 }
 </script>
 <script>
-const BUILD='r37';
+const BUILD='r38';
 (function(){try{const s=document.createElement('script');s.type='module';s.src='city.js?v='+BUILD;s.onload=()=>{const b=document.createElement('script');b.type='module';b.src='bino.js?v='+BUILD;b.onload=b.onerror=()=>{window.__binoOk=1;const q=window.__binoQ||[];window.__binoQ=null;q.forEach(f=>f())};document.body.appendChild(b)};document.body.appendChild(s);
 fetch(location.pathname+'?chk='+Date.now(),{cache:'no-store'}).then(r=>r.text()).then(h=>{const m=h.match(/const BUILD='(\w+)'/);
  if(m&&m[1]!==BUILD){let k='bs_rl_'+m[1];if(!sessionStorage.getItem(k)){sessionStorage.setItem(k,1);location.replace(location.pathname+'?v='+m[1]+location.hash)}}}).catch(()=>{})}catch(e){}})();
