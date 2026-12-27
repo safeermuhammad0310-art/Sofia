@@ -244,4 +244,4 @@ window[NOM]={
  info:()=>R&&{...R.info.render,tris:room&&room.userData.tris}
 };
 };
-sahna('Bino');sahna('Bino2');
+window.makeBino=makeBino;sahna('Bino');sahna('Bino2');

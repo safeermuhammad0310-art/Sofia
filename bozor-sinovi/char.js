@@ -304,7 +304,8 @@ let plT=0;
 function place(){
   if(!bub||!box||!box.isConnected||!bub.isConnected)return;
   const H=bub.offsetParent;if(!H)return;const h=H.getBoundingClientRect(),b=box.getBoundingClientRect(),w=bub.offsetWidth,t=bub.offsetHeight,vw=document.documentElement.clientWidth;
-  const cx=b.left+b.width/2,x=Math.max(8,Math.min(vw-w-12,cx-w*.6)),y=Math.max(8,b.bottom-b.height*.9-t-4);
+  const cx=b.left+b.width/2;let x=Math.max(8,Math.min(vw-w-12,cx-w*.6)),y=Math.max(8,b.bottom-b.height*.9-t-4);
+  if(box.closest('.kocha')&&w<vw*.62){x=RV?Math.max(8,b.left-w+b.width*.16):Math.min(vw-w-12,b.right-b.width*.16);y=b.bottom-b.height*.62-t;} // ko'chada pufak yo'l ustida turadi, do'konni yopmaydi
   bub.style.left=(x-h.left-H.clientLeft)+'px';bub.style.top=(y-h.top-H.clientTop)+'px';
   const k=Math.max(14,Math.min(w-20,cx-x));bub.style.setProperty('--dum',k+'px');bub.style.transformOrigin=k+'px 100%';
 }

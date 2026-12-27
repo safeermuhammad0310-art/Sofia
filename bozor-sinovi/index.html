@@ -35,7 +35,7 @@ button:focus-visible{outline:3px solid var(--y);outline-offset:3px}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 .fb .note{margin:8px 0 0;font-size:14px;font-weight:700;color:#6b5a3d}.fb .late{margin:10px 0 0;padding:8px 10px;border-radius:10px;background:#fde8e5;font-size:14px}.fb .late p{margin:4px 0 0}.fb .late b{color:#b3261e}
 </style>
-<script src="char.js?v=m3"></script>
+<script src="char.js?v=m4"></script>
 <script src="xodim.js?v=r7"></script>
 <script src="tizim.js?v=r2"></script>
 <script src="daromad.js?v=r2"></script>
@@ -284,6 +284,20 @@ a.ig{display:block;margin-top:14px;font-weight:700;color:var(--ink)}
 
 .g .card h2.re{font-size:15px;font-weight:700;line-height:1.35;color:var(--mut)}
 
+/* === JONLI KO'CHA: sahna tepadan boshlanadi, hisob paneli ustida, savol pastda === */
+html:has(.g.kx){overflow-x:clip}.wrap.g.kx{overflow-x:clip;position:relative;display:flex;flex-direction:column;padding-top:0;padding-bottom:0;--sq:16px}
+.g.kx .top{position:relative;z-index:6;margin:10px 0 7px}.g.kx .step{position:relative;z-index:6;margin:0}.g.kx .step span:not(.on){background:#fff;opacity:.75}
+.g.kx .cityw{margin:calc(var(--kt,62px)*-1 + 7px) calc(var(--sq)*-1) 0}
+.g.kx .city.kocha{border:0;border-radius:0;box-shadow:none;margin:0;background:linear-gradient(#8ec9e8,#fbe9c8 45%,#d9cdb8 60%)}
+.kocha .kc{position:absolute;inset:0;width:100%;height:100%;animation:kchiq .5s both}@keyframes kchiq{from{opacity:0}}
+.g.kx .cityw .stats{top:var(--kt,62px);bottom:auto;left:16px;right:16px}.g.kx .cityw .st{background:#fff;box-shadow:2px 3px 0 #111}
+.g.kx .mshare{position:absolute;z-index:6;left:16px;right:16px;top:calc(var(--kt,62px) + 38px);margin:0}
+.g.kx .kocha .dtag{top:auto;bottom:29px;transition:none}.g.kx .kocha .dtag.me{left:calc(14px + var(--kp,110px)*.55)}.g.kx .kocha .dtag.rv{right:calc(18px + var(--kp,110px)*.62);left:auto}
+.g.kx .kocha .bschar,.g.kx .kocha .bschar.rv{height:var(--kp,110px)!important;bottom:24px!important;opacity:1!important;right:14px!important;transition:height .4s}
+.g.kx .kocha .bschar:not(.rv){right:auto!important;left:10px}
+.g.kx .card{position:relative;z-index:7;order:4;margin:-20px calc(var(--sq)*-1) 0;border-width:3px 0 0;border-radius:22px 22px 0 0;box-shadow:none!important;padding:14px 17px 8px}
+.g.kx .brow{order:5;position:relative;z-index:7;margin:0 calc(var(--sq)*-1);padding:5px 17px 12px;background:var(--card,#fff)}
+.g.kx.tight .card{padding:11px 15px 6px}.g.kx .cityw.big~.card{padding:16px 17px 16px}.g.kx .cityw.big{margin-top:calc(var(--kt,62px)*-1)}
 /* === RAQIB: ikki do'kon bitta maydonda, bozor ulushi chizig'i === */
 .city.duel{background:linear-gradient(180deg,#5a514b,#2c2725)}
 .g .city.duel{height:clamp(196px,55vw,260px)}
@@ -4872,8 +4886,21 @@ const setX=(nm,ro)=>{const x=nm&&S.C.staff.find(y=>y[0]===nm);S.cx=nm||'';S.cxr=
 function shareUpd(){const e=document.getElementById('msh');if(!e)return;const v=S.sh=SF();requestAnimationFrame(()=>requestAnimationFrame(()=>{const b=e.querySelectorAll('b');e.querySelector('i').style.width=v+'%';e.style.setProperty('--em',emX(v));b[0].style.cssText=lbS(v,0);b[1].style.cssText=lbS(v,1);b[0].textContent='Siz '+pf(v)+'%';b[1].textContent=pf(100-v)+'% Raqib'}))}
 const vis=st=>[st[0],st[1],st[2]+Math.min(60,(S.C.br-1)*18+(S.C.inv.d+S.C.inv.a)*4)];
 const m2=l=>{const t=l&&l.querySelector('.lvl');return t?t.textContent:''};
+/* JONLI KO'CHA (kocha.js): ikkala do'kon bitta ko'chada. Telefon ko'tarmasa, pastdagi eski ko'rinish ishlaydi */
+const KX=()=>!!(S&&S.R)&&!window.__kochaYoq;
+function duelK(el,o){const R=S.R;if(!el.querySelector('.dtag')){el.classList.add('duel','kocha');el.style.setProperty('--rv',R.color);if(S.final)el.classList.add('fin');el.insertAdjacentHTML('beforeend',`<span class="dtag me">Siz${S.C.br>1?' · '+S.C.br+' filial':''} 🔍</span><span class="dtag rv">${R.name}</span>`)}
+ const run=()=>{if(!el.isConnected)return;if(!KX()||!window.Kocha){window.__kochaYoq=1;window.__kochaQayt();return}
+  const an=Kocha.show(el,o.me===0?null:{k:S.c.k,n:S.C.qv,name:S.b.name,hurt:izs().length>0,st:vis(S.st),prev:o.prev?vis(o.prev):null},o.rv===0?null:{k:S.c.k,n:S.C.rq,name:S.b.name,nm:R.name,st:R.st.slice(),prev:o.rprev,color:R.color});if(an)setTimeout(()=>{play$(an);buzz(an)},700)};
+ if(window.__binoOk)run();else window.__binoQ=[run]}
+window.__kochaQayt=()=>{const el=document.getElementById('city');app.classList.remove('kx');if(!el||!S)return;el.classList.remove('kocha');el.style.height='';el.innerHTML='';fitScreen();city()};
+/* sahna balandligi: savol va tugmalardan qolgan hamma joy ko'chaga beriladi */
+function kochaSig(){const el=document.getElementById('city'),c=app.querySelector('.card'),b=app.querySelector('.brow'),t=app.querySelector('.step')||app.querySelector('.top');if(!el||!c)return;
+ const y0=t.offsetTop+t.offsetHeight+7;app.style.setProperty('--kt',y0+'px');const hud=y0+58+8,big=!!app.querySelector('.cityw.big');
+ const e=b||c,h=()=>{const p=el.offsetHeight;return p+Math.min(innerHeight,document.documentElement.clientHeight)-Math.round(e.getBoundingClientRect().bottom+scrollY)};let H=big?400:h();if(!big&&H<hud+170){app.classList.add('tight');H=h();if(H<hud+145){app.classList.add('tight2');H=h()}}
+ H=Math.round(Math.max(hud+138,Math.min(H,innerHeight*.64,540)));el.style.height=H+'px';const q=Math.round(Math.max(78,Math.min(128,(H-hud)*.42)));app.style.setProperty('--kp',q+'px');if(window.Kocha)Kocha.joy(hud-4,Math.round(20+q*.68))}
+new MutationObserver(()=>{if(app.classList.contains('kx')&&app.classList.contains('g'))fitScreen()}).observe(app,{childList:true});addEventListener('resize',()=>{if(app.classList.contains('kx')&&app.classList.contains('g'))fitScreen()});
 function duel(o={}){ /* o: prev (o'yinchi oldingi holati), rprev (raqibniki), f: 'me'|'rv' — kim oldinda */
- const el=document.getElementById('city');if(!el)return;const R=S.R,f=o.f||'me';
+ const el=document.getElementById('city');if(!el)return;if(KX())return duelK(el,o);const R=S.R,f=o.f||'me';
  let a=el.querySelector('.lay.me'),b=el.querySelector('.lay.rv');
  if(!a){el.classList.add('duel');el.style.setProperty('--rv',R.color);el.dataset.f=S.foc||f;if(S.final)el.classList.add('fin');
   el.innerHTML=`<div class="lay me"></div><div class="lay rv"></div><span class="dtag me">Siz</span><span class="dtag rv">${R.name}</span>`;a=el.querySelector('.lay.me');b=el.querySelector('.lay.rv')}
@@ -4915,14 +4942,14 @@ function rivalTurn(opt){
  card.outerHTML=`<div class="card rvc" style="--rv:${R.color}"><div class="fb" style="margin-top:0"><div class="rvb">${R.name}</div>${r.qa?`<p class="rqa">↩ Qaroringizga javob: «${opt.t.length>90?opt.t.slice(0,88).trim()+'…':opt.t}»</p>`:''}<p style="margin:0">${r.text}</p>${fx.some(x=>x)||!r.iz.length?outFx(fx):''}${izNew(r.iz)}</div><button class="next" id="nx">Keyingi vaziyat</button></div>`;
  document.getElementById('nx').onclick=()=>{play$('tap');S.d=[0,0,0];S.step++;play()};
  save('r');
- animStats(prev);shareUpd();izUpd();if(!r.ok)setTimeout(()=>{try{(window.Bino||City).hit()}catch(e){}},900);duel({prev,rprev:R.prev,f:'rv'});
+ animStats(prev);shareUpd();izUpd();if(!r.ok)setTimeout(()=>{try{(KX()&&window.Kocha||window.Bino||City).hit()}catch(e){}},900);duel({prev,rprev:R.prev,f:'rv'});
  const el=document.getElementById('city');if(el&&window.BSChar)BSChar.show(el,{g:gender()||'m',k:S.c.k,stage:BSChar.stageOf(vis(S.st)),react:r.ok?'joy':'cry'});
  rvChar({react:r.id==='xato'?'cry':r.ok?'annoyed':'joy',say:r.say});
  setTimeout(()=>play$(r.ok?'gain':'loss'),500);buzz(r.ok?'up':'down');
  window.scrollTo({top:0,behavior:'smooth'});
 }
-function fitScreen(){app.classList.remove('tight','tight2');const c=app.querySelector('.card'),o=()=>c&&c.offsetTop+c.offsetHeight+4>innerHeight;if(o()){app.classList.add('tight');if(o())app.classList.add('tight2')}}
-function city(prev){if(S.R){const at=!S.final&&S.seq[S.step]&&S.seq[S.step].y;duel({prev,rprev:prev?S.R.prev:null,f:S.final&&SH()<50||at&&!prev?'rv':'me'});charShow(document.getElementById('city'),prev);
+function fitScreen(){app.classList.remove('tight','tight2');app.classList.toggle('kx',KX());if(KX())return kochaSig();const c=app.querySelector('.card'),o=()=>c&&c.offsetTop+c.offsetHeight+4>innerHeight;if(o()){app.classList.add('tight');if(o())app.classList.add('tight2')}}
+function city(prev){if(S.R){if(KX()&&!app.classList.contains('kx'))fitScreen();const at=!S.final&&S.seq[S.step]&&S.seq[S.step].y;duel({prev,rprev:prev?S.R.prev:null,f:S.final&&SH()<50||at&&!prev?'rv':'me'});charShow(document.getElementById('city'),prev);
   if(at){const v=S.log.length&&prev?S.log[S.log.length-1].v:'';rvChar(prev?{react:v==='good'?'cry':'joy'}:{react:'joy',say:at});if(prev){const el=document.getElementById('city');el.classList.add('hi');setTimeout(()=>el.classList.remove('hi'),3200)}return}
   if(S.final)rvChar({react:SH()<50?'joy':'cry',say:S.rep&&S.rep.bank?'Xayr endi. Stullarni qoldirib keting!':''});
   else if(S.step===0&&!prev){rvChar({reset:true});const el=document.getElementById('city');setTimeout(()=>{if(el.isConnected){el.classList.add('hi');rvChar({react:'joy',say:S.R.hi})}},900);setTimeout(()=>el.classList.remove('hi'),5600)}
@@ -5198,8 +5225,8 @@ if(window.__APP)window.__app(window.__APP);
 }
 </script>
 <script>
-const BUILD='r38';
-(function(){try{const s=document.createElement('script');s.type='module';s.src='city.js?v='+BUILD;s.onload=()=>{const b=document.createElement('script');b.type='module';b.src='bino.js?v='+BUILD;b.onload=b.onerror=()=>{window.__binoOk=1;const q=window.__binoQ||[];window.__binoQ=null;q.forEach(f=>f())};document.body.appendChild(b)};document.body.appendChild(s);
+const BUILD='r39';try{if(Date.now()-(+localStorage.getItem('bs_ky')||0)<6048e5)window.__kochaYoq=1}catch(e){}
+(function(){try{const s=document.createElement('script');s.type='module';s.src='city.js?v='+BUILD;s.onload=()=>{const b=document.createElement('script');b.type='module';b.src='bino.js?v='+BUILD;b.onload=b.onerror=()=>{const tay=()=>{window.__binoOk=1;const q=window.__binoQ||[];window.__binoQ=null;q.forEach(f=>f())};if(window.__kochaYoq||!window.makeBino){window.__kochaYoq=1;return tay()}const k=document.createElement('script');k.type='module';k.src='kocha.js?v='+BUILD;k.onload=tay;k.onerror=()=>{window.__kochaYoq=1;tay()};document.body.appendChild(k)};document.body.appendChild(b)};document.body.appendChild(s);
 fetch(location.pathname+'?chk='+Date.now(),{cache:'no-store'}).then(r=>r.text()).then(h=>{const m=h.match(/const BUILD='(\w+)'/);
  if(m&&m[1]!==BUILD){let k='bs_rl_'+m[1];if(!sessionStorage.getItem(k)){sessionStorage.setItem(k,1);location.replace(location.pathname+'?v='+m[1]+location.hash)}}}).catch(()=>{})}catch(e){}})();
 </script>
