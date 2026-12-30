@@ -1,0 +1,24 @@
+name = "chizib-ur"
+main = "worker.js"
+compatibility_date = "2026-12-01"
+workers_dev = true
+
+[ai]
+binding = "AI"
+
+[[durable_objects.bindings]]
+name = "XONA"
+class_name = "Xona"
+
+[[migrations]]
+tag = "v1"
+new_sqlite_classes = ["Xona"]
+
+[[ratelimits]]
+name = "CHEK"
+namespace_id = "7301"
+simple = { limit = 20, period = 60 }
+
+[[rules]]
+type = "Text"
+globs = ["names.txt"]
