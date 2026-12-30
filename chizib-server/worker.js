@@ -43,27 +43,32 @@ export class Xona extends DurableObject {
   async alarm() { for (const w of this.ctx.getWebSockets()) try { w.close(4003, "vaqt"); } catch {} await this.ctx.storage.deleteAll(); }
 }
 
-const KUCH = ["throw", "boom", "shoot:self", "shoot:ink", "shoot:ball", "shoot:needle", "shoot:bullet", "shoot:bomb", "shoot:letter", "drop", "ride", "beast", "fly", "bolt", "freeze", "burn", "wind", "water", "sound", "shield", "heal", "spin", "love", "flash", "web", "slow", "grow", "hide"];
+const KUCH = ["throw", "boomerang", "shoot:self", "shoot:ink", "shoot:ball", "shoot:needle", "shoot:bullet", "shoot:bomb", "shoot:letter", "drop", "ride", "beast", "fly", "bolt", "freeze", "burn", "wind", "water", "sound", "shield", "heal", "spin", "love", "flash", "web", "slow", "grow", "hide"];
 const LIST = NAMES.trim().split(/\r?\n/);
 const PROMPT = `The image is a quick finger doodle drawn in a cartoon stickman duel game. Whatever it shows becomes the fighter's weapon. It can be anything: object, animal, food, vehicle, place, symbol, or a written word (then it is the thing the word names, in Uzbek, Russian or English).
 Decide the single most likely thing. Be specific and sensible about crude lines.
 Answer with ONLY one line of JSON, no other text:
-{"known":"<exact entry from LIST if it is precisely that thing, otherwise null>","en":"<English name>","name":"<Uzbek name in Latin script, 1-3 words>","power":"<one of POWERS>","long":<true if it is a long thing held by one end>,"color":"<#rrggbb main colour of the real thing>"}
-power = what that thing would most naturally and funnily do to an opponent: throw=thrown; boom=thrown and returns; shoot:self=fires small copies of itself; shoot:ink|ball|needle|bullet|bomb|letter; drop=giant one falls from the sky (big or heavy things); ride=ridden to ram; beast=runs and bites; fly=flies over and bombs; bolt=lightning; freeze=ice; burn=fire; wind; water=water jet; sound=sound waves; shield=protects; heal=eaten or heals; spin=whirl attack; love=dizzy with love; flash=blinds; web=entangles; slow=slows time; grow=makes fighter giant; hide=invisible. Hard round food is thrown, soft or sweet food heals.
+{"known":"<exact entry from LIST if it is precisely that thing, otherwise null>","en":"<English name>","name":"<Uzbek name in Latin script, 1-3 words>","power":"<one of POWERS>","long":<true if it is a long thing held by one end>,"color":"<#rrggbb the lively typical colour of the real thing, white only if it is truly white>"}
+power = what that thing would most naturally and funnily do to an opponent: throw=thrown; boomerang=thrown and flies back; shoot:self=fires small copies of itself; shoot:ink|ball|needle|bullet|bomb|letter; drop=giant one falls from the sky (big or heavy things); ride=ridden to ram; beast=runs and bites; fly=flies over and bombs; bolt=lightning; freeze=ice; burn=fire; wind; water=water jet; sound=sound waves; shield=protects; heal=eaten or heals; spin=whirl attack; love=dizzy with love; flash=blinds; web=entangles; slow=slows time; grow=makes fighter giant; hide=invisible. Hard round food is thrown, soft or sweet food heals.
+Powers of common things: bomb=shoot:bomb, bow=shoot:needle, gun=shoot:bullet, rocket=fly, ghost=hide, heart=love.
 Uzbek examples: samovar=Samovar, tandoor oven=Tandir, skullcap=Do‘ppi, dutar=Dutor, cauldron=Qozon, kettlebell=Tosh, bomb=Bomba, bow=Kamon, ghost=Arvoh, robot=Robot, heart=Yurak, rocket=Raketa.
 A real person, a religious symbol, a flag or a rude drawing: answer with some harmless funny object instead.
 POWERS: ${KUCH.join(", ")}
 LIST: ${LIST.join(", ")}`;
+const MOS = new Map(LIST.map(n => [n.toLowerCase().replace(/[_-]/g, " "), n]));
+for (const [a, b] of [["teacup", "cup"], ["automobile", "car"], ["handbag", "purse"], ["bike", "bicycle"], ["motorcycle", "motorbike"], ["gun", "rifle"], ["television set", "television"], ["tv", "television"], ["sofa", "couch"], ["ice cream cone", "ice_cream"], ["lightning bolt", "lightning"], ["tee shirt", "t-shirt"], ["plane", "airplane"], ["electric guitar", "guitar"], ["ship", "cruise_ship"], ["cell phone", "cell_phone"], ["smartphone", "cell_phone"], ["phone", "cell_phone"], ["football", "soccer_ball"]]) if (LIST.includes(b)) MOS.set(a, b);
 const MODEL = ["@cf/google/gemma-4-26b-a4b-it", "@cf/meta/llama-4-scout-17b-16e-instruct"];
 
-async function tani(env, img) {
+async function tani(env, img, taxmin) {
+  const matn = PROMPT + (taxmin.length ? `\nHINT: a small stroke classifier that only knows LIST guesses: ${taxmin.map(([n, p]) => n + " " + Math.round(p * 100) + "%").join(", ")}. If its first guess is above 50% and plausible for the picture, prefer it. If the picture clearly shows something else or a written word, ignore the hint.` : "");
   let xato = "";
   for (const m of MODEL) try {
-    const r = await env.AI.run(m, { messages: [{ role: "user", content: [{ type: "text", text: PROMPT }, { type: "image_url", image_url: { url: img } }] }], max_tokens: 400, temperature: 0.1, chat_template_kwargs: { enable_thinking: false } });
+    const r = await env.AI.run(m, { messages: [{ role: "user", content: [{ type: "text", text: matn }, { type: "image_url", image_url: { url: img } }] }], max_tokens: 400, temperature: 0.1, chat_template_kwargs: { enable_thinking: false } });
     let s = r?.response ?? r?.choices?.[0]?.message?.content ?? ""; if (typeof s !== "string") s = JSON.stringify(s);
     const j = JSON.parse(s.slice(s.indexOf("{"), s.lastIndexOf("}") + 1));
     const qisqa = (v, n) => typeof v === "string" ? v.replace(/[<>"&]/g, "").trim().slice(0, n) : "";
-    return { known: LIST.includes(j.known) ? j.known : null, en: qisqa(j.en, 40), name: qisqa(j.name, 26), power: KUCH.includes(j.power) ? j.power : "throw", long: j.long === true, color: /^#[0-9a-f]{6}$/i.test(j.color) ? j.color : null, model: m };
+    const en = qisqa(j.en, 40).toLowerCase(), known = LIST.includes(j.known) ? j.known : MOS.get(en) || null, power = KUCH.includes(j.power) ? j.power : "throw";
+    return { known, en, name: qisqa(j.name, 26), power: power === "boomerang" ? "boom" : power, long: j.long === true, color: /^#[0-9a-f]{6}$/i.test(j.color) ? j.color : null, model: m };
   } catch (e) { xato += m + ": " + String(e?.message || e).slice(0, 160) + " | "; }
   throw new Error(xato);
 }
@@ -85,8 +90,8 @@ export default {
       const ip = req.headers.get("CF-Connecting-IP") || "0";
       if (env.CHEK && !(await env.CHEK.limit({ key: ip })).success) return j({ xato: "sekinroq" }, 429);
       const t = await req.text(); if (t.length > 90000) return j({ xato: "katta" }, 413);
-      let img; try { img = JSON.parse(t).img; } catch {} if (typeof img !== "string" || !/^data:image\/(png|jpeg);base64,[A-Za-z0-9+/=]+$/.test(img)) return j({ xato: "rasm" }, 400);
-      try { return j(await tani(env, img)); } catch (e) { console.log("tani", e.message); return j({ xato: "ai", izoh: e.message.slice(0, 400) }, 502); }
+      let img, tx = []; try { const q = JSON.parse(t); img = q.img; if (Array.isArray(q.tx)) tx = q.tx.slice(0, 5).filter(a => Array.isArray(a) && LIST.includes(a[0]) && typeof a[1] === "number"); } catch {} if (typeof img !== "string" || !/^data:image\/(png|jpeg);base64,[A-Za-z0-9+/=]+$/.test(img)) return j({ xato: "rasm" }, 400);
+      try { return j(await tani(env, img, tx)); } catch (e) { console.log("tani", e.message); return j({ xato: "ai", izoh: e.message.slice(0, 400) }, 502); }
     }
     return new Response("?", { status: 404 });
   },
