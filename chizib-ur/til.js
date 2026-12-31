@@ -15,7 +15,7 @@ window.TIL = (() => {
   const jad = o => { for (const i in o) o[i] = TR(o[i]); return o; };
   const uch = s => ({ uz: s, en: ol(s, 0), ru: ol(s, 1) });
   // boshqa til tanlansa, sukut bo'yicha turgan ism ham almashadi
-  const ism = n => { for (const s of ["Safir", "2-o‘yinchi", "Mehmon", "Kompyuter"]) if (n === s || U[s].includes(n)) return TR(s); return n; };
+  const ism = n => { if (["Player 1", "Игрок 1", "1-o‘yinchi"].includes(n)) return ["1-o‘yinchi", "Player 1", "Игрок 1"][k + 1]; for (const s of ["2-o‘yinchi", "Mehmon", "Kompyuter"]) if (n === s || U[s].includes(n)) return TR(s); return n; };
   const tanla = t => { try { localStorage.setItem("chizib-til", t); } catch (e) {} const u = new URL(location.href); u.searchParams.delete("til"); if (u.href !== location.href) history.replaceState(null, "", u); location.reload(); };
   const M = { til, TR, jad, uch, ism, tanla, uz: null };
   M.sahifa = () => {
