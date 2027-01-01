@@ -1106,3 +1106,4 @@ jetpack
 airship
 power_pylon
 tesla_coil
+jet_ski
